@@ -83914,9 +83914,10 @@ html body #r700TefEntry#r700TefEntry #r442TefekkurBtn#r442TefekkurBtn .r700TefIc
  html body[data-tema="sabah"] .tabs>button,html body[data-tema="sabah"] .tabs>button * {text-shadow:none!important}
  html body[data-tema="sabah"] .tabs.r1280-stuck .sukunCenterHeading,html body[data-tema="sabah"] .tabs.r1280-stuck .sukunCenterHeading * {color:#6d5420!important;text-shadow:none!important}
  html body[data-tema="sabah"] #rxChips .rxChip {background:rgba(246,239,223,.94)!important;color:#3c3122!important;border-color:rgba(169,130,42,.55)!important}
- /* 21px help buttons keep their look; the touch area grows to about 33-37px. */
+ /* 21px help buttons keep their look; the touch area grows to 37x31px upward and
+    sideways only, so labels that are exactly one button tall gain no overflow. */
  html body #tab-frq button[id^="frequency-question-"] {position:relative!important}
- html body #tab-frq button[id^="frequency-question-"]::before {content:""!important;position:absolute!important;inset:-8px!important;border-radius:50%!important;background:none!important;border:0!important;box-shadow:none!important}
+ html body #tab-frq button[id^="frequency-question-"]::before {content:""!important;position:absolute!important;inset:-10px -8px 0 -8px!important;border-radius:10px!important;background:none!important;border:0!important;box-shadow:none!important}
  /* Version label in the footer: 13px tall target becomes 33px without moving text. */
  html body #surumEtiket {display:inline-block!important;padding:10px 4px!important;margin:-10px -4px!important}
  /* Labels that rendered at 8–9.5px. */

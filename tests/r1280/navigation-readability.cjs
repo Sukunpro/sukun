@@ -61,7 +61,7 @@ const geometry = (p, tab) => p.evaluate(tab => {
       assert(stuck.cls && alphas.length && Math.min(...alphas) >= .9, 'stuck grid not opaque: ' + JSON.stringify(stuck));
       return { atTop, alphas };
     });
-    await check('Frequency help buttons have a 33px touch area and steal no neighbouring control', async () => {
+    await check('Frequency help buttons have a 37x31px touch area, add no overflow and steal no neighbouring control', async () => {
       await p.locator('.tab[data-t=frq]').tap(); await p.waitForTimeout(900);
       return await p.evaluate(() => {
         const out = [], buttons = [...document.querySelectorAll('#tab-frq button[id^="frequency-question-"]')].filter(b => b.getClientRects().length && b.offsetWidth);
@@ -69,8 +69,13 @@ const geometry = (p, tab) => p.evaluate(tab => {
         for (const b of buttons) {
           const r0 = b.getBoundingClientRect(); scrollTo({ top: scrollY + r0.top - innerHeight / 2, behavior: 'instant' });
           const r = b.getBoundingClientRect(), hit = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === b || b.contains(h)); };
-          const edges = [hit(r.left - 5, r.top + r.height / 2), hit(r.right + 5, r.top + r.height / 2), hit(r.left + r.width / 2, r.top - 5), hit(r.left + r.width / 2, r.bottom + 5)];
-          if (edges.includes(false)) throw new Error(b.id + ' touch area ' + JSON.stringify(edges));
+          const edges = [hit(r.left - 6, r.top + r.height / 2), hit(r.right + 6, r.top + r.height / 2), hit(r.left + r.width / 2, r.top - 8)];
+          if (edges.includes(false)) {
+            const who = (x, y) => { const h = document.elementFromPoint(x, y); return h ? (h.id || h.tagName + '.' + String(h.className).slice(0, 30)) : null; };
+            throw new Error(b.id + ' touch area ' + JSON.stringify({ edges, rect: [r.left, r.top, r.right, r.bottom], right: who(r.right + 6, r.top + r.height / 2), vw: innerWidth }));
+          }
+          // The larger area grows up and sideways only: a label exactly one button tall keeps its box.
+          const box = b.parentElement; if (box.scrollHeight > box.clientHeight + 1) throw new Error(b.id + ' parent overflows ' + box.scrollHeight + '>' + box.clientHeight);
           out.push(b.id);
         }
         const controls = [...document.querySelectorAll('#tab-frq button,#tab-frq input:not([type=hidden]),#tab-frq select')].filter(n => n.getClientRects().length && n.offsetWidth && !n.id.startsWith('frequency-question-'));
