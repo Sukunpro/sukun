@@ -83,5 +83,15 @@ const flush=async()=>{for(let i=0;i<5;i++)await Promise.resolve()};
  await test('Rejected loop recovery consumes the lease with no retry storm',async()=>{const f=await late();f.a.mode='reject';f.seek();f.pause();f.tick(120);await flush();assert.equal(f.owner.snapshot().blocked,true);assert.equal(f.owner.snapshot().pauseRecoveryFailures,1);assert.equal(f.owner.snapshot().lockRecoveryReason,'loop-boundary-recovery-rejected');f.tick(120000);assert.equal(f.a.playCalls,2);assert.equal(f.jobs.size,0)});
  await test('Recovery never crosses a hidden visibility epoch or changes muted intent',async()=>{for(const change of ['visible','muted']){const f=await late();f.seek();f.pause();if(change==='visible')f.visible();else f.a.muted=true;f.tick(2000);assert.equal(f.a.playCalls,1,change)}});
  await test('A source started hidden can recover its own later witnessed loop pause',async()=>{const f=fixture();f.hide();await f.start();f.tick(140000);f.progress();f.seek();f.pause();f.tick(120);await flush();assert.equal(f.a.playCalls,2);assert.equal(f.owner.snapshot().loopPauseRecoveries,1)});
+ // r1279: a single-pass recording ends naturally while the screen is locked.
+ const naturalEnd=f=>{f.a.currentTime=f.a.duration;f.a.ended=true;f.a.paused=true;f.fire(f.a,'pause');f.fire(f.a,'ended')};
+ await test('r1279 natural end while hidden is completion, not an interruption',async()=>{const f=fixture();f.a.loop=false;await f.start();f.hide();f.tick(1500);naturalEnd(f);
+  const pauseEvent=f.events.filter(e=>e.reason==='pause').at(-1);assert.equal(pauseEvent.phase,'ENDED');assert.equal(pauseEvent.ended,true);
+  assert.equal(f.owner.snapshot().phase,'ENDED');assert.equal(f.owner.snapshot().lockRecoveryPending,false);f.tick(120000);await flush();assert.equal(f.a.playCalls,1);assert.equal(f.jobs.size,0)});
+ await test('r1279 a real hidden pause before the end is still an interruption',async()=>{const f=fixture();f.a.loop=false;await f.start();f.hide();f.a.currentTime=.8;f.pause();
+  const pauseEvent=f.events.filter(e=>e.reason==='pause').at(-1);assert.equal(pauseEvent.phase,'INTERRUPTED');assert.equal(pauseEvent.ended,false)});
+ await test('r1279 natural end does not cancel a following source claim',async()=>{const f=fixture();f.a.loop=false;await f.start();f.hide();naturalEnd(f);
+  const b=Object.assign(Object.create(Object.getPrototypeOf(f.a)),f.a);b.handlers=new Map();b.ended=false;b.paused=true;b.currentTime=0;b.playCalls=0;b.src=b.currentSrc='blob:next';
+  const id=f.claim(b,'source-b');assert.equal(await f.owner.play(id),true);assert.equal(f.owner.snapshot().phase,'PLAYING')});
  const failed=results.filter(r=>r.status==='FAIL');console.log(JSON.stringify({source,total:results.length,passed:results.length-failed.length,failed:failed.length,scope:'Production owner with controlled native events and timers; no physical Android audio verification.',results},null,2));if(failed.length)process.exitCode=1;
 })();

@@ -67,6 +67,19 @@ async function test(name,fn){try{await fn();rows.push({name,passed:true});}catch
   for(let i=0;i<5;i++)h.read();
   assert.equal(JSON.stringify([...h.store]),saved);assert.equal(h.timers.size,timers);assert.equal(h.transportCalls.length,0);assert.equal(h.fetches.length,0);
  });
+ await test('r1279 a pause reported with ended=true is natural completion, not an interruption',async()=>{
+  const h=fixture();h.d.hidden=true;await h.emit('sukun:sessionchange',session('PLAYING'));
+  for(let i=0;i<51;i++)await h.emit('sukun:backgroundownerchange',owner({ended:true}));
+  assert.equal(h.read().incidents.filter(x=>x.code==='BACKGROUND_NATIVE_INTERRUPTION').length,0);
+ });
+ await test('r1279 next boot keeps the readable Turkish incident title and still strips private text',async()=>{
+  const h=fixture();h.d.hidden=true;await h.emit('sukun:backgroundownerchange',owner());
+  for(const fn of h.d.listeners.visibilitychange||[])fn({});
+  const next=fixture(h.store.get('sukun.health.r940')),old=next.read().previous.incidents.find(x=>x.code==='BACKGROUND_NATIVE_INTERRUPTION');
+  assert(old);assert.equal(old.title,'Yerel zikir oynatıcısında kesinti gözlendi');
+  const raw=JSON.parse(h.store.get('sukun.health.r940'));const row=(raw.incidents||[]).find(x=>x.code==='BACKGROUND_NATIVE_INTERRUPTION');
+  if(row){row.title='<img src=https://private.invalid/'+secret+'> Başlık';const n2=fixture(JSON.stringify(raw)),t=n2.read().previous.incidents.find(x=>x.code==='BACKGROUND_NATIVE_INTERRUPTION').title;assert.equal(t,'');}
+ });
  console.log(JSON.stringify({passed:rows.filter(x=>x.passed).length,total:rows.length,rows},null,2));
  if(rows.some(x=>!x.passed))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1});
