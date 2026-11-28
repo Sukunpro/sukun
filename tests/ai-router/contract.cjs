@@ -31,9 +31,46 @@ test('Cancel stops active request and unlocks router',async()=>{const x=gemini({
 test('Duplicate call is blocked while request active',async()=>{let finish;const x=gemini({fetch:()=>new Promise(resolve=>finish=resolve)});const pending=run(x);await assert.rejects(run(x),{code:'AI_BUSY'});finish(response());await pending;assert.equal(x.calls.length,1);});
 test('Offline to online recovery needs a fresh explicit request',async()=>{const x=gemini({online:false});await assert.rejects(run(x),{code:'OFFLINE'});x.context.navigator.onLine=true;assert.equal(x.calls.length,0);await run(x);assert.equal(x.calls.length,1);});
 test('Timeout becomes actionable TIMEOUT and releases busy state',async()=>{const x=gemini({fetch:()=>new Promise(()=>{}),setTimeout:(fn)=>setTimeout(fn,1)});await assert.rejects(run(x),{code:'TIMEOUT'});assert.equal(x.r.snapshot().busy,false);});
-const freeModel='inclusionai/ling-3.2-flash:free';
+const freeModel='google/gemma-4-31b-it:free',removedModel='inclusionai/ling-3.2-flash:free',gemmaSmall='google/gemma-4-26b-a4b-it:free';
 const ernie='baidu/ernie-5.5-flash-preview:free';
-function chat(){return response(200,{choices:[{message:{content:'Yanıt'}}]})}
+function chat(content='Yanıt'){return response(200,{choices:[{message:{content}}]})}
+function picker_has_removed(src){return src.match(/<select id="aiModel-openrouter">([\s\S]*?)<\/select>/)[1].includes('ling-3.2-flash')}
+function openrouter(opts={}){const x=harness(opts);x.r.setKey('openrouter',key);return x}
+const models=x=>x.calls.map(c=>JSON.parse(c.init.body).model);
+// r1280: provider wording captured from their public error formats; bodies are synthetic.
+test('r1280 a removed OpenRouter model (400 not a valid model ID) falls back instead of ending the request',async()=>{
+ const x=openrouter({fetch:(_u,_i,n)=>n===1?response(400,{error:{message:freeModel+' is not a valid model ID',code:400}}):chat()});
+ const r=await x.r.complete({user:'Synthetic'});assert.equal(r.model,ernie);assert.deepEqual(models(x),[freeModel,ernie]);
+});
+test('r1280 a saved choice of the removed Ling model behaves as automatic selection',async()=>{
+ const x=openrouter({saved:{'sukun.ai.model.openrouter':removedModel},fetch:()=>chat()});
+ assert.equal((await x.r.complete({user:'Synthetic'})).model,freeModel);assert.deepEqual(models(x),[freeModel]);
+});
+test('r1280 an upstream-limited free model moves to the next free model',async()=>{
+ const x=openrouter({fetch:(_u,_i,n)=>n===1?response(429,{error:{message:freeModel+' is temporarily rate-limited upstream. Please retry shortly.',code:429,metadata:{provider_name:'Synthetic'}}}):chat()});
+ assert.equal((await x.r.complete({user:'Synthetic'})).model,ernie);assert.equal(x.calls.length,2);
+});
+test('r1280 the account-wide daily free limit still stops at once',async()=>{
+ const x=openrouter({fetch:()=>response(429,{error:{message:'Rate limit exceeded: free-models-per-day.',code:429}})});
+ await assert.rejects(x.r.complete({user:'Synthetic'}),{code:'QUOTA'});assert.equal(x.calls.length,1);
+});
+test('r1280 an empty free-model answer tries the next model',async()=>{
+ const x=openrouter({fetch:(_u,_i,n)=>n===1?chat(''):chat()});
+ assert.equal((await x.r.complete({user:'Synthetic'})).model,ernie);
+});
+test('r1280 OpenRouter privacy blocker reports the exact setting to change',async()=>{
+ const x=openrouter({fetch:()=>response(404,{error:{message:'No endpoints found matching your data policy (Free model publication). Configure: https://openrouter.ai/settings/privacy',code:404}})});
+ const e=await x.r.complete({user:'Synthetic'}).then(()=>null,e=>e);
+ assert.equal(e.code,'MODEL_UNAVAILABLE');assert.match(e.hint,/openrouter\.ai\/settings\/privacy/);assert.equal(x.calls.length,4);
+});
+test('r1280 a decommissioned Groq model falls back to the 20B model',async()=>{
+ const x=harness({fetch:(_u,_i,n)=>n===1?response(400,{error:{message:'The model `openai/gpt-oss-120b` has been decommissioned and is no longer supported.',type:'invalid_request_error',code:'model_decommissioned'}}):chat()});
+ x.r.setKey('groq',key);const r=await x.r.complete({provider:'groq',user:'Synthetic'});assert.equal(r.model,'openai/gpt-oss-20b');
+});
+test('r1280 a real bad request is not hidden as a missing model',async()=>{
+ const x=openrouter({fetch:()=>response(400,{error:{message:'messages: field required',code:400}})});
+ await assert.rejects(x.r.complete({user:'Synthetic'}),{code:'INVALID_REQUEST'});assert.equal(x.calls.length,1);
+});
 test('Automatic mode cannot use a billing-enabled provider key',async()=>{
  const x=gemini();
  x.r.setKey('anthropic',key);
@@ -47,7 +84,7 @@ test('Default uses current free model, then free pool on unavailability',async()
  x.r.setKey('openrouter',key);
  x.r.setKey('moonshot',key);
  const r=await x.r.complete({user:'Synthetic'});
- assert.deepEqual(x.calls.map(c=>JSON.parse(c.init.body).model),[freeModel,'openrouter/free']);
+ assert.deepEqual(x.calls.map(c=>JSON.parse(c.init.body).model),[freeModel,ernie]);
  assert.equal(r.fallbacks,1);
  assert.equal(x.r.snapshot().providers.find(p=>p.id==='openrouter').code,'OK');
 });
@@ -64,7 +101,8 @@ test('Explicit free ERNIE model uses the selected variant only',async()=>{
  x.r.setKey('openrouter',key);
  const r=await x.r.complete({user:'Synthetic'});
  assert.equal(r.model,ernie);
- assert.deepEqual([...x.r.MODELS.openrouter],[freeModel,'openrouter/free',ernie]);
+ assert.deepEqual([...x.r.MODELS.openrouter],[freeModel,ernie,gemmaSmall,'openrouter/free']);
+ assert(!picker_has_removed(source));
  const picker=source.match(/<select id="aiModel-openrouter">([\s\S]*?)<\/select>/)[1];
  for(const model of x.r.MODELS.openrouter)assert(picker.includes('value="'+model+'"'));
 });

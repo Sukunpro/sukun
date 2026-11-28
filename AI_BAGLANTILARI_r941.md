@@ -23,7 +23,7 @@ Anahtar eksik veya reddedilmişse ayarlar açılır. Kota ve ağ hataları ayrı
 
 | Sağlayıcı | Modeller | Kullanım koşulu |
 |---|---|---|
-| OpenRouter | Ling 3.2 Flash (free), ücretsiz model havuzu ve ERNIE 5.5 Flash Preview (free) | Anahtar ve kota var; ücretli modele otomatik geçiş yok |
+| OpenRouter | Gemma 4 31B (free), ERNIE 5.5 Flash Preview (free), Gemma 4 26B A4B (free) ve ücretsiz model havuzu | Anahtar ve kota var; ücretli modele otomatik geçiş yok |
 | Groq | GPT-OSS 120B / 20B | Açık ağırlıklı modeller; ücretsiz plan kotası veya hesabınızdaki ücretli koşullar |
 | Gemini | Gemini 4 Hydrogen, 3.8 Flash, 3.5 Flash-Lite, 3.6 Flash | Ücretsiz katman hesabınıza ve model erişimine bağlı |
 | Kimi / Moonshot | Kimi K2.6 / K3 | Ücretli API, bakiye ve hesap erişimi gerekir |
@@ -44,7 +44,7 @@ NVIDIA doğrudan tarayıcı CORS denetiminde erişim vermedi. **integration/READ
 | `PROXY_REQUIRED` | NVIDIA için kendi aracı servis kurulumunu tamamlayın |
 | `NETWORK_OR_CORS` | Ağ, tarayıcı erişimi ve gerekiyorsa kendi aracı servisinizi kontrol edin |
 | `TIMEOUT`, `DEADLINE` | Sağlayıcı zamanında yanıt vermedi; daha sonra deneyin |
-| `MODEL_UNAVAILABLE` | Önerilen model yedeğini veya başka sağlayıcıyı seçin |
+| `MODEL_UNAVAILABLE` | Önerilen model yedeğini veya başka sağlayıcıyı seçin; OpenRouter gizlilik uyarısı çıkarsa openrouter.ai/settings/privacy sayfasında ücretsiz modellere izin verin |
 | `INVALID_RESPONSE` | Boş/geçersiz/büyük yanıt; sağlık raporundaki sağlayıcı ve modeli kontrol edin |
 | `AI_BUSY`, `CANCELLED` | Önceki isteği bekleyin veya AI isteğini iptal et düğmesini kullanın |
 
@@ -54,10 +54,12 @@ Bir AI işlemi aynı anda yalnız tek istek zinciri açar. İstek başına gövd
 
 Mobil Chromium’da bağlantı ayarlarını açma, anahtar kaydetme ve örnek yanıta ulaşma akışı denendi. Testte sağlayıcı yanıtı taklit edildi. Ücretsiz model listesi ve tarayıcı bağlantı izinleri sağlayıcıların canlı uç noktalarında kontrol edildi.
 
-26 Kasım 2026 tarihinde doğrulanan yeni model bağlantıları:
+29 Kasım 2026 (r1280) doğrulaması: Ling 3.2 Flash OpenRouter'dan kaldırıldı. OpenRouter kaldırılan bir modele 400 "not a valid model ID" yanıtı verdiği için Otomatik seçim ilk denemede duruyor ve "İstek sağlayıcıyla uyumsuz" gösteriyordu. Liste OpenRouter'ın herkese açık model listesine göre yenilendi. Kaldırılan veya yükseltilen model artık sıradaki modele geçer. Ücretsiz modelin sağlayıcı tarafında hız sınırına takılması, boş yanıt ve zaman aşımı da sıradaki ücretsiz modele geçer. Hesap genelindeki günlük ücretsiz kota ise isteği hemen durdurur. OpenRouter gizlilik ayarı ücretsiz modelleri engelliyorsa değiştirilecek ayar gösterilir. Groq, Gemini, Kimi ve Claude model adları aynı gün sağlayıcı belgelerinde doğrulandı.
 
-- [Ling 3.2 Flash ücretsiz sürüm](https://openrouter.ai/inclusionai/ling-3.2-flash:free)
+- [Gemma 4 31B ücretsiz sürüm](https://openrouter.ai/google/gemma-4-31b-it:free)
 - [ERNIE 5.5 Flash Preview ücretsiz sürüm](https://openrouter.ai/baidu/ernie-5.5-flash-preview:free)
+- [Gemma 4 26B A4B ücretsiz sürüm](https://openrouter.ai/google/gemma-4-26b-a4b-it:free)
+- [OpenRouter gizlilik ayarları](https://openrouter.ai/settings/privacy)
 - [Gemini 4 Hydrogen](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen)
 
 Diğer sağlayıcı belgeleri:
