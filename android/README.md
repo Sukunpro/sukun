@@ -41,6 +41,18 @@ Console'da kayıtlı yükleme sertifikasıyla karşılaştırılır; farklıysa 
 anahtarı Console'dan sıfırlanırsa yeni parmak izi `ANDROID_UPLOAD_CERT_SHA256` depo değişkenine
 yazılır.
 
+## Ekran kilitliyken çalma
+
+Android, ekran kilitliyken arka plandaki uygulamaları bellek gerektiğinde kapatabilir. Kullanıcı bir
+zikir ya da ses oturumu başlattığında sayfa (`web/playback-android.js`) Android tarafına yalnızca
+"oturum sürüyor / bitti" bilgisini gönderir; `PlaybackService` bu sürede bildirimli bir ön plan medya
+hizmeti (`mediaPlayback`) çalıştırır. Duraklatma ya da bitişten sonra hizmet, ekran açıkken 8 sn,
+kilitliyken 45 sn sessizlik onaylanınca kapanır. Sayfayı çizen süreç çökerse uygulama kapanmaz,
+sayfa yeniden yüklenir.
+
+Play Console'da **Uygulama içeriği → Ön plan hizmeti izinleri** beyanında "Medya oynatma" seçilir ve
+kullanıcının zikri kendisinin başlatıp ekranı kilitlediğini gösteren bir video bağlantısı eklenir.
+
 ## Elle derlemek
 
 `android/BUILD.txt` adımları geçerlidir. Aynı adımları tek komutla çalıştırmak için:

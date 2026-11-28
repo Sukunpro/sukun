@@ -16,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
 import android.webkit.ServiceWorkerWebSettings;
@@ -34,7 +35,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 
 public final class MainActivity extends Activity {
-    private static final int PICK_FILES = 21, SAVE_FILE = 22, MICROPHONE = 23;
+    private static final int PICK_FILES = 21, SAVE_FILE = 22, MICROPHONE = 23, NOTIFICATIONS = 24;
     private static final int BACKGROUND = Color.rgb(6, 25, 22);
     private static final Uri OPEN_WEB_AI = Uri.parse(LocalContent.ORIGIN + "/sukun/open-online-ai");
     private static final Uri WEB_AI = Uri.parse("https://sukunpro.github.io/sukun/#sukun-ai");
@@ -42,6 +43,7 @@ public final class MainActivity extends Activity {
     private WebView page;
     private LocalContent local;
     private ExportChannel exports;
+    private PlaybackChannel playback;
     private ServiceWorkerController workerController;
     private View fullScreen;
     private WebChromeClient.CustomViewCallback fullScreenCallback;
@@ -114,6 +116,10 @@ public final class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(page, false);
         exports = new ExportChannel(this);
+        playback = new PlaybackChannel(this);
+        // Keep the page's renderer as important as the app while the screen is off, so a
+        // session that keeps the app in the foreground does not lose its renderer first.
+        page.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         page.setWebViewClient(new LocalClient());
         page.setWebChromeClient(new BrowserChrome());
         // APK assets are also authoritative for any workers used by release tools.
@@ -161,6 +167,7 @@ public final class MainActivity extends Activity {
         @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
             super.onPageStarted(view, url, favicon);
             exports.disconnected();
+            playback.disconnected();
         }
         @Override public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
             super.doUpdateVisitedHistory(view, url, isReload);
@@ -169,7 +176,18 @@ public final class MainActivity extends Activity {
         @Override public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
             updateBackHandling();
-            if (url != null && url.equals(view.getUrl()) && LocalContent.inApp(Uri.parse(url))) exports.connect(view);
+            if (url != null && url.equals(view.getUrl()) && LocalContent.inApp(Uri.parse(url))) {
+                exports.connect(view);
+                playback.connect(view);
+            }
+        }
+        @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            // Without this, Android closes the whole app when the page's renderer ends
+            // (for example under memory pressure). Start a fresh page instead; the
+            // application restores its settings, counters and recordings on load.
+            if (view != page) return true;
+            recoverRenderer();
+            return true;
         }
     }
 
@@ -234,6 +252,40 @@ public final class MainActivity extends Activity {
         fullScreenCallback = null;
         if (cb != null) cb.onCustomViewHidden();
         updateBackHandling();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (playback != null) playback.visibility(true);
+    }
+
+    @Override protected void onPause() {
+        if (playback != null) playback.visibility(false);
+        super.onPause();
+    }
+
+    /** Asked once, when the user first starts a session; the session runs either way. */
+    void askNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < 33 || isFinishing()) return;
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences prefs = getSharedPreferences("sukun-android", MODE_PRIVATE);
+        if (prefs.getBoolean("notificationsAsked", false)) return;
+        prefs.edit().putBoolean("notificationsAsked", true).apply();
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATIONS);
+    }
+
+    private void recoverRenderer() {
+        if (playback != null) playback.disconnected();
+        if (exports != null) exports.disconnected();
+        if (fullScreen != null) exitFullscreen();
+        if (page != null) {
+            if (page.getParent() instanceof ViewGroup) ((ViewGroup) page.getParent()).removeView(page);
+            page.destroy();
+            page = null;
+        }
+        if (isFinishing() || isDestroyed()) return;
+        toast("Sükûn yeniden yüklendi.");
+        recreate();
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
@@ -302,6 +354,7 @@ public final class MainActivity extends Activity {
         if (picker != null) { picker.onReceiveValue(null); picker = null; }
         if (microphone != null) { microphone.deny(); microphone = null; }
         if (exports != null) exports.close();
+        if (playback != null) playback.close();
         if (page != null) {
             if (workerController != null) workerController.setServiceWorkerClient(null);
             if (page.getParent() instanceof ViewGroup) ((ViewGroup) page.getParent()).removeView(page);
