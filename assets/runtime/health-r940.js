@@ -64,6 +64,10 @@
     if (outcome === 'cancelled' && (!value.stale || !['stale-session','superseded-command'].includes(value.reason))) return null;
     return {at:value.at,action:value.action,requestId:value.requestId,epoch:value.epoch,accepted,stale:value.stale,outcome,reason:value.reason};
   }
+  // Incident titles are fixed app strings. Keep Turkish letters and spaces in
+  // the saved checkpoint; any other value is dropped (views label by code).
+  const titleText = x => { const text = String(x ?? '').replace(/\s+/g, ' ').trim();
+    return /^[\p{L}\p{N} .,:;()+_-]{1,120}$/u.test(text) && !/https?|www\.|\/\//i.test(text) ? text : ''; };
   function historic(value, depth = 0) {
     // Marker context contains one nested pair of cached preparation owners.
     // The field allowlist and checkpoint byte cap still bound retained data.
@@ -75,6 +79,7 @@
     if (typeof value !== 'object') return null;
     const out = {}; for (const key of Object.keys(value).slice(0,50)) if (historicKeys.has(key)) {
       if (key === 'sessionCommand' || key === 'evidence' && ['session-command-pending','session-command-result'].includes(value.kind)) out[key] = compactSessionCommand(value[key]);
+      else if (key === 'title' && typeof value[key] === 'string') out[key] = titleText(value[key]);
       else out[key] = historic(value[key],depth+1);
     }
     return out;
@@ -507,7 +512,7 @@
     for (const key of ['lockTransitionAgeMs','loopSeekAgeMs','loopSeekWindowMs','loopPauseRecoveries']) if (typeof d[key]==='number'&&Number.isFinite(d[key])&&d[key]>=0&&d[key]<=1e15) data[key]=d[key];
     record('background-owner',data);
     const intentional = ['retired-caller','user-or-owner-hold','user-pause','app-pause','pagehide-hold'].includes(recoveryReason);
-    const interruption = document.hidden && d.phase==='INTERRUPTED' && reason==='pause' && !d.lockRecoveryPending && !intentional;
+    const interruption = document.hidden && d.phase==='INTERRUPTED' && reason==='pause' && !d.ended && !d.lockRecoveryPending && !intentional;
     const failed = d.phase==='BLOCKED' && ['error','play-settled'].includes(reason) || /-recovery-(?:incomplete|rejected)$/.test(reason);
     if (interruption || failed) issue('BACKGROUND_NATIVE_INTERRUPTION','WARN','Yerel zikir oynatıcısında kesinti gözlendi',data,
       'Bu kayıt medya kesintisini gösterir; kulaklık, ses odağı veya işletim sistemi nedenini tek başına belirlemez. Sonraki toparlanma ve kullanıcı komutlarıyla birlikte inceleyin.');

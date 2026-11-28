@@ -130,7 +130,11 @@
      l.lastMediaTime=Number.isFinite(cur)?cur:null;return;
     }
     if(name==='playing'&&!l.blocked){cancelRecovery(l);l.phase='PLAYING';if(authorityCurrent(l))l.recoveryRetired=false;rememberPlaying(l);if(!l.audio.paused&&!l.audio.ended)l.finishPlay?.(true);}
-    if(name==='pause'&&!l.pending&&!l.blocked&&l.phase!=='PAUSED'){l.pauseSerial++;l.pauseFromPlaying=l.phase==='PLAYING';l.pauseAt=Date.now();l.phase='INTERRUPTED';scheduleRecovery(l);}
+    // A non-looping source that reaches its natural end fires pause with
+    // ended already true, before the ended event. That is completion, not
+    // an interruption: never schedule recovery or report a native cut.
+    if(name==='pause'&&a.ended&&!a.loop&&!l.blocked){cancelRecovery(l);l.phase='ENDED';}
+    else if(name==='pause'&&!l.pending&&!l.blocked&&l.phase!=='PAUSED'){l.pauseSerial++;l.pauseFromPlaying=l.phase==='PLAYING';l.pauseAt=Date.now();l.phase='INTERRUPTED';scheduleRecovery(l);}
     if(name==='ended'){cancelRecovery(l);l.phase='ENDED';}
     if(name==='error'){cancelRecovery(l);l.phase='BLOCKED';l.blocked=true;l.error='MediaError';l.finishPlay?.(false,Object.assign(new Error('Native media error'),{name:'MediaError'}));}
     emit(name);
