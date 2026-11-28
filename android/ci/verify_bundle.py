@@ -77,6 +77,8 @@ with ZipFile(aab_path) as z:
           "tek ve yalnız yerel içerik güvenlik politikası")
     check('id="sukun-android-export"' in html and 'id="sukun-play-local-voices"' in html,
           "Android dışa aktarma ve yerel ses betikleri yerinde")
+    check(html.count('id="sukun-android-playback"') == 1 and "'sukun-playback-v1'" in html,
+          "Android arka plan oturumu köprüsü yerinde")
     check(f"location.origin==='{ORIGIN}'" in html, "Android adres denetimleri yerinde")
     check("SÜKÛN — Android · " + release in html, "alt etiket Android · " + release)
     check('href="./gizlilik.html"' in html and 'href="./open-online-ai"' in html,
