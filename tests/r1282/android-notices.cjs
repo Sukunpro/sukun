@@ -87,8 +87,13 @@ const lastOf = async (page, type) => (await messages(page, type)).at(-1);
 // The production page is large; wait for the outcome instead of a fixed time.
 const until = (page, predicate, arg) => page.waitForFunction(predicate, arg, {timeout: 15000, polling: 100});
 const mark = page => page.evaluate(() => window.__host.log.length);
-const after = (page, start, type, predicate = 'true') => until(page, ([start, type, predicate]) =>
-  window.__host.log.slice(start).some(m => m.type === type && new Function('m', 'return ' + predicate)(m)), [start, type, predicate]);
+async function after(page, start, type, predicate = () => true) {
+  for (const stop = Date.now() + 15000; Date.now() < stop; await page.waitForTimeout(100)) {
+    const log = await page.evaluate(start => window.__host.log.slice(start), start);
+    if (log.some(m => m.type === type && predicate(m))) return;
+  }
+  throw new Error('timed out waiting for ' + type);
+}
 
 (async () => {
   const shell = androidShell();
@@ -144,7 +149,7 @@ const after = (page, start, type, predicate = 'true') => until(page, ([start, ty
       await app.page.waitForTimeout(250);
       let start = await mark(app.page);
       await app.page.locator('#sukunPhoneMaster').click();
-      await after(app.page, start, 'schedule', 'm.items.length > 0');
+      await after(app.page, start, 'schedule', m => m.items.length > 0);
       await until(app.page, () => /sonraki bildirim/.test(document.getElementById('sukunPhoneStatus').textContent));
       const log = await app.page.evaluate(() => window.__host.log.map(m => m.type));
       const firstPermission = log.indexOf('permission'), configAfter = log.lastIndexOf('config');
@@ -172,7 +177,7 @@ const after = (page, start, type, predicate = 'true') => until(page, ([start, ty
       let start = await mark(app.page);
       await app.page.locator('#sukunPhone_hour').click();
       await app.page.locator('#sukunPhone_daily').click();
-      await after(app.page, start, 'schedule', "m.items.some(x => x.topic === 'daily') && m.items.some(x => x.topic === 'hour')");
+      await after(app.page, start, 'schedule', m => m.items.some(x => x.topic === 'daily') && m.items.some(x => x.topic === 'hour'));
       let items = (await lastOf(app.page, 'schedule')).items;
       const hours = items.filter(x => x.topic === 'hour'), daily = items.filter(x => x.topic === 'daily');
       assert(hours.length > 10 && hours.every(x => x.at <= Date.parse('2026-11-30T07:30:00Z') + 3 * 86400000), 'hour items ' + hours.length);
@@ -181,7 +186,7 @@ const after = (page, start, type, predicate = 'true') => until(page, ([start, ty
       await app.page.locator('#sukunPhoneDaily').fill('20:30');
       start = await mark(app.page);
       await app.page.locator('#sukunPhoneDaily').dispatchEvent('change');
-      await after(app.page, start, 'schedule', "m.items.some(x => x.title === 'Akşam önerisi')");
+      await after(app.page, start, 'schedule', m => m.items.some(x => x.title === 'Akşam önerisi'));
       items = (await lastOf(app.page, 'schedule')).items;
       const evening = items.filter(x => x.topic === 'daily');
       assert(evening[0].id === 'daily:2026-11-30' && evening[0].title === 'Akşam önerisi' && new Date(evening[0].at).toISOString() === '2026-11-30T17:30:00.000Z', 'evening ' + JSON.stringify(evening[0]));
@@ -192,12 +197,12 @@ const after = (page, start, type, predicate = 'true') => until(page, ([start, ty
       await app.page.locator('#sukunPhoneQuietStart').fill('22:15');
       let start = await mark(app.page);
       await app.page.locator('#sukunPhoneQuietStart').dispatchEvent('change');
-      await after(app.page, start, 'config', 'm.quiet.start === 1335');
+      await after(app.page, start, 'config', m => m.quiet.start === 1335);
       let config = await lastOf(app.page, 'config');
       assert(config.quiet.on && config.quiet.start === 22 * 60 + 15 && config.quiet.end === 420, 'quiet ' + JSON.stringify(config));
       start = await mark(app.page);
       await app.page.locator('#sukunPhoneQuiet').click();
-      await after(app.page, start, 'config', 'm.quiet.on === false');
+      await after(app.page, start, 'config', m => m.quiet.on === false);
       config = await lastOf(app.page, 'config');
       const hidden = await app.page.locator('#sukunPhoneQuietTimes').isHidden();
       assert(config.quiet.on === false && hidden, 'quiet off ' + JSON.stringify(config));
@@ -211,7 +216,7 @@ const after = (page, start, type, predicate = 'true') => until(page, ([start, ty
         data: {source: 'SÜKÛN cihaz-içi güneş/vakit rehberi', actionLabel: 'Esmâya git', meta: {action: 'esma', name: 'Gaffâr', layer: 'sukun-vakit'}}};
       const start = await mark(app.page);
       await app.page.evaluate(d => { window.__host.status.delivered = [d]; window.__host.reply(); }, delivered);
-      await after(app.page, start, 'sync', "m.unread.includes('esma-vakit:2026-11-30:seher')");
+      await after(app.page, start, 'sync', m => m.unread.includes('esma-vakit:2026-11-30:seher'));
       const r = await app.page.evaluate(() => ({item: window.SukunAlertCenter.snapshot().items.find(x => x.id === 'esma-vakit:2026-11-30:seher'),
         ack: window.__host.log.filter(m => m.type === 'ack').at(-1), sync: window.__host.log.filter(m => m.type === 'sync').at(-1)}));
       assert(r.item && r.item.read === false && r.item.at === Date.parse('2026-11-30T04:12:00Z') && r.item.actionLabel === 'Esmâya git' && r.item.meta.name === 'Gaffâr', 'item ' + JSON.stringify(r.item));
@@ -224,7 +229,7 @@ const after = (page, start, type, predicate = 'true') => until(page, ([start, ty
       await app.page.locator('.tab[data-t="amb"]').click().catch(() => {});
       const start = await mark(app.page);
       await app.page.evaluate(() => window.__host.send({type: 'open', id: 'esma-vakit:2026-11-30:seher'}));
-      await after(app.page, start, 'sync', "!m.unread.includes('esma-vakit:2026-11-30:seher')");
+      await after(app.page, start, 'sync', m => !m.unread.includes('esma-vakit:2026-11-30:seher'));
       const r = await app.page.evaluate(() => ({read: window.SukunAlertCenter.snapshot().items.find(x => x.id === 'esma-vakit:2026-11-30:seher')?.read,
         tab: !document.getElementById('tab-ntf').hidden, sync: window.__host.log.filter(m => m.type === 'sync').at(-1)}));
       assert(r.read === true && r.tab, 'open ' + JSON.stringify(r));
@@ -268,7 +273,7 @@ const after = (page, start, type, predicate = 'true') => until(page, ([start, ty
     await check('Turning it off clears the plan and hides the choices', async () => {
       const start = await mark(app.page);
       await app.page.locator('#sukunPhoneMaster').click();
-      await after(app.page, start, 'schedule', 'm.items.length === 0');
+      await after(app.page, start, 'schedule', m => m.items.length === 0);
       const config = await lastOf(app.page, 'config'), schedule = await lastOf(app.page, 'schedule');
       const hidden = await app.page.locator('#sukunPhoneBody').isHidden();
       assert(config.enabled === false && schedule.items.length === 0 && hidden, 'off ' + JSON.stringify({config, n: schedule.items.length, hidden}));
@@ -298,19 +303,27 @@ const after = (page, start, type, predicate = 'true') => until(page, ([start, ty
       await app.page.locator('#sukunPhoneNotices').scrollIntoViewIfNeeded();
       const r = await app.page.evaluate(() => {
         const card = document.getElementById('sukunPhoneNotices'), box = card.getBoundingClientRect();
-        // A switch keeps the app's 46×26 drawing; its ::before supplies the touch area.
-        const area = el => { const r = el.getBoundingClientRect(), b = getComputedStyle(el, '::before');
-          const on = b.content !== 'none' && b.position === 'absolute';
-          return {w: Math.max(r.width, on ? parseFloat(b.width) || 0 : 0), h: Math.max(r.height, on ? parseFloat(b.height) || 0 : 0)}; };
+        // A switch keeps the app's 46×26 drawing; its whole row is the touch target.
+        const area = el => { const r = (el.closest('.sukunPhoneRow') || el).getBoundingClientRect(); return {w: r.width, h: r.height}; };
         const small = [...card.querySelectorAll('button,input')].filter(el => el.offsetParent && (area(el).h < 44 || area(el).w < 44)).map(el => el.id + ' ' + JSON.stringify(area(el)));
         const wide = [...card.querySelectorAll('*')].filter(el => el.offsetParent && el.getBoundingClientRect().right > innerWidth + 0.5).map(el => el.id || el.className);
-        const tiny = [...card.querySelectorAll('small,p,span,label,button')].filter(el => el.offsetParent && parseFloat(getComputedStyle(el).fontSize) < 12).map(el => el.id || el.className || el.tagName);
+        const tiny = [...card.querySelectorAll('small,p,span,label,button')].filter(el => el.offsetParent && el.textContent.trim() && parseFloat(getComputedStyle(el).fontSize) < 12).map(el => el.id || el.className || el.tagName);
         return {width: box.width, right: box.right, small, wide, tiny};
       });
       if (out) await app.page.locator('#sukunPhoneNotices').screenshot({path: out.replace(/\.json$/, '') + '-card.png'});
       assert(r.right <= 384.5 && !r.wide.length, 'overflow ' + JSON.stringify(r));
       assert(!r.small.length, 'small targets ' + r.small.join());
       assert(!r.tiny.length, 'tiny text ' + r.tiny.join());
+      return r;
+    });
+
+    await check('Tapping the text of a row operates its switch', async () => {
+      const before = await app.page.evaluate(() => JSON.parse(localStorage.getItem('sukun.android.notices.v1')).topics.hour);
+      await app.page.locator('#sukunPhone_hourLabel').click();
+      await until(app.page, b => JSON.parse(localStorage.getItem('sukun.android.notices.v1')).topics.hour === !b, before);
+      const r = await app.page.evaluate(() => ({checked: document.getElementById('sukunPhone_hour').getAttribute('aria-checked'), role: document.getElementById('sukunPhone_hour').getAttribute('role'),
+        name: document.getElementById('sukunPhone_hour').getAttribute('aria-labelledby')}));
+      assert(r.checked === String(!before) && r.role === 'switch' && r.name === 'sukunPhone_hourLabel', 'row tap ' + JSON.stringify(r));
       return r;
     });
 

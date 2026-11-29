@@ -259,9 +259,9 @@
       '#sukunPhoneNotices input[type=time]{min-height:44px;min-width:112px;padding:4px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold,#c9a45c) 45%,transparent);background:rgba(0,0,0,.22);color:inherit;font:inherit;font-size:15px;color-scheme:dark}' +
       '#sukunPhoneNotices .sukunPhoneHint{font-size:12.5px;line-height:1.45;margin:8px 0 0;color:var(--goldh,#e7cf98)}' +
       '#sukunPhoneNotices .sukunPhoneStatus{font-size:13px;line-height:1.45;margin:10px 0 0}' +
-      '#sukunPhoneNotices .btnRow{margin-top:10px}#sukunPhoneNotices .btnRow .btn{min-height:44px}' +
-      // The app draws 46×26 switches; the touch area around each one is 44 px tall.
-      '#sukunPhoneNotices .sw{flex:none;position:relative}#sukunPhoneNotices .sw::before{content:"";position:absolute;inset:-9px -7px;border-radius:14px}' +
+      '#sukunPhoneNotices .btnRow{margin-top:10px}#sukunPhoneNotices .btnRow .btn{min-height:44px!important}' +
+      // The app draws 46×26 switches, so the whole row is the touch target.
+      '#sukunPhoneNotices .sw{flex:none}#sukunPhoneNotices .sukunPhoneRow{cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       'body[data-tema="sabah"] #sukunPhoneNotices input[type=time]{background:#fffaf0;color:#3c3122;color-scheme:light}' +
       'body[data-tema="sabah"] #sukunPhoneNotices .sukunPhoneHint{color:#6b4e1d}';
     document.head.append(css);
@@ -354,8 +354,9 @@
 
   function wire(card) {
     card.addEventListener('click', event => {
-      const button = event.target.closest('button');
-      if (!button) return;
+      // A tap anywhere on a row operates its switch.
+      const button = event.target.closest('button') || event.target.closest('.sukunPhoneRow')?.querySelector('button.sw');
+      if (!button || button.disabled) return;
       if (button.id === 'sukunPhoneMaster') {
         settings.enabled = !settings.enabled;
         save();
