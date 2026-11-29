@@ -7,6 +7,8 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- Re-plans phone notifications that are saved on the phone after a restart. -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-feature android:name="android.hardware.microphone" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
   <application android:label="Sükûn" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme"
@@ -22,5 +24,13 @@
     </activity>
     <service android:name=".PlaybackService" android:exported="false"
         android:foregroundServiceType="mediaPlayback" android:stopWithTask="true" />
+    <!-- Phone notifications are planned on the phone with inexact alarms; no push service. -->
+    <receiver android:name=".NoticeAlarm" android:exported="false" />
+    <receiver android:name=".NoticeBoot" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
   </application>
 </manifest>

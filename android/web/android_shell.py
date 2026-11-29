@@ -26,11 +26,13 @@ def android_shell(source: bytes) -> bytes:
     # WebView enforces a local-only policy before the first application script.
     script = Path(__file__).with_name('export-android.js').read_text('utf-8')
     playback = Path(__file__).with_name('playback-android.js').read_text('utf-8')
-    if '</script' in script.lower() or '</script' in playback.lower():
+    notices = Path(__file__).with_name('notices-android.js').read_text('utf-8')
+    if any('</script' in part.lower() for part in (script, playback, notices)):
         raise ValueError('Unexpected closing tag inside Android script')
     header = (f'<head>\n<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{POLICY}">'
               f'\n<script id="sukun-android-export">{script}</script>\n'
               f'<script id="sukun-android-playback">{playback}</script>\n'
+              f'<script id="sukun-android-notices">{notices}</script>\n'
               '<style>#r1095ImagePack,#r1213AudioPack,#r1165FooterUpdate{display:none!important}</style>')
     html = replace_once(html, '<head>', header)
     # The upstream footer has more-specific !important styles. Removing the web

@@ -12,6 +12,7 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
@@ -35,7 +36,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 
 public final class MainActivity extends Activity {
-    private static final int PICK_FILES = 21, SAVE_FILE = 22, MICROPHONE = 23, NOTIFICATIONS = 24;
+    private static final int PICK_FILES = 21, SAVE_FILE = 22, MICROPHONE = 23, NOTIFICATIONS = 24, NOTICES = 25;
     private static final int BACKGROUND = Color.rgb(6, 25, 22);
     private static final Uri OPEN_WEB_AI = Uri.parse(LocalContent.ORIGIN + "/sukun/open-online-ai");
     private static final Uri WEB_AI = Uri.parse("https://sukunpro.github.io/sukun/#sukun-ai");
@@ -44,6 +45,8 @@ public final class MainActivity extends Activity {
     private LocalContent local;
     private ExportChannel exports;
     private PlaybackChannel playback;
+    private NoticeChannel notices;
+    private boolean askingNotices;
     private ServiceWorkerController workerController;
     private View fullScreen;
     private WebChromeClient.CustomViewCallback fullScreenCallback;
@@ -117,6 +120,7 @@ public final class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(page, false);
         exports = new ExportChannel(this);
         playback = new PlaybackChannel(this);
+        notices = new NoticeChannel(this);
         // Keep the page's renderer as important as the app while the screen is off, so a
         // session that keeps the app in the foreground does not lose its renderer first.
         page.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
@@ -143,6 +147,7 @@ public final class MainActivity extends Activity {
         // A real process restart starts a fresh WebView document on the same origin.
         if (Build.VERSION.SDK_INT >= 33) modernBack = new ModernBack(this);
         page.loadUrl(LocalContent.START);
+        handleNoticeIntent(getIntent());
     }
 
     private final class LocalClient extends WebViewClient {
@@ -168,6 +173,7 @@ public final class MainActivity extends Activity {
             super.onPageStarted(view, url, favicon);
             exports.disconnected();
             playback.disconnected();
+            notices.disconnected();
         }
         @Override public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
             super.doUpdateVisitedHistory(view, url, isReload);
@@ -179,6 +185,7 @@ public final class MainActivity extends Activity {
             if (url != null && url.equals(view.getUrl()) && LocalContent.inApp(Uri.parse(url))) {
                 exports.connect(view);
                 playback.connect(view);
+                notices.connect(view);
             }
         }
         @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
@@ -256,12 +263,59 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        Notices.setForeground(true);
         if (playback != null) playback.visibility(true);
+        // Notification settings may have changed while the user was away.
+        if (notices != null) notices.sendStatus();
     }
 
     @Override protected void onPause() {
+        Notices.setForeground(false);
         if (playback != null) playback.visibility(false);
         super.onPause();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleNoticeIntent(intent);
+    }
+
+    /** A tapped phone notice opens its entry; the intent is consumed so a restart does not repeat it. */
+    private void handleNoticeIntent(Intent intent) {
+        if (intent == null || notices == null || !Notices.ACTION_OPEN.equals(intent.getAction())) return;
+        String id = intent.getStringExtra(Notices.EXTRA_ID);
+        setIntent(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN));
+        notices.open(id);
+    }
+
+    /** Asked only when the user turns phone notifications on in the app. */
+    void requestNoticePermission() {
+        if (Build.VERSION.SDK_INT < 33 || isFinishing()
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            if (notices != null) notices.sendStatus();
+            return;
+        }
+        Notices.prefs(this).edit().putBoolean("asked", true).apply();
+        askingNotices = true;
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTICES);
+    }
+
+    boolean isAskingNoticePermission() { return askingNotices; }
+
+    void openNoticeSettings() {
+        Intent settings = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        try {
+            startActivity(settings);
+        } catch (ActivityNotFoundException e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)));
+            } catch (ActivityNotFoundException ignored) {
+                toast("Bildirim ayarları açılamadı.");
+            }
+        }
     }
 
     /** Asked once, when the user first starts a session; the session runs either way. */
@@ -277,6 +331,7 @@ public final class MainActivity extends Activity {
     private void recoverRenderer() {
         if (playback != null) playback.disconnected();
         if (exports != null) exports.disconnected();
+        if (notices != null) notices.disconnected();
         if (fullScreen != null) exitFullscreen();
         if (page != null) {
             if (page.getParent() instanceof ViewGroup) ((ViewGroup) page.getParent()).removeView(page);
@@ -290,6 +345,11 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if (code == NOTICES || code == NOTIFICATIONS) {
+            if (code == NOTICES) askingNotices = false;
+            if (notices != null) notices.sendStatus();
+            return;
+        }
         if (code != MICROPHONE || microphone == null) return;
         PermissionRequest request = microphone;
         microphone = null;
@@ -355,6 +415,7 @@ public final class MainActivity extends Activity {
         if (microphone != null) { microphone.deny(); microphone = null; }
         if (exports != null) exports.close();
         if (playback != null) playback.close();
+        if (notices != null) notices.close();
         if (page != null) {
             if (workerController != null) workerController.setServiceWorkerClient(null);
             if (page.getParent() instanceof ViewGroup) ((ViewGroup) page.getParent()).removeView(page);

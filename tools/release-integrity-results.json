@@ -1,19 +1,27 @@
 {
-  "build": "r1276",
+  "build": "r1282",
   "method": "Complete local release bytes: identity, exact SHA-256 and sizes, HTML SRI, shipped JavaScript syntax, and scoped active external CSS resource validation. Unresolved CSS variables remain explicit; these are static assertions, not device/audio checks.",
-  "passed": 1996,
-  "total": 1996,
-  "inlineScriptsParsed": 377,
-  "externalScriptsParsed": 88,
-  "runtimeEntries": 200,
-  "siteFiles": 903,
-  "siteBytes": 473148990,
-  "sriEntries": 186,
+  "passed": 2016,
+  "total": 2016,
+  "inlineScriptsParsed": 383,
+  "externalScriptsParsed": 90,
+  "runtimeEntries": 203,
+  "siteFiles": 906,
+  "siteBytes": 473200199,
+  "sriEntries": 189,
   "cssAssets": {
     "schema": 1,
     "scope": "Active external CSS and recursive local imports; no inline/generated CSS, computed cascade, remote retrieval or rendering.",
     "errors": [],
     "unresolved": [
+      {
+        "code": "AMBIGUOUS_VARIABLE",
+        "source": "css/mobile-controls-r1277.css",
+        "line": 29,
+        "property": "background",
+        "variable": "--bg",
+        "chain": []
+      },
       {
         "code": "AMBIGUOUS_VARIABLE",
         "source": "css/visual-polish-r1232.css",
@@ -4224,6 +4232,7 @@
       }
     ],
     "files": [
+      "css/mobile-controls-r1277.css",
       "css/mobile-panels-r1268.css",
       "css/arrangement-fit.css",
       "css/tefekkur-help.css",
@@ -5492,12 +5501,12 @@
       "empty": 0
     },
     "stats": {
-      "files": 95,
-      "bytes": 1434343,
-      "declarations": 24426,
+      "files": 96,
+      "bytes": 1437919,
+      "declarations": 24487,
       "customProperties": 199,
       "checkedReferences": 124,
-      "valueExpansions": 3290
+      "valueExpansions": 3291
     }
   },
   "checks": [
@@ -6354,6 +6363,18 @@
       "passed": true
     },
     {
+      "name": "Runtime SHA-256 css/mobile-controls-r1277.css",
+      "passed": true
+    },
+    {
+      "name": "Runtime SHA-256 assets/runtime/suggestions-r1277.js",
+      "passed": true
+    },
+    {
+      "name": "Runtime SHA-256 assets/runtime/device-reminders-r1277.js",
+      "passed": true
+    },
+    {
       "name": "SW and build optional audio agree",
       "passed": true
     },
@@ -6442,6 +6463,10 @@
       "passed": true
     },
     {
+      "name": "JavaScript parse sukun-r1281-defaults-reset",
+      "passed": true
+    },
+    {
       "name": "JavaScript parse sukun-r1190-flow-language",
       "passed": true
     },
@@ -6462,7 +6487,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-5",
+      "name": "JavaScript parse inline-6",
       "passed": true
     },
     {
@@ -6474,11 +6499,11 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-8",
+      "name": "JavaScript parse inline-9",
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-9",
+      "name": "JavaScript parse inline-10",
       "passed": true
     },
     {
@@ -6510,11 +6535,11 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-17",
+      "name": "JavaScript parse inline-18",
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-18",
+      "name": "JavaScript parse inline-19",
       "passed": true
     },
     {
@@ -6546,7 +6571,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-26",
+      "name": "JavaScript parse inline-27",
       "passed": true
     },
     {
@@ -6774,7 +6799,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-83",
+      "name": "JavaScript parse inline-84",
       "passed": true
     },
     {
@@ -6822,7 +6847,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-95",
+      "name": "JavaScript parse inline-96",
       "passed": true
     },
     {
@@ -6902,11 +6927,11 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-115",
+      "name": "JavaScript parse inline-116",
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-116",
+      "name": "JavaScript parse inline-117",
       "passed": true
     },
     {
@@ -6990,7 +7015,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-137",
+      "name": "JavaScript parse inline-138",
       "passed": true
     },
     {
@@ -7858,7 +7883,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-354",
+      "name": "JavaScript parse inline-355",
       "passed": true
     },
     {
@@ -7931,6 +7956,26 @@
     },
     {
       "name": "JavaScript parse sukun-r1276-release-locale",
+      "passed": true
+    },
+    {
+      "name": "JavaScript parse sukun-r1279-release-locale",
+      "passed": true
+    },
+    {
+      "name": "JavaScript parse sukun-r1280-tabs-offset",
+      "passed": true
+    },
+    {
+      "name": "JavaScript parse sukun-r1280-release-locale",
+      "passed": true
+    },
+    {
+      "name": "JavaScript parse sukun-r1281-release-locale",
+      "passed": true
+    },
+    {
+      "name": "JavaScript parse sukun-r1282-release-locale",
       "passed": true
     },
     {
@@ -8306,7 +8351,19 @@
       "passed": true
     },
     {
+      "name": "Runtime JavaScript parses assets/runtime/suggestions-r1277.js",
+      "passed": true
+    },
+    {
+      "name": "Runtime JavaScript parses assets/runtime/device-reminders-r1277.js",
+      "passed": true
+    },
+    {
       "name": "Retired 3D module graph is absent",
+      "passed": true
+    },
+    {
+      "name": "HTML SRI css/mobile-controls-r1277.css",
       "passed": true
     },
     {
@@ -8971,6 +9028,14 @@
     },
     {
       "name": "HTML SRI assets/runtime/playback-stop-ui-r1263.js",
+      "passed": true
+    },
+    {
+      "name": "HTML SRI assets/runtime/suggestions-r1277.js",
+      "passed": true
+    },
+    {
+      "name": "HTML SRI assets/runtime/device-reminders-r1277.js",
       "passed": true
     },
     {
@@ -11122,6 +11187,10 @@
       "passed": true
     },
     {
+      "name": "Site file hash and size assets/runtime/device-reminders-r1277.js",
+      "passed": true
+    },
+    {
       "name": "Site file hash and size assets/runtime/dock-r920.js",
       "passed": true
     },
@@ -11403,6 +11472,10 @@
     },
     {
       "name": "Site file hash and size assets/runtime/studio-preparation-r982.js",
+      "passed": true
+    },
+    {
+      "name": "Site file hash and size assets/runtime/suggestions-r1277.js",
       "passed": true
     },
     {
@@ -12418,6 +12491,10 @@
       "passed": true
     },
     {
+      "name": "Site file hash and size css/mobile-controls-r1277.css",
+      "passed": true
+    },
+    {
       "name": "Site file hash and size css/mobile-panels-r1268.css",
       "passed": true
     },
@@ -12642,7 +12719,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size sukun-build-r1276.json",
+      "name": "Site file hash and size sukun-build-r1282.json",
       "passed": true
     },
     {
@@ -13471,6 +13548,18 @@
     },
     {
       "name": "Runtime is in site inventory assets/runtime/recovery-data-r1270.js",
+      "passed": true
+    },
+    {
+      "name": "Runtime is in site inventory css/mobile-controls-r1277.css",
+      "passed": true
+    },
+    {
+      "name": "Runtime is in site inventory assets/runtime/suggestions-r1277.js",
+      "passed": true
+    },
+    {
+      "name": "Runtime is in site inventory assets/runtime/device-reminders-r1277.js",
       "passed": true
     },
     {
