@@ -451,8 +451,9 @@ final class Notices {
     }
 
     private static PendingIntent open(Context c, String id) {
+        // Started from the notification shade, outside any activity of the app.
         Intent intent = new Intent(c, MainActivity.class).setAction(ACTION_OPEN).putExtra(EXTRA_ID, id)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(c, id.hashCode(), intent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
