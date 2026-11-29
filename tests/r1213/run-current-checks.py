@@ -111,6 +111,7 @@ INHERITED_SUITES = [
 NATIVE_BROWSER_SUITES = [
     ('r1280-navigation-readability-native', 'tests/r1280/navigation-readability.cjs'),
     ('r1281-defaults-reset-native', 'tests/r1281/defaults-reset.cjs'),
+    ('r1282-android-notices-native', 'tests/r1282/android-notices.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),

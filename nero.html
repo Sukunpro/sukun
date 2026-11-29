@@ -60468,28 +60468,41 @@ function phour(now){
     return{ruler:r,hourIndex:hi,day:DAY[dd.getDay()],start:hs,end:new Date(hs.getTime()+slot)};
   }catch(e){return null}
 }
+/* r1282: every timed alert is built by one pure function. The in-app timer
+   pushes the current one; forecast() returns the same alerts for later start
+   times, so the Android app can show them while it is closed. */
+function weekdayItem(now){
+  const c=pick(WEEKDAY_ESMA[now.getDay()]||[],now,3);if(!c.length)return null;
+  const indices=r557UniqueIndices(c),multi=indices.length>1;
+  return {id:`esma-day:${dkey(now)}`,kind:'esma',title:`${DAY[now.getDay()]} · geleneksel Esmâ günü`,body:c.map(x=>'Yâ '+x).join(' · ')+' — 99 isim için haftalık gün eşlemesi içinden günlük seçki.',source:'Bülent Kısa · Havâss’ın Derinlikleri — tek ekol; farklı eşlemeler de vardır',actionLabel:multi?'Terkibe ekle':'Esmâya git',meta:{action:multi?'terkip':'esma',name:c[0],names:c.slice(),esmaIndices:indices,layer:'weekday'}};
+}
 function weekdayAlert(now){
   if(S.get('sukun.notify.esma',true)===false)return;
-  const c=pick(WEEKDAY_ESMA[now.getDay()]||[],now,3);if(!c.length)return;
-  const indices=r557UniqueIndices(c),multi=indices.length>1;
-  SukunAlertCenter.push({id:`esma-day:${dkey(now)}`,kind:'esma',title:`${DAY[now.getDay()]} · geleneksel Esmâ günü`,body:c.map(x=>'Yâ '+x).join(' · ')+' — 99 isim için haftalık gün eşlemesi içinden günlük seçki.',source:'Bülent Kısa · Havâss’ın Derinlikleri — tek ekol; farklı eşlemeler de vardır',actionLabel:multi?'Terkibe ekle':'Esmâya git',meta:{action:multi?'terkip':'esma',name:c[0],names:c.slice(),esmaIndices:indices,layer:'weekday'}});
+  const x=weekdayItem(now);if(x)SukunAlertCenter.push(x);
+}
+function planetItem(p){
+  const a=p&&SAAT[p.ruler];if(!p||!a?.n?.length)return null;
+  const span=`${p.start.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}–${p.end.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}`;
+  const indices=r557UniqueIndices(a.n),multi=indices.length>1;
+  return {id:`esma-hour:${dkey(p.start)}:${p.hourIndex}:${p.ruler}`,kind:'esma',title:`${p.ruler} saati · ${span}`,body:a.n.map(x=>'Yâ '+x).join(' · ')+`. ${p.day} yerel gezegen saati.${a.note?' '+a.note:''}`,source:'İbnü’l-Arabî’ye nispet edilen Saatü’l-Haber geleneği · aidiyet tartışmalı',actionLabel:multi?'Terkibe ekle':'Esmâya git',meta:{action:multi?'terkip':'esma',name:a.n[0],names:a.n.slice(),esmaIndices:indices,layer:'planetary-hour'}};
 }
 function planetAlert(now){
   if(S.get('sukun.notify.esma',true)===false)return;
-  const p=phour(now),a=p&&SAAT[p.ruler];if(!p||!a?.n?.length)return;
+  const x=planetItem(phour(now));if(!x)return;
   let last=0;try{last=+S.get('sukun.notify.esma.lastHour',0)||0}catch(e){}
   if(Date.now()-last<85*60000)return;
-  const span=`${p.start.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}–${p.end.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}`;
-  const indices=r557UniqueIndices(a.n),multi=indices.length>1;
-  if(SukunAlertCenter.push({id:`esma-hour:${dkey(p.start)}:${p.hourIndex}:${p.ruler}`,kind:'esma',title:`${p.ruler} saati · ${span}`,body:a.n.map(x=>'Yâ '+x).join(' · ')+`. ${p.day} yerel gezegen saati.${a.note?' '+a.note:''}`,source:'İbnü’l-Arabî’ye nispet edilen Saatü’l-Haber geleneği · aidiyet tartışmalı',actionLabel:multi?'Terkibe ekle':'Esmâya git',meta:{action:multi?'terkip':'esma',name:a.n[0],names:a.n.slice(),esmaIndices:indices,layer:'planetary-hour'}}))try{S.set('sukun.notify.esma.lastHour',Date.now())}catch(e){}
+  if(SukunAlertCenter.push(x))try{S.set('sukun.notify.esma.lastHour',Date.now())}catch(e){}
+}
+function vakitItem(c,now){
+  if(!c||c.ker||!c.z||!c.zl)return null;const name=c.z.ei||'';
+  return {id:`esma-vakit:${dkey(now)}:${c.id}`,kind:'esma',title:`${c.n} · zikir vakti`,body:`${c.zl} · ${c.d}.`,source:'SÜKÛN cihaz-içi güneş/vakit rehberi',actionLabel:name?'Esmâya git':'',meta:name?{action:'esma',name,layer:'sukun-vakit'}:{layer:'sukun-vakit'}};
 }
 function vakitAlert(now){
   if(S.get('sukun.notify.esma',true)===false)return;
   try{
     if(!GEO||!Number.isFinite(+GEO.lat)||!Number.isFinite(+GEO.lon))return;
-    const W=vakitWindows(now,+GEO.lat,+GEO.lon),c=W&&vakitCurrent(W,now);
-    if(!c||c.ker||!c.z||!c.zl)return;const name=c.z.ei||'';
-    SukunAlertCenter.push({id:`esma-vakit:${dkey(now)}:${c.id}`,kind:'esma',title:`${c.n} · zikir vakti`,body:`${c.zl} · ${c.d}.`,source:'SÜKÛN cihaz-içi güneş/vakit rehberi',actionLabel:name?'Esmâya git':'',meta:name?{action:'esma',name,layer:'sukun-vakit'}:{layer:'sukun-vakit'}});
+    const W=vakitWindows(now,+GEO.lat,+GEO.lon),x=vakitItem(W&&vakitCurrent(W,now),now);
+    if(x)SukunAlertCenter.push(x);
   }catch(e){}
 }
 function range(now,m){
@@ -60509,8 +60522,53 @@ function berhetAlert(now){
     else if(days>=0&&days<=3&&(!best||(!best.active&&days<best.days)))best={idx,it,r,active,days};
   });
   if(!best)return;
-  const {idx,it,r,active}=best,span=`${r.s.getDate()} ${MONTH[r.s.getMonth()]}–${r.e.getDate()} ${MONTH[r.e.getMonth()]}`;
-  SukunAlertCenter.push({id:`berhet:${r.s.getFullYear()}-${idx}:${active?'active':'soon'}`,kind:'berhet',title:active?`${it.tr} dönemi`:`Yaklaşıyor · ${it.tr}`,body:`${span} · ${it.serh||it.mean||''}`,source:'Sabit geleneksel Berhetiyye takvim eşlemesi · gerçek Ay menzili hesabı değildir',actionLabel:'İsme git',meta:{action:'berhet',idx,layer:'fixed-range'}});
+  SukunAlertCenter.push(berhetItem(best.idx,best.it,best.r,best.active));
+}
+function berhetItem(idx,it,r,active){
+  const span=`${r.s.getDate()} ${MONTH[r.s.getMonth()]}–${r.e.getDate()} ${MONTH[r.e.getMonth()]}`;
+  return {id:`berhet:${r.s.getFullYear()}-${idx}:${active?'active':'soon'}`,kind:'berhet',title:active?`${it.tr} dönemi`:`Yaklaşıyor · ${it.tr}`,body:`${span} · ${it.serh||it.mean||''}`,source:'Sabit geleneksel Berhetiyye takvim eşlemesi · gerçek Ay menzili hesabı değildir',actionLabel:'İsme git',meta:{action:'berhet',idx,layer:'fixed-range'}};
+}
+/* Alerts that start after `from` and before `to`, each with the instant after
+   which it is no longer meaningful. Ids and text equal the live alerts, so an
+   alert the phone already showed is not repeated inside the app. Only the
+   given topics (day, hour, vakit, berhet) are computed; nothing is stored. */
+function forecast(from,to,topics){
+  from=Number(from);to=Number(to);
+  const out=[],seen=new Set(),DAYMS=86400000;
+  if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from)return out;
+  to=Math.min(to,from+45*DAYMS);
+  const want=new Set(Array.isArray(topics)?topics:['day','hour','vakit','berhet']);
+  const add=(topic,at,until,item)=>{at=+at;until=+until;if(!item||seen.has(item.id)||!(at>from&&at<to&&until>at))return;seen.add(item.id);out.push({topic,at,until,item})};
+  const midnight=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d};
+  if(S.get('sukun.notify.esma',true)!==false){
+    if(want.has('day'))for(let d=midnight(from);+d<to;d.setDate(d.getDate()+1)){
+      const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),8,0,0,0);
+      add('day',at,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0,0,0,0),weekdayItem(at));
+    }
+    if(want.has('hour')){
+      let t=from,last=-Infinity;
+      for(let guard=0;t<to&&guard<1200;guard++){
+        const p=phour(new Date(t));if(!p){t+=30*60000;continue}
+        const s=+p.start,e=+p.end;
+        if(s>from&&s-last>=85*60000){const x=planetItem(p);if(x){add('hour',s,e,x);last=s}}
+        t=Math.max(e+1,t+1);
+      }
+    }
+    if(want.has('vakit'))try{
+      if(GEO&&Number.isFinite(+GEO.lat)&&Number.isFinite(+GEO.lon))for(let d=midnight(from);+d<to;d.setDate(d.getDate()+1)){
+        (vakitWindows(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0,0),+GEO.lat,+GEO.lon)||[])
+          .forEach(w=>{if(w?.s&&w?.e)add('vakit',w.s,w.e,vakitItem(w,w.s))});
+      }
+    }catch(e){}
+  }
+  if(want.has('berhet')&&berhetUnlocked()&&S.get('sukun.notify.berhet',true)!==false){
+    (ZIKIR?.berhet?.items||[]).forEach((it,idx)=>[from,from+200*DAYMS].forEach(probe=>{
+      const r=range(new Date(probe),it.may);if(!r)return;const s=r.s;
+      add('berhet',new Date(s.getFullYear(),s.getMonth(),s.getDate()-3,8,0,0,0),s,berhetItem(idx,it,r,false));
+      add('berhet',new Date(s.getFullYear(),s.getMonth(),s.getDate(),8,0,0,0),r.e,berhetItem(idx,it,r,true));
+    }));
+  }
+  return out.sort((a,b)=>a.at-b.at);
 }
 window.SukunTimingInfo=Object.freeze({snapshot(now=new Date()){
   const names=pick(WEEKDAY_ESMA[now.getDay()]||[],now,3);
@@ -60526,7 +60584,7 @@ function check(reason='timer'){
   if(reason==='timer'&&m===lastMinute)return;lastMinute=m;
   weekdayAlert(now);planetAlert(now);vakitAlert(now);berhetAlert(now);
 }
-window.SukunSacredTiming={version:'r557',check,planetaryHour:phour,snapshot:()=>({version:'r557',esmaEnabled:S.get('sukun.notify.esma',true)!==false,berhetEnabled:berhetUnlocked()&&S.get('sukun.notify.berhet',true)!==false,currentPlanetaryHour:phour(new Date())})};
+window.SukunSacredTiming={version:'r557',check,planetaryHour:phour,forecast,snapshot:()=>({version:'r557',esmaEnabled:S.get('sukun.notify.esma',true)!==false,berhetEnabled:berhetUnlocked()&&S.get('sukun.notify.berhet',true)!==false,currentPlanetaryHour:phour(new Date())})};
 
 function boot(){
   r554EnsureUI();const nk=$('neuroKart');if(nk)nk.hidden=true;check('start');

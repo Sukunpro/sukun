@@ -55,6 +55,12 @@ grep -q 'package="tr.sukun.cevrimdisi"' <<<"$MANIFEST" || { echo "Paket adı de�
 if grep -q 'android.permission.INTERNET' <<<"$MANIFEST"; then
   echo "Pakette internet izni var; çevrimdışı paket bunu içermemeli" >&2; exit 1
 fi
+# Telefon bildirimleri cihazda planlanır: tam zamanlı alarm izni ve uzaktan bildirim servisi yok.
+if grep -q -E 'SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM|com.google.firebase|c2dm' <<<"$MANIFEST"; then
+  echo "Pakette tam zamanlı alarm izni veya uzaktan bildirim servisi var" >&2; exit 1
+fi
+grep -q 'android.permission.RECEIVE_BOOT_COMPLETED' <<<"$MANIFEST" || { echo "Yeniden başlatma izni eksik" >&2; exit 1; }
+grep -q 'NoticeAlarm' <<<"$MANIFEST" && grep -q 'NoticeBoot' <<<"$MANIFEST" || { echo "Bildirim alıcıları eksik" >&2; exit 1; }
 
 python3 -I "$HERE/verify_bundle.py" build/unsigned.aab "$REL"
 

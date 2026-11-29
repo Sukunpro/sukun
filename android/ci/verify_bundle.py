@@ -79,6 +79,9 @@ with ZipFile(aab_path) as z:
           "Android dışa aktarma ve yerel ses betikleri yerinde")
     check(html.count('id="sukun-android-playback"') == 1 and "'sukun-playback-v1'" in html,
           "Android arka plan oturumu köprüsü yerinde")
+    check(html.count('id="sukun-android-notices"') == 1 and "'sukun-notices-v1'" in html
+          and "forecast,snapshot:" in html and "window.SukunDailySuggestion" in read(P + "assets/runtime/suggestions-r1277.js").decode("utf-8"),
+          "telefon bildirimleri köprüsü ve yerel bildirim takvimi yerinde")
     check(f"location.origin==='{ORIGIN}'" in html, "Android adres denetimleri yerinde")
     check("SÜKÛN — Android · " + release in html, "alt etiket Android · " + release)
     check('href="./gizlilik.html"' in html and 'href="./open-online-ai"' in html,
