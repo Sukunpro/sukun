@@ -11,6 +11,8 @@ const ORIGIN = 'https://appassets.androidplatform.net';
 // Monday 30 November 2026, 10:30 in Istanbul: İşrak · Duhâ is the current period.
 const NOW = Date.parse('2026-11-30T07:30:00Z');
 const GEO = JSON.stringify({lat: 41.015, lon: 28.979});
+// A returning user who has already seen the tour and its newest steps.
+const TOUR = JSON.stringify((/const OB_BUILD='([^']+)'/.exec(fs.readFileSync(path.join(root, 'nero.html'), 'utf8')) || [])[1] || '');
 const results = [];
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
 async function check(name, fn) {
@@ -49,7 +51,7 @@ async function open({shell, android = true, seed = {}}) {
     return route.fulfill({status: 200, contentType: mime[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file)});
   });
   await context.addInitScript(seed => {
-    for (const [key, value] of Object.entries({'sukun.obDone': '1', 'sukun.onboardSeen': '1', 'sukun.ui.shellMode': 'classic', 'sukun.shell.r716': '1', 'sukun.ui.defaultsReset.r1281': '1', ...seed}))
+    for (const [key, value] of Object.entries({'sukun.obDone': '1', 'sukun.onboardSeen': '1', 'sukun.ui.shellMode': 'classic', 'sukun.shell.r716': '1', 'sukun.ui.defaultsReset.r1281': '1', ...seed.base, ...seed.extra}))
       if (value != null && localStorage.getItem(key) === null) localStorage.setItem(key, value);
     // Stand-in for the Android host's end of the notices channel.
     const host = window.__host = {log: [], port: null, grant: true, schedule: [],
@@ -72,14 +74,21 @@ async function open({shell, android = true, seed = {}}) {
       },
       send(packet) { host.port.postMessage(JSON.stringify(packet)); }
     };
-  }, seed);
+  }, {base: {'sukun.obSeenBuild': TOUR}, extra: seed});
   const page = await context.newPage();
+  // Optional: SUKUN_CPU_THROTTLE=4 reproduces a slower CI machine locally.
+  if (+process.env.SUKUN_CPU_THROTTLE > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', {rate: +process.env.SUKUN_CPU_THROTTLE});
   await page.clock.setFixedTime(NOW);
   page.on('pageerror', e => errors.push(e.stack || e.message));
   await page.goto(base + 'nero.html', {waitUntil: 'load', timeout: 90000});
   await page.waitForFunction(() => !!window.SukunAlertCenter && !!window.SukunSacredTiming, null, {timeout: 20000});
-  await page.waitForTimeout(1500);
-  if (await page.locator('#obSkip').isVisible().catch(() => false)) await page.locator('#obSkip').click();
+  // Slower machines open a pending tour later; close any tour before the checks start.
+  await page.waitForFunction(() => !window.__obNewPending, null, {timeout: 20000}).catch(() => {});
+  await page.waitForTimeout(2200);
+  for (let i = 0; i < 3 && await page.locator('#obSkip').isVisible().catch(() => false); i++) {
+    await page.locator('#obSkip').click().catch(() => {});
+    await page.waitForTimeout(700);
+  }
   return {browser, context, page, errors, external, async close() { await context.close(); await browser.close(); }};
 }
 const messages = (page, type) => page.evaluate(type => window.__host.log.filter(m => m.type === type), type);
