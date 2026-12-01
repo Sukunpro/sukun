@@ -39,7 +39,7 @@ async function run(name,width,scale,fn){try{const evidence=await fn();checks.pus
 (async()=>{let f;try{for(const width of [360,393])for(const scale of [1,1.25]){
  const seed={'sukun.theme':'"feyz"','sukun.obDone':'1','sukun.onboardSeen':'1','sukun.r920.focus':'0','sukun.obSeenBuild':JSON.stringify(report.build)};
  f=await fixture(root,{width,height:852,voices:'tr',seed});const p=f.page;
- await p.waitForFunction(()=>window.SukunSecretPolicy&&window.SukunSessionState);if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click();
+ await p.waitForFunction(()=>window.SukunSecretPolicy&&window.SukunSessionState);if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click({timeout:4000}).catch(async e=>{/* r1284: faster start-up can reach the card's own fade-out; it must then be gone. */await p.waitForFunction(()=>{const d=document.getElementById('dailyCard');return !d||!d.getClientRects().length||getComputedStyle(d).visibility==='hidden'||Number(getComputedStyle(d).opacity)===0||getComputedStyle(d).pointerEvents==='none'},null,{timeout:6000}).catch(()=>{throw e})});
  await tap(p,'.tab[data-t="zkr"]');assert.equal(await p.evaluate(()=>KLT_AC('LABELLED-r1144-disposable-profile')),true);
  assert.equal((await p.evaluate(()=>SukunSessionState.command('select',{mode:'berhet',index:15,journeyKind:'single'}))).accepted,true);await p.waitForFunction(()=>document.documentElement.dataset.r1074Theme==='berhet');
  if(await p.locator('#r938Panel').getAttribute('data-open')!=='true')await tap(p,'#r938PanelToggle');

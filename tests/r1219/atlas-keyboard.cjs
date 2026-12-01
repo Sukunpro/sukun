@@ -9,7 +9,7 @@ const build=fs.readFileSync(path.join(root,'version.txt'),'utf8').trim(),results
  for(const width of [390,1024]){
   f=await fixture(root,{width,height:900,voices:'tr',seed:{'sukun.theme':'"feyz"','sukun.obDone':'1','sukun.onboardSeen':'1','sukun.r920.focus':'0','sukun.obSeenBuild':JSON.stringify(build)}});
   const p=f.page;await p.waitForFunction(()=>window.SukunSecretPolicy&&window.SukunSessionState&&window.SukunPracticeUI);
-  if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click();
+  if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click({timeout:4000}).catch(async e=>{/* r1284: faster start-up can reach the card's own fade-out; it must then be gone. */await p.waitForFunction(()=>{const d=document.getElementById('dailyCard');return !d||!d.getClientRects().length||getComputedStyle(d).visibility==='hidden'||Number(getComputedStyle(d).opacity)===0||getComputedStyle(d).pointerEvents==='none'},null,{timeout:6000}).catch(()=>{throw e})});
   await p.waitForFunction(()=>!window.SukunInteractionGateR732?.active?.());
   await p.locator('.tab[data-t="zkr"]').click();assert.equal(await p.evaluate(()=>KLT_AC('atlas-keyboard-disposable-profile')),true);
   for(const mode of ['esma','berhet']){

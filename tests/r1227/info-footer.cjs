@@ -5,7 +5,7 @@ const root=path.resolve(process.argv[2]||'.'),out=path.resolve(process.argv[3]||
 const report={build:fs.readFileSync(path.join(root,'version.txt'),'utf8').trim(),sourceSha256:hash(fs.readFileSync(path.join(root,'nero.html'))),checks:[],expectedChecks:12};
 (async()=>{let f;try {for(const width of [390,800,1200])for(const theme of ['mevlevi','berhet']){
  f=await fixture(root,{width,height:1000,hasTouch:width===390,seed:{'sukun.onboardSeen':'1','sukun.obSeenBuild':JSON.stringify(report.build)}});const p=f.page;
- if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click();
+ if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click({timeout:4000}).catch(async e=>{/* r1284: faster start-up can reach the card's own fade-out; it must then be gone. */await p.waitForFunction(()=>{const d=document.getElementById('dailyCard');return !d||!d.getClientRects().length||getComputedStyle(d).visibility==='hidden'||Number(getComputedStyle(d).opacity)===0||getComputedStyle(d).pointerEvents==='none'},null,{timeout:6000}).catch(()=>{throw e})});
  if(theme==='berhet'){await p.evaluate(()=>{KLT_AC('r1227-visual-test');return SukunSessionState.command('select',{mode:'berhet',index:8,journeyKind:'single'})});await p.waitForFunction(()=>document.documentElement.dataset.r1074Theme==='berhet')}
  await p.locator('.tab[data-t="amb"]').click();await p.waitForTimeout(350);
  const info=p.locator('#mixer .chInfo').filter({visible:true}).first();await info.scrollIntoViewIfNeeded();

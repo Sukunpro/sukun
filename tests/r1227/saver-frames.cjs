@@ -73,7 +73,7 @@ function layout(m,width,height){const b=m.button.rect;assert(b.width>=44&&b.heig
   console.log('CINEMATIC BOOT '+JSON.stringify(boot));
   assert.equal(boot.policy.runtime?.started,true,'cinematic native startup must finish before manual quality changes: '+JSON.stringify(boot));
   assert.equal(boot.policy.runtime?.mediaListener,true,'native media listener registered');assert.equal(boot.atmosphere,true,'native atmosphere mounted');
-  if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click();
+  if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click({timeout:4000}).catch(async e=>{/* r1284: faster start-up can reach the card's own fade-out; it must then be gone. */await p.waitForFunction(()=>{const d=document.getElementById('dailyCard');return !d||!d.getClientRects().length||getComputedStyle(d).visibility==='hidden'||Number(getComputedStyle(d).opacity)===0||getComputedStyle(d).pointerEvents==='none'},null,{timeout:6000}).catch(()=>{throw e})});
   await p.waitForFunction(()=>!window.SukunInteractionGateR732?.active?.());
   await p.locator('.tab[data-t="zkr"]').first().click();
   assert.equal(await p.evaluate(()=>KLT_AC('r1227-saver-disposable')),true);
