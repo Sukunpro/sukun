@@ -44,7 +44,7 @@ const catalog=Object.freeze({
  esma:Object.freeze([
   ['inci-sema','İnci Semâ'],['zumrut-tesbih','Zümrüt Tesbih'],['oniks-sukuneti','Oniks Sükûneti'],['kehribar-tesbih','Kehribar Tesbih'],['sedef-nuru','Sedef Nuru']
  ].map(([id,title])=>premium('esma',id,title)).concat([
-  classic('esma','classic','Klasik · Nur Halkası','./assets/sukun-nur-ring-r757.png',true)
+  classic('esma','classic','Klasik · Nur Halkası','./assets/sukun-nur-ring-r1283.webp',true)
  ]).concat(newWheels.map(([id,title])=>nativeWheel('esma',id,title))).concat(wovenWheels.map(row=>wovenWheel('esma',row))))
 });
 const storageKey=mode=>'sukun.wheel.r924.'+mode;

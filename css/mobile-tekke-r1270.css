@@ -4,7 +4,7 @@ html body.r821-tekke-open #tk[data-tk-ux][data-tk-entered="1"]:not([data-tk-scen
   /* The legacy shell does not define the Feyz veil. Keep the artwork valid
      when Tekke opens without a shell theme. */
   background-image: var(--r717-veil, linear-gradient(180deg, rgba(1, 10, 17, .16), rgba(2, 12, 22, .42))),
-    url('../assets/sukun-nur-sanctuary-r757.png') !important;
+    url('../assets/sukun-nur-sanctuary-r1283.webp') !important;
 }
 
 html body #tk[data-tk-ux][data-tk-entered="1"] #stage {

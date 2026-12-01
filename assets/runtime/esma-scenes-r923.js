@@ -4,7 +4,7 @@ const folder='./assets/scenes/esma-r923/';
 const scene=(id,title,group,note='',sources=[])=>Object.freeze({id,sceneId:'esma-'+id,title,group,note,
  asset:folder+id+'.webp',lite:folder+id+'-lite.webp',sources:Object.freeze(sources.map(Object.freeze))});
 window.SukunEsmaScenes=Object.freeze([
- Object.freeze({id:'classic',sceneId:'esma-classic',title:'Klasik Mevlevî',group:'Sükûnet',note:'Mevcut Mevlevî sahnesi.',asset:'./assets/scenes/mobile-r918/mevlevi.webp',lite:'./assets/sukun-nur-sanctuary-r757.png',sources:Object.freeze([])}),
+ Object.freeze({id:'classic',sceneId:'esma-classic',title:'Klasik Mevlevî',group:'Sükûnet',note:'Mevcut Mevlevî sahnesi.',asset:'./assets/scenes/mobile-r918/mevlevi.webp',lite:'./assets/sukun-nur-sanctuary-r1283.webp',sources:Object.freeze([])}),
  scene('mevlevi-sema','Mevlevî Semâ','Sükûnet','Kandiller, semâ ve gece mavisi.'),
  scene('kandilli-tekke','Kandilli Tekke','Sükûnet','Ahşap, yağmur ve sıcak kandil ışığı.'),
  scene('cami-avlusu','Cami Avlusu','Sükûnet','Seher ışığında mermer avlu ve su yansımaları.'),
