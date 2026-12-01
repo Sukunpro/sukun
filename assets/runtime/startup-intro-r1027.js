@@ -17,7 +17,7 @@
     }});
   }catch(_){}
   // Ephemeral, nonvisual diagnostics only; scheduled does not prove audibility.
-  var boot=Number(root.dataset.bootStarted),handshake=root.dataset.introBootstrap==='r1033',readinessTimer=0,readySent=false;
+  var boot=Number(root.dataset.bootStarted),handshake=root.dataset.introBootstrap==='r1033',readinessTimer=0,readinessFrame=0,readySent=false;
   if(handshake)root.dataset.audioModuleAgeMs=String(Math.max(0,Math.round(performance.now()-boot)));
   if(handshake&&(root.dataset.introPhase==='done'||root.dataset.introPhase==='abandoned'))return;
   if(!handshake)root.dataset.audioOutcome='ineligible';
@@ -175,7 +175,8 @@
     if(watchdog)clearTimeout(watchdog);
     if(guardTimer)clearTimeout(guardTimer);
     if(readinessTimer)clearTimeout(readinessTimer);
-    readinessTimer=0;
+    if(readinessFrame&&window.cancelAnimationFrame)window.cancelAnimationFrame(readinessFrame);
+    readinessTimer=0;readinessFrame=0;
     watchdog=0;guardTimer=0;
     if(assetController){try{assetController.abort();}catch(_){}assetController=null;}
     assetBytes=null;buffer=null;
@@ -328,13 +329,23 @@
       guard();
     }catch(_){stop('failed');}
   }
-  function visualStart(){if(stopped||context)return;readySent=false;if(readinessTimer)clearTimeout(readinessTimer);readinessTimer=0;readiness();}
+  function visualStart(){if(stopped||context)return;readySent=false;if(readinessTimer)clearTimeout(readinessTimer);if(readinessFrame&&window.cancelAnimationFrame)window.cancelAnimationFrame(readinessFrame);readinessTimer=0;readinessFrame=0;readiness();}
+  // r1285: each readiness check reads the CSS clock, which recalculates every
+  // style on the page. While waiting, check once per rendering frame (where the
+  // browser computes styles anyway) instead of in 25 ms timers between frames.
+  function readinessLater(){
+    readinessTimer=setTimeout(function(){
+      readinessTimer=0;if(stopped||readySent)return;
+      if(!window.requestAnimationFrame){readiness();return;}
+      if(!readinessFrame)readinessFrame=window.requestAnimationFrame(function(){readinessFrame=0;readiness();});
+    },25);
+  }
   function readiness(){
     readinessTimer=0;if(stopped||readySent)return;
     if(!eligible(HIT_MS+LEAD_MS,true)){
       if(ineligibleReason==='apis_pending'||ineligibleReason==='timing_pending'){
         root.dataset.audioOutcome='waiting_readiness';
-        readinessTimer=setTimeout(readiness,25);return;
+        readinessLater();return;
       }
       stop(ineligibleReason);if(ineligibleReason==='dialog')root.dispatchEvent(new Event('sukun:intro-skip'));return;
     }

@@ -1,5 +1,14 @@
 [
   {
+    "v": "r1285",
+    "t": "Daha akıcı açılış",
+    "b": [
+      "Açılış biraz daha hafifledi: ekran okuyucu adlandırma taraması, her düğme için bütün sayfadaki etiketleri tek tek aramıyor.",
+      "Açılış sesi, tanıtım görselinin saatini her 25 ms'de bir değil, ekran her yenilendiğinde bir kez kontrol ediyor. Böylece sayfa açılırken stil hesaplaması gereksiz tekrarlanmıyor.",
+      "Ekran okuyucu adları ve tanıtım sesi davranışı aynen korunur."
+    ]
+  },
+  {
     "v": "r1284",
     "t": "İki kat hızlı açılış",
     "b": [
