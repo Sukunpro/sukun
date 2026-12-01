@@ -2,18 +2,18 @@
 /* Scoped ambience/settings paint and compact control faces. Native controls,
    selected states, scene assets and the separate flow player keep their owners. */
 @layer sukun-r933-controls {
-html body.r716-shell:has(#tab-amb:not([hidden])) .wrap>.masterBar{
+html body.r716-shell:is(:where([data-hx12022f]),#tab-amb:not([hidden]):where(:not(*))) .wrap>.masterBar{
  background:linear-gradient(160deg,#05151f3d,#040f1821)!important;
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
-html body.r716-shell:has(#tab-amb:not([hidden])) .masterBar #dock>.dockItem:not(.danger){
+html body.r716-shell:is(:where([data-hx12022f]),#tab-amb:not([hidden]):where(:not(*))) .masterBar #dock>.dockItem:not(.danger){
  background:linear-gradient(155deg,#0b2826b8,#071725b8)!important;
  color:#f4ead1!important;opacity:1!important;
 }
-html body.r716-shell:has(#tab-amb:not([hidden])) .masterBar #dock>.dockItem:not(.danger) :is(.dl,.dlAlt,select){
+html body.r716-shell:is(:where([data-hx12022f]),#tab-amb:not([hidden]):where(:not(*))) .masterBar #dock>.dockItem:not(.danger) :is(.dl,.dlAlt,select){
  color:#f4ead1!important;opacity:1!important;text-shadow:0 1px 2px #001019!important;
 }
-html body.r716-shell:has(#tab-amb:not([hidden])) .wrap>:is(#todayCard,#vakitBox){
+html body.r716-shell:is(:where([data-hx12022f]),#tab-amb:not([hidden]):where(:not(*))) .wrap>:is(#todayCard,#vakitBox){
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
 html body.r716-shell #tab-amb:not([hidden]) #mixer>.preAcc{
@@ -111,8 +111,8 @@ html body #tab-amb #r1029MicNotes>summary{
 html body #tab-amb #r1029MicNotes>summary:focus-visible{outline:2px solid #fff0ba;outline-offset:2px;border-radius:5px}
 html body #tab-amb #r1029MicNotesBody>.hint{margin:8px 0;color:#d8e4df!important;opacity:1!important;line-height:1.65}
 @media(prefers-reduced-transparency:reduce){
- html body.r716-shell:has(#tab-amb:not([hidden])) .wrap>.masterBar,
- html body.r716-shell:has(#tab-amb:not([hidden])) .masterBar #dock>.dockItem:not(.danger),
+ html body.r716-shell:is(:where([data-hx12022f]),#tab-amb:not([hidden]):where(:not(*))) .wrap>.masterBar,
+ html body.r716-shell:is(:where([data-hx12022f]),#tab-amb:not([hidden]):where(:not(*))) .masterBar #dock>.dockItem:not(.danger),
  html body.r716-shell #tab-amb:not([hidden]) #mixer>.preAcc:not(.open),
  html body.r716-shell #tab-amb:not([hidden]) #mixer>.preAcc:not(.open)>.preAccHead,
  html body.r716-shell #tab-amb:not([hidden]) :is(#mixer>.preAcc,#mixer>.preAcc>.preAccHead,#mixer .chn,#sessRow>.sess),

@@ -257,7 +257,7 @@
     Atlas is an action, so it only lights while pressed or its dialog is open;
     the journey control lights when its actual selected value is Seyir. */
  html[data-r1074-theme="berhet"] body #r920Practice :is(#r920ModeEsma,#r920ModeBerhet)[aria-pressed="true"],
- html[data-r1074-theme="berhet"] body:has(#r920Atlas[open]) #r920Practice #r920AtlasOpen,
+ html[data-r1074-theme="berhet"] body:is(:where([data-hx9b8f29]),#r920Atlas[open]:where(:not(*))) #r920Practice #r920AtlasOpen,
  html[data-r1074-theme="berhet"] body #r920Practice #r920AtlasOpen:active,
  html[data-r1074-theme="berhet"] body #r920Practice #r920JourneyMode:has(option[value="journey"]:checked) {
   outline:none!important;
@@ -270,7 +270,7 @@
  }
  @media (prefers-reduced-motion: reduce) {
   html[data-r1074-theme="berhet"] body #r920Practice :is(#r920ModeEsma,#r920ModeBerhet)[aria-pressed="true"],
-  html[data-r1074-theme="berhet"] body:has(#r920Atlas[open]) #r920Practice #r920AtlasOpen,
+  html[data-r1074-theme="berhet"] body:is(:where([data-hx9b8f29]),#r920Atlas[open]:where(:not(*))) #r920Practice #r920AtlasOpen,
   html[data-r1074-theme="berhet"] body #r920Practice #r920AtlasOpen:active,
   html[data-r1074-theme="berhet"] body #r920Practice #r920JourneyMode:has(option[value="journey"]:checked) {animation:none!important}
  }
