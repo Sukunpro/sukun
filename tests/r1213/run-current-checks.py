@@ -14,6 +14,7 @@ from urllib.parse import urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_SUITES = [
     ('r1284-root-has-source', 'tests/r1284/root-has-source.cjs'),
+    ('r1285-a11y-name-fastpath', 'tests/r1285/a11y-name-fastpath.cjs'),
     ('voice-ring-capture', 'tests/r1274/voice-ring.cjs'),
     ('health-report', 'tests/r1272/health.cjs'),
     ('r1249-buzurk-source', 'tests/r1249/buzurk-source.cjs'),
