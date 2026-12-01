@@ -51,7 +51,7 @@
  html[data-r1074-theme="berhet"] body #r170SessionHub #r170SessionName {min-width:0!important;max-width:100%!important}
  /* A compact but full-text player handle frees most of the reading width.
     Its extra scroll reserve keeps the last editor row reachable. */
- html[data-r1074-theme="berhet"] body.sukun-zikir-tab.r431-dock-visible.r433-dock-hidden:has(#r170SessionHub[open]):not(.r441-peek-tab) #r433DockPeek {
+ html[data-r1074-theme="berhet"] body.sukun-zikir-tab.r431-dock-visible.r433-dock-hidden:is(:where([data-hx254a01]),#r170SessionHub[open]:where(:not(*))):not(.r441-peek-tab) #r433DockPeek {
   box-sizing:border-box!important;position:fixed!important;left:auto!important;right:max(8px,env(safe-area-inset-right,0px))!important;
   bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;transform:none!important;animation:none!important;
   width:min(190px,calc(100vw - 16px))!important;min-width:0!important;max-width:190px!important;
@@ -61,11 +61,11 @@
   border-image:url('../assets/berhetiyye-premium/r1133/gem-sapphire.webp') 210 540 fill / 9px 20px / 0 stretch!important;
   background:none!important;overflow:visible!important;
  }
- html[data-r1074-theme="berhet"] body.sukun-zikir-tab.r431-dock-visible.r433-dock-hidden:has(#r170SessionHub[open]):not(.r441-peek-tab) #r433DockPeek :is(.r433TxtWrap,.r433Txt) {
+ html[data-r1074-theme="berhet"] body.sukun-zikir-tab.r431-dock-visible.r433-dock-hidden:is(:where([data-hx254a01]),#r170SessionHub[open]:where(:not(*))):not(.r441-peek-tab) #r433DockPeek :is(.r433TxtWrap,.r433Txt) {
   min-width:0!important;max-width:100%!important;white-space:normal!important;text-align:center!important;
   font:650 12px/1.3 system-ui,sans-serif!important;
  }
- html[data-r1074-theme="berhet"] body.sukun-zikir-tab.r431-dock-visible.r433-dock-hidden:has(#r170SessionHub[open]) .wrap {
+ html[data-r1074-theme="berhet"] body.sukun-zikir-tab.r431-dock-visible.r433-dock-hidden:is(:where([data-hx254a01]),#r170SessionHub[open]:where(:not(*))) .wrap {
   padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)!important;
  }
 }

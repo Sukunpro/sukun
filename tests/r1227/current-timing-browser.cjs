@@ -7,7 +7,7 @@ const report={build:fs.readFileSync(path.join(root,'version.txt'),'utf8').trim()
  for(const mode of ['esma','berhet']){
   current={mode,passed:false};report.checks.push(current);
   f=await fixture(root,{width:390,height:844,hasTouch:true,seed:{'sukun.onboardSeen':'1'}});const p=f.page;
-  if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click();
+  if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click({timeout:4000}).catch(async e=>{/* r1284: faster start-up can reach the card's own fade-out; it must then be gone. */await p.waitForFunction(()=>{const d=document.getElementById('dailyCard');return !d||!d.getClientRects().length||getComputedStyle(d).visibility==='hidden'||Number(getComputedStyle(d).opacity)===0||getComputedStyle(d).pointerEvents==='none'},null,{timeout:6000}).catch(()=>{throw e})});
   await p.locator('.tab[data-t="zkr"]').first().click();await p.evaluate(()=>KLT_AC('current-timing-disposable-test'));
   assert(await p.evaluate(()=>!!window.SukunCurrentTiming),'Production shell must link timing module');
   const crypto=require('node:crypto');

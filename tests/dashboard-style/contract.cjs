@@ -12,6 +12,6 @@ for(const color of ['#f4ead1','#d8e4df'])assert(css.includes('color:'+color+'!im
 assert(css.includes('@media(prefers-reduced-transparency:reduce)'));
 assert(!/(?:display|visibility|font-family|font-size|font-weight|position)\s*:/.test(css),'Do not change visibility, geometry, or typography');
 assert(!clarity.includes('#prDashboard'),'Dashboard no-blur has one unconditional owner');
-assert(clarity.includes('html body.r716-shell:has(#tab-amb:not([hidden])) .wrap>:is(#todayCard,#vakitBox)'),'Keep neighboring cards scoped');
+assert(clarity.includes('html body.r716-shell:is(:where([data-hx12022f]),#tab-amb:not([hidden]):where(:not(*))) .wrap>:is(#todayCard,#vakitBox)'),'Keep neighboring cards scoped');
 assert.equal(fs.readFileSync(root+'/index.html','utf8'),fs.readFileSync(root+'/nero.html','utf8'));
 console.log('PASS dashboard tab-independent paint, no-blur, readable colors, reduced transparency, layout/theme ownership, adjacent-card scope, shell equality');

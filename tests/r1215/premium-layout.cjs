@@ -104,8 +104,8 @@ for(const tef of [false,true,false]){
  assert.deepEqual(f.attributeWrites,[],'canonical + compact + premium have no repeated attribute writes');
 }
 const css=fs.readFileSync(path.join(app,'css/premium-layout-r1215.css'),'utf8');
-assert(css.includes('body.r1215-premium.r616-ui:not(.sukun-tefekkur-mode):not(:has(#tk:not([hidden])))>.wrap'),'sidebar space scoped to friendly shell');
-assert(css.includes('body.r1215-premium.r616-ui:has(#r616BottomNav) #r986Sections'),'Classic native section access retained');
+assert(css.includes('body.r1215-premium.r616-ui:not(.sukun-tefekkur-mode):not(:is(:where([data-hx0c69d3]),#tk:not([hidden]):where(:not(*))))>.wrap'),'sidebar space scoped to friendly shell');
+assert(css.includes('body.r1215-premium.r616-ui:is(:where([data-hx9fbf9e]),#r616BottomNav:where(:not(*))) #r986Sections'),'Classic native section access retained');
 assert(css.includes('#r920Practice[data-r1211-state="unavailable"]>:not(#r1211PracticeUnavailable)'),'unavailable state suppresses all stale practice children');
 assert(css.includes('#r920Practice [hidden] {display:none!important}'),'semantic hidden elements cannot be reopened by premium paint');
 console.log('PASS r1215 premium: native controls, saved preferences, focus/restore, responsive reading entry, truthful save states, no playback mutation');

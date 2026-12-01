@@ -16,7 +16,7 @@ function intersects(a,b){return a.left<b.right-1&&a.right>b.left+1&&a.top<b.bott
  for(const width of widths){
   const seed={'sukun.theme':'"feyz"','sukun.obDone':'1','sukun.onboardSeen':'1','sukun.r920.focus':'0','sukun.obSeenBuild':JSON.stringify(report.build)};
   f=await fixture(root,{width,height:852,voices:'tr',seed});const p=f.page;
-  if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click();
+  if(await p.locator('#dailyCard').isVisible())await p.locator('#dcClose').click({timeout:4000}).catch(async e=>{/* r1284: faster start-up can reach the card's own fade-out; it must then be gone. */await p.waitForFunction(()=>{const d=document.getElementById('dailyCard');return !d||!d.getClientRects().length||getComputedStyle(d).visibility==='hidden'||Number(getComputedStyle(d).opacity)===0||getComputedStyle(d).pointerEvents==='none'},null,{timeout:6000}).catch(()=>{throw e})});
   await tap(p,'.tab[data-t="zkr"]');assert.equal(await p.evaluate(()=>KLT_AC('LABELLED-r1140-disposable-layout-profile')),true);
   assert.equal((await p.evaluate(()=>SukunSessionState.command('select',{mode:'berhet',index:8,journeyKind:'single'}))).accepted,true);
   await p.waitForFunction(()=>document.documentElement.dataset.r1074Theme==='berhet');await tap(p,'.tab[data-t="amb"]');

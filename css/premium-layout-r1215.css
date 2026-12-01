@@ -207,10 +207,10 @@
  body.r1215-premium #r1215ReadingsEntry i {width:19px!important;height:19px!important;display:grid!important;place-items:center!important}
  body.r1215-premium #r1215ReadingsEntry svg {width:19px!important;height:19px!important}
  /* Only redundant navigation disappears; canonical targets and handlers remain. */
- body.r1215-premium.r616-ui:has(#r616BottomNav) #r986Sections,
- body.r1215-premium.r616-ui:has(#r616BottomNav) #sukunDiscovery [data-discovery="seyirler"],
- body.r1215-premium.r616-ui:has(#r616BottomNav) #sukunDiscovery [data-discovery="araclar"],
- body.r1215-premium.r616-ui[data-r616-view="zikir"]:has(#r1215ReadingsEntry) #sukunDiscovery [data-discovery="okumalar"] {display:none!important}
+ body.r1215-premium.r616-ui:is(:where([data-hx9fbf9e]),#r616BottomNav:where(:not(*))) #r986Sections,
+ body.r1215-premium.r616-ui:is(:where([data-hx9fbf9e]),#r616BottomNav:where(:not(*))) #sukunDiscovery [data-discovery="seyirler"],
+ body.r1215-premium.r616-ui:is(:where([data-hx9fbf9e]),#r616BottomNav:where(:not(*))) #sukunDiscovery [data-discovery="araclar"],
+ body.r1215-premium.r616-ui[data-r616-view="zikir"]:is(:where([data-hxcabfd2]),#r1215ReadingsEntry:where(:not(*))) #sukunDiscovery [data-discovery="okumalar"] {display:none!important}
  body.r1215-premium .wrap>footer {
   margin:24px 0 12px!important;padding:14px!important;
  }
@@ -235,7 +235,7 @@
   body.r1215-premium:not(.r616-ui):not(.sukun-tefekkur-mode)>.wrap {
    width:calc(100% - 48px)!important;max-width:1180px!important;margin-inline:auto!important;
   }
-  body.r1215-premium.r616-ui:not(.sukun-tefekkur-mode):not(:has(#tk:not([hidden])))>.wrap {
+  body.r1215-premium.r616-ui:not(.sukun-tefekkur-mode):not(:is(:where([data-hx0c69d3]),#tk:not([hidden]):where(:not(*))))>.wrap {
    width:calc(100% - 244px)!important;max-width:1236px!important;margin:0 24px 0 max(220px,calc((100vw - 1480px)/2 + 220px))!important;
    padding-inline:0!important;padding-bottom:calc(48px + var(--sukun-dock-safe,0px))!important;
   }
@@ -263,14 +263,14 @@
   body.r1215-premium:not(.sukun-tefekkur-mode) #r938Hero {grid-column:1!important;grid-row:2!important;align-self:center!important}
   body.r1215-premium:not(.sukun-tefekkur-mode) #r938Panel {grid-column:2!important;grid-row:2!important;align-self:start!important;padding:20px!important}
   body.r1215-premium:not(.sukun-tefekkur-mode) #r924WheelFrame {width:min(34vw,390px,45svh)!important}
-  body.r1215-premium.r616-ui:has(#r616BottomNav #r1215ReadingsEntry) #sukunDiscovery [data-discovery="okumalar"] {display:none!important}
+  body.r1215-premium.r616-ui:is(:where([data-hxf1d26e]),#r616BottomNav #r1215ReadingsEntry:where(:not(*))) #sukunDiscovery [data-discovery="okumalar"] {display:none!important}
   body.r1215-premium :is(#r616Home,#r616Journeys,#r616SoundHeader) {max-width:960px!important;margin-inline:auto!important}
   body.r1215-premium #r616Home {display:grid;grid-template-columns:1fr 1fr;gap:16px}
   body.r1215-premium #r616Home>:is(#r616HomeHead,.r616Stats,.r616HomeShortcuts) {grid-column:1/-1}
   body.r1215-premium #r616Home>[hidden],body.r1215-premium #r616Home[hidden] {display:none!important}
   /* Full-screen scenes keep the existing navigation visibility contract. */
   body.r1215-premium.sukun-tefekkur-mode #r616BottomNav,
-  body.r1215-premium:has(#tk:not([hidden])) #r616BottomNav {display:none!important}
+  body.r1215-premium:is(:where([data-hx0c69d3]),#tk:not([hidden]):where(:not(*))) #r616BottomNav {display:none!important}
  }
  @media(max-width:1099px) {
   body.r1215-premium:not(.sukun-tefekkur-mode) #r920Practice :is(.r920Path button,#r920JourneyMode) {padding-inline:8px!important;font-size:12px!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}

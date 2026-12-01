@@ -13,6 +13,7 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_SUITES = [
+    ('r1284-root-has-source', 'tests/r1284/root-has-source.cjs'),
     ('voice-ring-capture', 'tests/r1274/voice-ring.cjs'),
     ('health-report', 'tests/r1272/health.cjs'),
     ('r1249-buzurk-source', 'tests/r1249/buzurk-source.cjs'),
@@ -112,6 +113,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1280-navigation-readability-native', 'tests/r1280/navigation-readability.cjs'),
     ('r1281-defaults-reset-native', 'tests/r1281/defaults-reset.cjs'),
     ('r1282-android-notices-native', 'tests/r1282/android-notices.cjs'),
+    ('r1284-root-has-native', 'tests/r1284/root-has-browser.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),

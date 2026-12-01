@@ -1,5 +1,14 @@
 [
   {
+    "v": "r1284",
+    "t": "İki kat hızlı açılış",
+    "b": [
+      "Açılış yaklaşık iki kat hızlandı: orta seviye bir telefon koşulunda içerik 44 yerine 23 saniyede, sayfanın tamamı 56 yerine 29 saniyede hazır oluyor.",
+      "Sebep, sayfadaki her küçük değişimde bütün ekranın stilinin yeniden hesaplanmasıydı. Bunu tetikleyen 23 koşul artık tek bir hafif izleyiciyle takip ediliyor; görünümde değişiklik yok.",
+      "Açılış tanıtımı ve ilk kullanım turu artık tarayıcıyı her karede gereksiz ölçüm yapmaya zorlamıyor."
+    ]
+  },
+  {
     "v": "r1283",
     "t": "Daha hafif açılış",
     "b": [
