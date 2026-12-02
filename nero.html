@@ -4258,7 +4258,7 @@ html[data-r1074-theme="berhet"] body .wrap > nav.tabs:not([hidden]) > :is(button
 /* r1288 — Berhetiyye taş kontrollerinde yazı tek ses: aynı kalınlık, normal harf aralığı,
    açılır listelerde ortalı seçim. Boyut değişmez (r1148 okunurluk sözleşmesi). */
 @layer sukun-r1280-priority{
-html[data-r1074-theme="berhet"] body [data-r1288-jewel]:not(:lang(ar)):not(#r1288x){
+html[data-r1074-theme="berhet"] body [data-r1288-jewel]:not(select):not(:lang(ar)):not(#r1288x){
   font-family:var(--j798-ui,system-ui,sans-serif)!important;
   font-weight:650!important;
   letter-spacing:normal!important;
@@ -4398,7 +4398,7 @@ const D=document,R=D.documentElement;
 const SEL='button,select,summary,[role="button"],input[type="button"],input[type="submit"],a.btn,.tabTekke';
 const MIN=4,GAP=3,MARK='data-r1288-jewel';
 const pen=D.createElement('canvas').getContext('2d');
-const queued=new Set(),last=new WeakMap();let frame=0,scanTimer=0,runs=0,fitted=0;
+const queued=new Set(),last=new WeakMap(),natural=new WeakMap(),wrote=new WeakMap();let frame=0,scanTimer=0,runs=0,fitted=0;
 const on=()=>R.getAttribute('data-r1074-theme')==='berhet';
 // ResizeObserver gizli→görünür geçişini (0→gerçek boyut) ve her boyut değişimini bildirir.
 const ro=window.ResizeObserver?new ResizeObserver(es=>{for(const e of es){if(e.contentRect.width>0)queue(e.target)}}):null;
@@ -4418,7 +4418,7 @@ function scan(){
   }
 }
 function reset(){
-  for(const el of D.querySelectorAll('['+MARK+']')){el.removeAttribute(MARK);el.style.removeProperty('border-image-width');ro&&ro.unobserve(el)}
+  for(const el of D.querySelectorAll('['+MARK+']')){el.removeAttribute(MARK);natural.delete(el);wrote.delete(el);el.style.removeProperty('border-image-width');ro&&ro.unobserve(el)}
 }
 function queue(el){if(!on()||!el.isConnected)return;queued.add(el);if(!frame)frame=requestAnimationFrame(run)}
 function evalLen(t,w,b){
@@ -4451,13 +4451,14 @@ function textBox(el,cs,R0){
 function run(){
   frame=0;runs++;
   const list=[...queued].filter(el=>el.isConnected&&el.hasAttribute(MARK)&&el.getClientRects().length);queued.clear();
-  // Doğal uç genişliğini okumak için önce eski satır içi değeri bütün partiden kaldır.
-  for(const el of list)el.style.removeProperty('border-image-width');
+  // Doğal uç genişliği ilk ölçümde saklanır; satır içi değer hiç sökülüp takılmaz, böylece
+  // canlı güncellenen metinlerde geçiş (transition) yeniden yeniden başlamaz.
   const plan=[];
   for(const el of list){
     const R0=el.getBoundingClientRect();if(R0.width<8||!el.getClientRects().length)continue;
     const cs=getComputedStyle(el);
-    const toks=cs.borderImageWidth.match(/(?:min|max)\([^)]*\)|\S+/g)||[];if(!toks.length)continue;
+    let nat=natural.get(el);if(!nat){if(el.style.getPropertyValue('border-image-width'))el.style.removeProperty('border-image-width');nat=getComputedStyle(el).borderImageWidth;natural.set(el,nat)}
+    const toks=nat.match(/(?:min|max)\([^)]*\)|\S+/g)||[];if(!toks.length)continue;
     const b=parseFloat(cs.borderLeftWidth)||1;
     const top=toks[0],right=toks[1]??toks[0],bottom=toks[2]??toks[0],left=toks[3]??right;
     const endL=evalLen(left,R0.width,b),endR=evalLen(right,R0.width,b);
@@ -4467,9 +4468,11 @@ function run(){
     const side=(end,room)=>room>=MIN?Math.min(end,room):Math.max(0,room);
     const nl=side(endL,roomL),nr=side(endR,roomR);
     last.set(el,{t:Math.round(performance.now()),w:Math.round(R0.width),endL,endR,roomL,roomR,nl,nr});
-    if(nl<endL-.5||nr<endR-.5){plan.push([el,top+' '+nr+'px '+bottom+' '+nl+'px']);fitted++}
+    const want=nl<endL-.5||nr<endR-.5?top+' '+nr+'px '+bottom+' '+nl+'px':'';
+    if(want)fitted++;
+    if(want!==(wrote.get(el)||''))plan.push([el,want]);
   }
-  for(const [el,v] of plan)el.style.setProperty('border-image-width',v,'important');
+  for(const [el,v] of plan){wrote.set(el,v);if(v)el.style.setProperty('border-image-width',v,'important');else el.style.removeProperty('border-image-width')}
 }
 const mo=new MutationObserver(records=>{
   if(!on())return;
