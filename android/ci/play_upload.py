@@ -46,7 +46,10 @@ def main() -> int:
 
     creds = service_account.Credentials.from_service_account_info(info, scopes=[SCOPE])
     # Play işlemeyi son parçadan sonra yapar; büyük paketlerde yanıt dakikalar sürebilir.
-    http = google_auth_httplib2.AuthorizedHttp(creds, http=httplib2.Http(timeout=1800))
+    raw = httplib2.Http(timeout=1800)
+    # Devam ettirilebilir yüklemede 308 "Resume Incomplete" bir yönlendirme değildir.
+    raw.redirect_codes = raw.redirect_codes - {308}
+    http = google_auth_httplib2.AuthorizedHttp(creds, http=raw)
     api = build("androidpublisher", "v3", http=http, cache_discovery=False)
     edits = api.edits()
 
