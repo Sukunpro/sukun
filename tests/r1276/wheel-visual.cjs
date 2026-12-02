@@ -50,7 +50,7 @@ function assertFocusGeometry(result) {
 async function run() {
   const root = path.resolve(process.argv[2] || path.join(__dirname, '../..'));
   const f = await fixture(root, { width: 320, height: 700, hasTouch: true,
-    seed: { 'sukun.obDone': '1', 'sukun.onboardSeen': '1' } });
+    seed: { 'sukun.obDone': '1', 'sukun.onboardSeen': '1', 'sukun.tefekkur.layout.r1290': 'classic' } });
   try {
     const p = f.page;
     await p.waitForFunction(() => {

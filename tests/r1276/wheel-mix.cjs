@@ -6,7 +6,7 @@ const root = path.resolve(process.argv[2] || path.join(__dirname, '../..'));
 
 async function main() {
   const f = await fixture(root, { width: 360, height: 760, hasTouch: true,
-    seed: { 'sukun.obDone': '1', 'sukun.onboardSeen': '1', 'sukun.myfreq': JSON.stringify([{ name:'Kişisel perde',c:331.2,b:3.25 }]) } });
+    seed: { 'sukun.obDone': '1', 'sukun.onboardSeen': '1', 'sukun.tefekkur.layout.r1290': 'classic', 'sukun.myfreq': JSON.stringify([{ name:'Kişisel perde',c:331.2,b:3.25 }]) } });
   const { page } = f;
   const audio = page.locator('#r1275AudioDetails');
   const summary = audio.locator('summary');

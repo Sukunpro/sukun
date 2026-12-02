@@ -3,7 +3,7 @@
 <header>Glass help QA <button id="run" disabled>Run glass checks</button></header><pre id="result">Loading</pre><iframe id="app" height="1100" width="393"></iframe>
 <script>
 const frame=document.querySelector('#app'),output=document.querySelector('#result'),run=document.querySelector('#run'),mode=new URLSearchParams(location.search).get('mode')||'berhet',wait=ms=>new Promise(r=>setTimeout(r,ms));
-for(const [k,v]of Object.entries({'sukun.theme':JSON.stringify(mode),'sukun.ui.shellMode':'classic','sukun.obDone':'1','sukun.onboardSeen':'1','sukun.r920.focus':'0'}))localStorage.setItem(k,v);
+for(const [k,v]of Object.entries({'sukun.theme':JSON.stringify(mode),'sukun.ui.shellMode':'classic','sukun.obDone':'1','sukun.onboardSeen':'1','sukun.r920.focus':'0','sukun.tefekkur.layout.r1290':'classic'}))localStorage.setItem(k,v);
 let prepared;
 async function prepare(){const w=frame.contentWindow,d=w.document;if(prepared===d)return;prepared=d;try{await wait(2500);w.obClose?.();d.getElementById('dcClose')?.click();w.KLT_AC('LABELLED-glass-help-disposable-profile');await w.SukunTabOwner.run('manual',async()=>{const s=await w.SukunSessionState.command('select',{mode,index:9,journeyKind:mode==='berhet'?'28':'99'});if(!s.accepted)throw Error('Selection rejected')},{prime:false,releaseAfter:true});d.querySelector('.tab[data-t=zkr]').click();await wait(500);run.disabled=false;output.textContent='Ready'}catch(e){output.textContent=e.stack}}
 frame.onload=prepare;frame.src='../../nero.html';
