@@ -44,7 +44,7 @@
       if (!data || data.type !== 'renderer-gone' || !Number.isSafeInteger(data.at)) return;
       const at = Math.min(data.at, Date.now());
       window.dispatchEvent(new CustomEvent('sukun:playbackstopped', {
-        detail: {code: data.crashed === true ? 'renderer-crash' : 'renderer-gone', scope: 'all', at}
+        detail: {code: data.killed === true ? 'process-killed' : data.crashed === true ? 'renderer-crash' : 'renderer-gone', scope: 'all', at}
       }));
     };
     evaluate(window.SukunAudioTruth?.snapshot?.());

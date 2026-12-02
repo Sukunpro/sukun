@@ -18,6 +18,8 @@ final class PlaybackChannel {
     private WebMessagePort current;
     private boolean wanted;
     private boolean visible;
+    /** False after the first page of this process has connected. */
+    private static boolean freshProcess = true;
 
     PlaybackChannel(MainActivity activity) { this.activity = activity; }
 
@@ -40,20 +42,30 @@ final class PlaybackChannel {
     /**
      * If the previous page's renderer ended while a session was playing, tell the
      * reloaded page once, so "Ses neden durdu?" can name the cause. Only a time and
-     * a crash flag are sent; receipts older than 30 minutes are dropped.
+     * a crash flag are sent; receipts older than 12 hours are dropped.
      */
+    private android.content.SharedPreferences prefs() {
+        return activity.getSharedPreferences("sukun-android", android.content.Context.MODE_PRIVATE);
+    }
+
     private void sendRendererReceipt() {
-        android.content.SharedPreferences prefs =
-                activity.getSharedPreferences("sukun-android", android.content.Context.MODE_PRIVATE);
+        android.content.SharedPreferences prefs = prefs();
+        boolean fresh = freshProcess;
+        freshProcess = false;
         long at = prefs.getLong("rendererGoneAt", 0L);
-        if (at <= 0L) return;
         boolean crashed = prefs.getBoolean("rendererCrashed", false);
-        prefs.edit().remove("rendererGoneAt").remove("rendererCrashed").apply();
+        boolean killed = false;
+        // A new process that finds the "left while playing" mark was ended by Android
+        // in the background (the page itself never reported a stop).
+        long left = prefs.getLong("playingLeftAt", 0L);
+        if (at <= 0L && fresh && left > 0L) { at = left; killed = true; }
+        prefs.edit().remove("rendererGoneAt").remove("rendererCrashed").remove("playingLeftAt").apply();
+        if (at <= 0L) return;
         long age = System.currentTimeMillis() - at;
-        if (age < 0L || age > 30L * 60L * 1000L || current == null) return;
+        if (age < 0L || age > 12L * 60L * 60L * 1000L || current == null) return;
         try {
             JSONObject receipt = new JSONObject()
-                    .put("type", "renderer-gone").put("at", at).put("crashed", crashed);
+                    .put("type", "renderer-gone").put("at", at).put("crashed", crashed).put("killed", killed);
             current.postMessage(new WebMessage(receipt.toString()));
         } catch (JSONException | IllegalStateException ignored) { }
     }
@@ -68,6 +80,9 @@ final class PlaybackChannel {
 
     void visibility(boolean shown) {
         visible = shown;
+        // Remember when the user left while a session was playing; if Android ends
+        // the whole process in the background, the next start can say so.
+        if (!shown && wanted) prefs().edit().putLong("playingLeftAt", System.currentTimeMillis()).apply();
         // A start refused while the screen was off is retried once the user returns.
         if (shown && wanted && !PlaybackService.isRunning()) start();
     }
@@ -87,6 +102,7 @@ final class PlaybackChannel {
 
     private void setWanted(boolean playing) {
         wanted = playing;
+        if (!playing) prefs().edit().remove("playingLeftAt").apply();
         if (playing) {
             if (!PlaybackService.isRunning() && visible) start();
         } else if (PlaybackService.isRunning()) {
