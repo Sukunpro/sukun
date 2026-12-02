@@ -32,7 +32,7 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
    await check(`${tag}: kumanda yalnız dinleme denetimlerini gösterir, adları açık`,async()=>{const d=await p.evaluate(()=>[...document.getElementById('dock').children].filter(e=>e.getClientRects().length&&e.id!=='dockTip').map(e=>[e.id,e.innerText.replace(/\s+/g,' ').trim().toLocaleLowerCase('tr-TR')]));
      const ids=d.map(x=>x[0]);for(const id of ['dockTimer','stopAll','temaBtn','langBtn','logBtn','r1289SettingsBtn'])assert(ids.includes(id),'missing '+id+' '+JSON.stringify(d));
      for(const id of ['uiBtn','r617ModeBtn','recBtn'])assert(!ids.includes(id),'still in kumanda '+id);
-     const txt=Object.fromEntries(d);assert(/uyku/.test(txt.dockTimer)&&/hepsini durdur/.test(txt.stopAll)&&/tema/.test(txt.temaBtn)&&/dil/.test(txt.langBtn)&&/türkçe/.test(txt.langBtn)&&/seans günlüğü/.test(txt.logBtn)&&/ayarlar/.test(txt.r1289SettingsBtn),JSON.stringify(d));return d});
+     const txt=Object.fromEntries(d);assert(/uyku/.test(txt.dockTimer)&&/durdur/.test(txt.stopAll)&&/tema/.test(txt.temaBtn)&&/dil/.test(txt.langBtn)&&/türkçe/.test(txt.langBtn)&&/seans günlüğü/.test(txt.logBtn)&&/ayarlar/.test(txt.r1289SettingsBtn),JSON.stringify(d));return d});
    await check(`${tag}: Ayarlar paneli kategorili, her ayarda açıklama var`,async()=>{await p.click('#r1289SettingsBtn');await p.waitForTimeout(300);
      const r=await p.evaluate(()=>({open:SukunSettings.isOpen(),cats:[...document.querySelectorAll('#r1289Settings .r1289Cat')].map(e=>e.textContent),rows:[...document.querySelectorAll('#r1289Settings .r1289Row')].map(r=>[r.dataset.setting,(r.querySelector('small')?.textContent||'').length]),focus:document.activeElement?.className}));
      assert(r.open&&r.cats.length===5,JSON.stringify(r));assert(r.rows.length>=10&&r.rows.every(x=>x[1]>20),JSON.stringify(r.rows));return r.cats});
@@ -43,7 +43,7 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
    await check(`${tag}: ayrıntı düzeyi ve dil panelden değişir, seçim işaretli`,async()=>{await p.click('#r1289Settings [data-setting="density"] button[data-value="mini"]');await p.waitForTimeout(150);
      const m=await p.evaluate(()=>[UIM.m,document.querySelector('#r1289Settings [data-setting="density"] [aria-checked="true"]')?.dataset.value]);assert(m[0]==='mini'&&m[1]==='mini',JSON.stringify(m));
      await p.click('#r1289Settings [data-setting="lang"] button[data-value="en"]');await p.waitForTimeout(500);const l=await p.evaluate(()=>[I18N.lang,document.getElementById('r1289SettingsTitle').textContent,document.querySelector('#langBtn .dl').textContent,document.querySelector('#stopAll .dl').textContent]);
-     assert(l[0]==='en'&&l[1]==='Settings'&&l[2]==='English'&&l[3]==='Stop all',JSON.stringify(l));
+     assert(l[0]==='en'&&l[1]==='Settings'&&l[2]==='English'&&l[3]==='Stop',JSON.stringify(l));
      await p.click('#r1289Settings [data-setting="lang"] button[data-value="tr"]');await p.waitForTimeout(500);await p.click('#r1289Settings [data-setting="density"] button[data-value="midi"]');return {m,l}});
    await check(`${tag}: kayıt satırı asıl kayıt düğmesini çağırır`,async()=>{const r=await p.evaluate(()=>{let n=0;const b=document.getElementById('recBtn');const old=b.onclick;b.onclick=()=>{n++};document.querySelector('#r1289Settings [data-setting="record"] button').click();b.onclick=old;return n});assert(r===1,'calls '+r);return r});
    await check(`${tag}: Escape paneli kapatır, odak Ayarlar düğmesine döner`,async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(100);const r=await p.evaluate(()=>[SukunSettings.isOpen(),document.activeElement?.id]);assert(!r[0]&&r[1]==='r1289SettingsBtn',JSON.stringify(r));return r});
@@ -56,7 +56,7 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
        const realNow=Date.now;Date.now=()=>realNow()+61000;b.click();const armed=[b.classList.contains('r1289Armed'),b.querySelector('.dl').textContent,stops];b.click();Date.now=realNow;
        document.removeEventListener('click',spy);dispatchEvent(new CustomEvent('sukun:audiotruthchange',{detail:{state:'idle'}}));
        return {short,armed,after:stops,cls:b.classList.contains('r1289Armed'),label:b.querySelector('.dl').textContent}});
-     assert(r.short===1&&r.armed[0]&&/Tekrar dokun/.test(r.armed[1])&&r.armed[2]===1&&r.after===2&&!r.cls&&r.label==='Hepsini durdur',JSON.stringify(r));return r});
+     assert(r.short===1&&r.armed[0]&&/Emin misin/.test(r.armed[1])&&r.armed[2]===1&&r.after===2&&!r.cls&&r.label==='Durdur',JSON.stringify(r));return r});
    }
    if(!berhet){
     await check('mikrofon kaydı başlayınca "Kayıt sürüyor" şeridi ve Bitir düğmesi görünür',async()=>{await ctx.grantPermissions(['microphone'],{origin});const r=await p.evaluate(async()=>{
@@ -83,6 +83,13 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
        const row=document.createElement('div');row.className='vkRow';row.innerHTML='<span class="vkT">08:55</span><b>İşrak <span>Duhâ</span></b><i>kuşluk · şükür ve rızık demi</i>';body.appendChild(row);
        const i=row.querySelector('i'),b=row.querySelector('b'),ci=getComputedStyle(i);const out={fs:parseFloat(ci.fontSize),below:i.getBoundingClientRect().top>=b.getBoundingClientRect().bottom-1,op:parseFloat(ci.opacity),bg:getComputedStyle(body).backgroundColor,manLabel:getComputedStyle(document.getElementById('vkManBtn'),'::after').content};row.remove();return out});
      assert(r.fs>=12&&r.below&&r.op>=.75&&/Elle gir/.test(r.manLabel),JSON.stringify(r));if(berhet)assert(/rgba\(4, 10, 28/.test(r.bg),'berhet backing '+r.bg);return r});
+   if(berhet){
+    await check('Tefekkürden çık düğmesi işlemeli uçlarını korur (dışarıdaki ipucu yazısı sayılmaz)',async()=>{await p.evaluate(()=>{document.querySelector('.wrap > nav.tabs .tab[data-t="zkr"]').click()});await p.waitForTimeout(600);
+      await p.evaluate(()=>document.getElementById('r920TefEnter')?.click());await p.waitForTimeout(2000);
+      const r=await p.evaluate(async()=>{const e=document.getElementById('r920TefExit');e.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,400));return {hidden:e.hidden,inline:e.style.getPropertyValue('border-image-width'),biw:getComputedStyle(e).borderImageWidth}});
+      await p.evaluate(()=>document.getElementById('r920TefExit')?.click());await p.waitForTimeout(600);
+      assert(!r.hidden&&!r.inline&&!/\b0px\b/.test(r.biw),JSON.stringify(r));return r});
+   }
    await check(`${tag}: sayfa hatası yok`,async()=>{assert(!errors.length,errors.join('\n'));return true});
    await ctx.close();
   }
