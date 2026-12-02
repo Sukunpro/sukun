@@ -4275,6 +4275,8 @@ html[data-r1074-theme="berhet"] body select[data-r1288-jewel]:not(#r1288x){
 /* r1288 — Düşük bellek seçeneği (Görsel modları karşılaştır içinde). */
 .r1288Lite{display:flex;gap:10px;align-items:flex-start;margin:10px 0 2px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2,rgba(255,255,255,.14));cursor:pointer;text-align:left}
 .r1288Lite input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--gold,#d4af37)}
+/* Kapalı <details> içeriği çizilmez; oradaki geçişler hiç ilerlemez. Bu satırda geçiş yok. */
+@layer sukun-r1280-priority{html body #r1042PerfHelp :is(.r1288Lite,.r1288Lite *):not(#r1288x){transition:none!important;animation:none!important}}
 .r1288Lite span{display:grid;gap:3px}
 .r1288Lite b{font-weight:650}
 .r1288Lite small{opacity:.8;line-height:1.4}
