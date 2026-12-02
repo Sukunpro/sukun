@@ -1,13 +1,13 @@
 {
-  "build": "r1288",
+  "build": "r1289",
   "method": "Complete local release bytes: identity, exact SHA-256 and sizes, HTML SRI, shipped JavaScript syntax, and scoped active external CSS resource validation. Unresolved CSS variables remain explicit; these are static assertions, not device/audio checks.",
-  "passed": 2040,
-  "total": 2040,
-  "inlineScriptsParsed": 393,
+  "passed": 2044,
+  "total": 2044,
+  "inlineScriptsParsed": 396,
   "externalScriptsParsed": 90,
   "runtimeEntries": 203,
-  "siteFiles": 922,
-  "siteBytes": 471067628,
+  "siteFiles": 923,
+  "siteBytes": 471143361,
   "sriEntries": 187,
   "cssAssets": {
     "schema": 1,
@@ -6519,6 +6519,14 @@
       "passed": true
     },
     {
+      "name": "JavaScript parse sukun-r1289-rec-banner",
+      "passed": true
+    },
+    {
+      "name": "JavaScript parse sukun-r1289-settings",
+      "passed": true
+    },
+    {
       "name": "JavaScript parse sukun-r1288-jewel-fit",
       "passed": true
     },
@@ -6551,11 +6559,11 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-22",
+      "name": "JavaScript parse inline-24",
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-23",
+      "name": "JavaScript parse inline-25",
       "passed": true
     },
     {
@@ -6587,7 +6595,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-31",
+      "name": "JavaScript parse inline-33",
       "passed": true
     },
     {
@@ -6815,7 +6823,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-88",
+      "name": "JavaScript parse inline-90",
       "passed": true
     },
     {
@@ -6863,7 +6871,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-100",
+      "name": "JavaScript parse inline-102",
       "passed": true
     },
     {
@@ -6943,11 +6951,11 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-120",
+      "name": "JavaScript parse inline-122",
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-121",
+      "name": "JavaScript parse inline-123",
       "passed": true
     },
     {
@@ -7031,7 +7039,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-142",
+      "name": "JavaScript parse inline-144",
       "passed": true
     },
     {
@@ -7899,7 +7907,7 @@
       "passed": true
     },
     {
-      "name": "JavaScript parse inline-359",
+      "name": "JavaScript parse inline-361",
       "passed": true
     },
     {
@@ -8016,6 +8024,10 @@
     },
     {
       "name": "JavaScript parse sukun-r1288-release-locale",
+      "passed": true
+    },
+    {
+      "name": "JavaScript parse sukun-r1289-release-locale",
       "passed": true
     },
     {
@@ -12807,7 +12819,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size sukun-build-r1288.json",
+      "name": "Site file hash and size sukun-build-r1289.json",
       "passed": true
     },
     {
@@ -12840,6 +12852,10 @@
     },
     {
       "name": "Site file hash and size tests/r1288/jewel-fit.cjs",
+      "passed": true
+    },
+    {
+      "name": "Site file hash and size tests/r1289/settings-panel.cjs",
       "passed": true
     },
     {

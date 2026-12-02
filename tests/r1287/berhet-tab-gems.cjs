@@ -8,8 +8,8 @@ const root=path.resolve(process.argv[2]||path.join(__dirname,'../..'));
 const out=process.argv[3]?path.resolve(process.argv[3]):null;
 const TOUR=JSON.stringify((/const OB_BUILD='([^']+)'/.exec(fs.readFileSync(path.join(root,'nero.html'),'utf8'))||[])[1]||'');
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.wav':'audio/wav','.webmanifest':'application/manifest+json'};
-const GEMS={amb:'sapphire',frq:'ruby',zkr:'emerald',rx:'topaz',ntf:'diamond',tekke:'amethyst'};
-const GLOW={amb:'120, 170, 255',frq:'255, 104, 118',zkr:'104, 255, 166',rx:'255, 190, 96',ntf:'226, 238, 255',tekke:'204, 140, 255'};
+const GEMS={amb:'sapphire',frq:'ruby',zkr:'amethyst',rx:'topaz',ntf:'diamond',tekke:'emerald'};
+const GLOW={amb:'120, 170, 255',frq:'255, 104, 118',zkr:'204, 140, 255',rx:'255, 190, 96',ntf:'226, 238, 255',tekke:'104, 255, 166'};
 const results=[];const assert=(ok,msg)=>{if(!ok)throw new Error(msg)};
 async function check(name,fn){try{results.push({name,passed:true,evidence:await fn()})}catch(e){results.push({name,passed:false,error:String(e&&e.stack||e).slice(0,1500)})}}
 (async()=>{
@@ -61,7 +61,7 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
       await p.evaluate(()=>document.getElementById('tekkeTab').focus({focusVisible:true}));await p.keyboard.press('Shift');
       const f=await p.evaluate(()=>{const t=document.getElementById('tekkeTab');const c=getComputedStyle(t);return [t.matches(':focus-visible'),c.outlineStyle,c.outlineColor]});
       assert(f[0]&&f[1]==='solid'&&f[2].includes(GLOW.tekke),'focus: '+f);ev.focus=f;return ev});
-    await check('selected heading glows in its own colour',async()=>{const f=await p.evaluate(()=>getComputedStyle(document.querySelector('.wrap > nav.tabs > .tab.act')).filter);assert(f.includes('rgba('+'104, 255, 166'),f);return f.slice(0,60)});
+    await check('selected heading glows in its own colour',async()=>{const f=await p.evaluate(()=>getComputedStyle(document.querySelector('.wrap > nav.tabs > .tab.act')).filter);assert(f.includes('rgba('+GLOW.zkr),f);return f.slice(0,60)});
     await check('longer labels narrow the ornaments, never the text',async()=>{const before=(await measure(p))[0].end;await p.evaluate(()=>{const l=document.querySelector('.wrap > nav.tabs [data-t="frq"] .tbL');l.textContent=l.textContent+'xx'});await p.waitForTimeout(300);
       const m=await measure(p);assert(m[0].end<before,'ornaments did not narrow: '+before+' -> '+m[0].end);assert(m.every(x=>x.fs>=13-.02&&x.lr>=3),JSON.stringify(m));return {before,after:m[0].end}});
    }
