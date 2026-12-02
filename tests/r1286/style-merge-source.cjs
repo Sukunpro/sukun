@@ -32,7 +32,8 @@ test('no new run of directly adjacent plain <style> blocks',()=>{const runs=[];f
     const plain=x=>!x.attrs.replace(/\bid=["'][^"']+["']/,'').replace(/\bdata-merged="[^"]*"/,'').trim()&&!['r530-critical-ui-style'].includes(idOf(x));
     if(!plain(a)||!plain(b))continue;if(html.slice(a.end,b.start).replace(/<!--[\s\S]*?-->/g,'').trim()==='')runs.push(idOf(a)+' + '+idOf(b))}
   assert.deepEqual(runs,[],'merge these with tools/merge-styles-r1286.py');});
-test('top-level inline style count stays at or below the r1286 level',()=>{assert(styles.length<=177,'styles: '+styles.length)});
+// r1286 left 177 blocks; r1287 adds the separate Berhetiyye menu-stone block (sukun-r1287-berhet-tab-gems).
+test('top-level inline style count stays at or below the r1287 level',()=>{assert(styles.length<=178,'styles: '+styles.length)});
 const passed=results.filter(r=>r.passed).length;
 console.log(JSON.stringify({passed,total:results.length,failures:results.filter(r=>!r.passed),scope:'nero.html source structure; CSSOM order equality was proven once in the browser for r1286.'}));
 process.exitCode=passed===results.length?0:1;

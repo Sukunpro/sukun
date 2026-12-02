@@ -116,6 +116,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1281-defaults-reset-native', 'tests/r1281/defaults-reset.cjs'),
     ('r1282-android-notices-native', 'tests/r1282/android-notices.cjs'),
     ('r1284-root-has-native', 'tests/r1284/root-has-browser.cjs'),
+    ('r1287-berhet-tab-gems-native', 'tests/r1287/berhet-tab-gems.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
