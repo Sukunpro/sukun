@@ -119,6 +119,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1284-root-has-native', 'tests/r1284/root-has-browser.cjs'),
     ('r1287-berhet-tab-gems-native', 'tests/r1287/berhet-tab-gems.cjs'),
     ('r1288-jewel-fit-native', 'tests/r1288/jewel-fit.cjs'),
+    ('r1289-settings-panel-native', 'tests/r1289/settings-panel.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),

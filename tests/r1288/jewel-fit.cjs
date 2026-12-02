@@ -57,8 +57,8 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
    const centerOff=Math.abs(((l+r)/2)-(R.left+R.width/2));
    const key=(el.id?'#'+el.id:el.tagName.toLowerCase()+(el.className&&typeof el.className==='string'?'.'+el.className.split(' ')[0]:''))+' "'+(el.tagName==='SELECT'?(el.options[el.selectedIndex]?.text||''):el.textContent.trim()).slice(0,28)+'"';
    if(seen.has(key))continue;seen.add(key);
-   out.push({key,w:Math.round(R.width),end:+end.toFixed(1),endL:+endLeft.toFixed(1),gapL:+gapL.toFixed(1),gapR:+gapR.toFixed(1),gap:+gap.toFixed(1),off:+centerOff.toFixed(1),fw:cs.fontWeight,fs:cs.fontSize,ls:cs.letterSpacing,ff:cs.fontFamily.split(',')[0].slice(0,20),ta:cs.textAlign,mk:el.hasAttribute('data-r1288-jewel'),sum:el.tagName==='SUMMARY'})}
-  return {label,count:out.length,bad:out.filter(x=>x.gapL<2&&x.endL>.5||x.gapR<2&&x.end>.5),offc:out.filter(x=>x.off>6&&x.gap>=2),marked:out.filter(x=>x.mk).map(x=>[x.key,x.ff,x.fw,x.ls])};
+   out.push({key,w:Math.round(R.width),end:+end.toFixed(1),endL:+endLeft.toFixed(1),gapL:+gapL.toFixed(1),gapR:+gapR.toFixed(1),gap:+gap.toFixed(1),off:+centerOff.toFixed(1),fw:cs.fontWeight,fs:cs.fontSize,ls:cs.letterSpacing,ff:cs.fontFamily.split(',')[0].slice(0,20),ta:cs.textAlign,mk:el.hasAttribute('data-r1288-jewel'),sel:el.tagName==='SELECT',sum:el.tagName==='SUMMARY'})}
+  return {label,count:out.length,bad:out.filter(x=>x.gapL<2&&x.endL>.5||x.gapR<2&&x.end>.5),offc:out.filter(x=>x.off>6&&x.gap>=2),marked:out.filter(x=>x.mk&&!x.sel).map(x=>[x.key,x.ff,x.fw,x.ls])};
  },label);
    const states=[];
    const openAll=()=>p.evaluate(()=>{for(const d of document.querySelectorAll('details'))d.open=true});
@@ -68,7 +68,7 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
    await p.evaluate(()=>{const b=document.getElementById('r992GateSettings')||[...document.querySelectorAll('button')].find(b=>/Mihrap/.test(b.textContent)&&b.getClientRects().length);b&&b.click()});await p.waitForTimeout(1200);
    await openAll();await p.waitForTimeout(400);states.push(await scan('mihrap-ayarlar'));
    await check(`${width}px: işlemeli uçlar hiçbir taş kontrolde yazıya binmiyor`,async()=>{const bad=states.flatMap(s=>s.bad.map(x=>s.label+' '+x.key+' gap '+x.gap));assert(states.reduce((a,s)=>a+s.count,0)>150,'too few controls scanned: '+states.map(s=>s.label+':'+s.count));assert(!bad.length,bad.join('\n'));return states.map(s=>[s.label,s.count])});
-   await check(`${width}px: taş kontrollerde tek yazı ailesi ve kalınlığı`,async()=>{const m=states.flatMap(s=>s.marked);const fams=new Set(m.map(x=>x[1])),w=new Set(m.map(x=>x[2])),ls=new Set(m.map(x=>x[3]));assert(m.length>150,'marked '+m.length);
+   await check(`${width}px: taş düğmelerde tek yazı ailesi ve kalınlığı (açılır listeler kendi yazısında)`,async()=>{const m=states.flatMap(s=>s.marked);const fams=new Set(m.map(x=>x[1])),w=new Set(m.map(x=>x[2])),ls=new Set(m.map(x=>x[3]));assert(m.length>150,'marked '+m.length);
      assert(fams.size===1&&w.size===1&&ls.size===1,JSON.stringify({fams:[...fams],w:[...w],ls:[...ls]}));return [m.length,[...fams][0],[...w][0]]});
    await check(`${width}px: açılır özet başlıkları ortalı`,async()=>{const all=states.flatMap(s=>s.offc.concat(s.bad));const left=[];
      for(const s of states)for(const x of s.offc)if(x.sum&&x.ta!=='center')left.push(x.key+' '+x.ta);assert(!left.length,left.join('\n'));
