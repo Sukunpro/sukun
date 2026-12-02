@@ -16,6 +16,11 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404).end();return}r.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});r.end(b)})});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/sukun-browser/chromium',headless:true,args:['--no-sandbox','--disable-gpu']});
+ await check('düşük bellek kopyaları tam yarı boyutta; taş kesimleri yüzde ile',async()=>{const dims=f=>{const b=fs.readFileSync(f);const i=b.indexOf('VP8X');if(i<0)throw new Error('no VP8X '+f);return [1+b.readUIntLE(i+12,3),1+b.readUIntLE(i+15,3)]};
+   const dir=path.join(root,'assets/berhetiyye-premium/r1133'),lite=path.join(root,'assets/berhetiyye-premium/r1288-lite');const ev=[];
+   for(const f of fs.readdirSync(dir).filter(f=>/^gem-.*\.webp$/.test(f))){const a=dims(path.join(dir,f)),b=dims(path.join(lite,f));assert(Math.abs(b[0]-a[0]/2)<=1&&Math.abs(b[1]-a[1]/2)<=1,f+' '+a+' '+b);ev.push(f)}
+   const css=[...fs.readdirSync(path.join(root,'css')).map(f=>path.join(root,'css',f)),path.join(root,'assets/runtime/tekke-ux-r992.css'),path.join(root,'nero.html')].filter(f=>/\.(css|html)$/.test(f));
+   for(const f of css)assert(!/\b210 540\b/.test(fs.readFileSync(f,'utf8')),'pixel slice left in '+f);return ev});
  try{
   for(const width of [390,360]){
    const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',locale:'tr-TR',reducedMotion:'reduce'});
@@ -52,8 +57,8 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
    const centerOff=Math.abs(((l+r)/2)-(R.left+R.width/2));
    const key=(el.id?'#'+el.id:el.tagName.toLowerCase()+(el.className&&typeof el.className==='string'?'.'+el.className.split(' ')[0]:''))+' "'+(el.tagName==='SELECT'?(el.options[el.selectedIndex]?.text||''):el.textContent.trim()).slice(0,28)+'"';
    if(seen.has(key))continue;seen.add(key);
-   out.push({key,w:Math.round(R.width),end:+end.toFixed(1),gap:+gap.toFixed(1),off:+centerOff.toFixed(1),fw:cs.fontWeight,fs:cs.fontSize,ls:cs.letterSpacing,ff:cs.fontFamily.split(',')[0].slice(0,20),ta:cs.textAlign,mk:el.hasAttribute('data-r1288-jewel'),sum:el.tagName==='SUMMARY'})}
-  return {label,count:out.length,bad:out.filter(x=>x.gap<2),offc:out.filter(x=>x.off>6&&x.gap>=2),marked:out.filter(x=>x.mk).map(x=>[x.key,x.ff,x.fw,x.ls])};
+   out.push({key,w:Math.round(R.width),end:+end.toFixed(1),endL:+endLeft.toFixed(1),gapL:+gapL.toFixed(1),gapR:+gapR.toFixed(1),gap:+gap.toFixed(1),off:+centerOff.toFixed(1),fw:cs.fontWeight,fs:cs.fontSize,ls:cs.letterSpacing,ff:cs.fontFamily.split(',')[0].slice(0,20),ta:cs.textAlign,mk:el.hasAttribute('data-r1288-jewel'),sum:el.tagName==='SUMMARY'})}
+  return {label,count:out.length,bad:out.filter(x=>x.gapL<2&&x.endL>.5||x.gapR<2&&x.end>.5),offc:out.filter(x=>x.off>6&&x.gap>=2),marked:out.filter(x=>x.mk).map(x=>[x.key,x.ff,x.fw,x.ls])};
  },label);
    const states=[];
    const openAll=()=>p.evaluate(()=>{for(const d of document.querySelectorAll('details'))d.open=true});
@@ -72,13 +77,25 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
     await check('yazı değişince uçlar yeniden ölçülür ve yazıya binmez',async()=>{const r=await p.evaluate(async()=>{const el=[...document.querySelectorAll('[data-r1288-jewel]')].find(e=>e.tagName==='BUTTON'&&e.getClientRects().length&&e.getBoundingClientRect().width>120&&e.children.length===0);
        const R=el.getBoundingClientRect();const before=getComputedStyle(el).borderImageWidth;el.textContent=el.textContent+' uzun uzun yazı';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));
        const ex=window.SukunJewelFit.explain(el);return {id:el.id,before,after:getComputedStyle(el).borderImageWidth,w0:Math.round(R.width),w1:Math.round(el.getBoundingClientRect().width),ex}});
-     assert(r.ex&&r.ex.w===r.w1,'not re-measured after text change: '+JSON.stringify(r));assert((r.ex.nl<=r.ex.roomL||r.ex.nl===4)&&(r.ex.nr<=r.ex.roomR||r.ex.nr===4),'ends over text: '+JSON.stringify(r));return r});
+     assert(r.ex&&r.ex.w===r.w1,'not re-measured after text change: '+JSON.stringify(r));assert(r.ex.nl<=Math.max(0,r.ex.roomL)+.01&&r.ex.nr<=Math.max(0,r.ex.roomR)+.01,'ends over text: '+JSON.stringify(r));return r});
     await check('Android sayfayı kapatınca "Ses neden durdu?" nedeni adıyla söyler',async()=>{const r=await p.evaluate(()=>{const at=Date.now()-5000;
        window.dispatchEvent(new CustomEvent('sukun:playbackstopped',{detail:{code:'renderer-gone',scope:'all',at}}));const a=window.SukunPlaybackStopReason?.snapshot?.()||null;
        window.dispatchEvent(new CustomEvent('sukun:playbackstopped',{detail:{code:'renderer-crash',scope:'all',at:at+1}}));
        let raw=null;try{raw=JSON.parse(sessionStorage.getItem('sukun.playback-stop.r1263'))}catch(_){}
        const btn=document.getElementById('r1263StopReasonNotifications');btn&&btn.click();const msg=document.getElementById('r1263StopReasonMessage')?.textContent||'';return {raw,msg}});
      assert(r.raw&&r.raw.code==='renderer-crash','stored '+JSON.stringify(r.raw));assert(/çöktü/.test(r.msg),'message '+r.msg);return r.msg.slice(0,80)});
+   }
+   if(width===390){
+    await check('düşük bellek modu: isteğe bağlı, yarı çözünürlüklü dokular, kapatınca tam kalite',async()=>{const r=await p.evaluate(async()=>{
+       document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));document.querySelector('.wrap > nav.tabs .tab[data-t="zkr"]').click();await new Promise(r=>setTimeout(r,1200));scrollTo(0,0);await new Promise(r=>setTimeout(r,300));
+       const vis=re=>[...document.querySelectorAll('button,summary,select,[role="button"]')].filter(e=>e.getClientRects().length&&re.test(getComputedStyle(e).borderImageSource)).length;
+       const box=document.querySelector('#r1042PerfHelp #r1288LiteGems input[type=checkbox]');const def=window.SukunLiteGems.enabled();
+       const full0=vis(/r1133\/gem-/);window.SukunLiteGems.set(true);await new Promise(r=>setTimeout(r,300));
+       const lite=vis(/r1288-lite\/gem-/),full1=vis(/r1133\/gem-/),stored=localStorage.getItem('sukun.liteGems.r1288'),checked=box&&box.checked;
+       window.SukunLiteGems.set(false);await new Promise(r=>setTimeout(r,300));
+       return {box:!!box,def,full0,lite,full1,stored,checked,full2:vis(/r1133\/gem-/),lite2:vis(/r1288-lite\/gem-/),sheet:!!document.getElementById('sukun-r1288-lite-gems-sheet')}});
+     assert(r.box&&r.def===false,'option missing or on by default '+JSON.stringify(r));assert(r.full0>=1&&r.lite>=r.full0&&r.full1===0&&r.stored==='1'&&r.checked,'lite on '+JSON.stringify(r));
+     assert(r.full2===r.full0&&r.lite2===0&&!r.sheet,'lite off '+JSON.stringify(r));return r});
    }
    await check(`${width}px: sayfa hatası yok`,async()=>{assert(!errors.length,errors.join('\n'));return true});
    await check(`${width}px: başka temada satır içi uç genişliği yok`,async()=>{await p.keyboard.press('Escape').catch(()=>{});const n=await p.evaluate(async()=>{document.documentElement.setAttribute('data-r1074-theme','esma');await new Promise(r=>setTimeout(r,100));return document.querySelectorAll('[data-r1288-jewel],[style*="border-image-width"]').length});assert(n===0,'left '+n);return n});
