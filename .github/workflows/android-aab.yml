@@ -159,7 +159,7 @@ jobs:
           RELEASE_NAME: ${{ steps.build.outputs.code }} (${{ steps.build.outputs.release }})
           NOTES_TR: ${{ inputs.surum_notu }}
         run: |
-          python3 -m pip install --quiet --disable-pip-version-check "google-api-python-client==2.*" "google-auth==2.*"
+          python3 -m pip install --quiet --disable-pip-version-check "google-api-python-client==2.*" "google-auth==2.*" "google-auth-httplib2==0.*" "httplib2==0.*"
           python3 android/ci/play_upload.py
 
       - name: İmzasız paketi yükle
