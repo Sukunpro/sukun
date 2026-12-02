@@ -79,6 +79,10 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
        finally{window.confirm=rc}});
      assert(r.started===1&&r.active===0&&r.kept&&r.hidden&&/iptal/i.test(r.toast),JSON.stringify(r));return r});
    }
+   await check(`${tag}: Vakit Farkındalığı satırları okunur (açıklama ≥12 px, alt satırda)`,async()=>{const r=await p.evaluate(()=>{const v=document.getElementById('vakitBox');v.open=true;const body=document.getElementById('vkBody');
+       const row=document.createElement('div');row.className='vkRow';row.innerHTML='<span class="vkT">08:55</span><b>İşrak <span>Duhâ</span></b><i>kuşluk · şükür ve rızık demi</i>';body.appendChild(row);
+       const i=row.querySelector('i'),b=row.querySelector('b'),ci=getComputedStyle(i);const out={fs:parseFloat(ci.fontSize),below:i.getBoundingClientRect().top>=b.getBoundingClientRect().bottom-1,op:parseFloat(ci.opacity),bg:getComputedStyle(body).backgroundColor,manLabel:getComputedStyle(document.getElementById('vkManBtn'),'::after').content};row.remove();return out});
+     assert(r.fs>=12&&r.below&&r.op>=.75&&/Elle gir/.test(r.manLabel),JSON.stringify(r));if(berhet)assert(/rgba\(4, 10, 28/.test(r.bg),'berhet backing '+r.bg);return r});
    await check(`${tag}: sayfa hatası yok`,async()=>{assert(!errors.length,errors.join('\n'));return true});
    await ctx.close();
   }
