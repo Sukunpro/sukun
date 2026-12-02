@@ -44,10 +44,15 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
      const after=await p.evaluate(()=>({sheet:document.getElementById('r1290Sheet').hidden,tef:document.body.classList.contains('sukun-tefekkur-mode')}));
      assert(after.sheet&&after.tef,JSON.stringify(after));return {rows:r.rows,asked:conf.slice(0,80)}});
    await check(`${width}px: Sesler sayfası ambiyans ve frekans denetimlerini ekranda gösterir`,async()=>{await p.click('#r1290Sounds');await p.waitForTimeout(400);
-     const r=await p.evaluate(()=>{const o=document.getElementById('r1275AudioOptions'),q=o.getBoundingClientRect(),h=document.getElementById('r1290Sheet').getBoundingClientRect();const inView=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.top>=0&&b.bottom<=innerHeight+1};
-       return {shown:q.height>40,amb:inView(document.getElementById('r1275Ambience')),freq:inView(document.getElementById('r1275FrequencyAction')),headAbove:Math.abs(h.bottom-q.top)<=2}});
-     await p.keyboard.press('Escape');await p.waitForTimeout(200);const closed=await p.evaluate(()=>!document.getElementById('r1275AudioDetails').open&&document.getElementById('r1290Sheet').hidden);
-     assert(r.shown&&r.amb&&r.freq&&r.headAbove&&closed,JSON.stringify({r,closed}));return r});
+     const r=await p.evaluate(()=>{const o=document.getElementById('r1275AudioOptions');const hit=id=>{const e=document.getElementById(id),q=e.getBoundingClientRect();const t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return q.width>0&&q.top>=0&&q.bottom<=innerHeight+1&&!!t&&(t===e||e.contains(t))};
+       return {inSheet:!!o.closest('#r1290Sheet'),amb:hit('r1275Ambience'),act:hit('r1275AmbienceAction'),freq:hit('r1275FrequencyAction')}});
+     // Gerçek dokunuşla: bir ambiyans seç ve aç; sonra kapat.
+     const id=await p.evaluate(()=>[...document.getElementById('r1275Ambience').options].map(o=>o.value).filter(Boolean)[1]);
+     await p.selectOption('#r1275Ambience',id);await p.click('#r1275AmbienceAction');
+     await p.waitForFunction(id=>typeof AMB!=='undefined'&&!!AMB[id],id,{timeout:15000});
+     await p.click('#r1275AmbienceAction');await p.waitForFunction(id=>!AMB[id],id,{timeout:15000});
+     await p.keyboard.press('Escape');await p.waitForTimeout(200);const closed=await p.evaluate(()=>!document.getElementById('r1275AudioDetails').open&&document.getElementById('r1290Sheet').hidden&&!!document.getElementById('r1275AudioOptions').closest('#r1275AudioDetails'));
+     assert(r.inSheet&&r.amb&&r.act&&r.freq&&closed,JSON.stringify({r,closed}));return r});
    await check(`${width}px: Gizle — yalnız çark ve Göster; Göster geri getirir`,async()=>{await p.click('#r1290Hide');await p.waitForTimeout(250);
      const hid={dock:await vis('#r1290Dock'),chips:await vis('#r1290Chips'),bar:await vis('#r1290Bar'),wheel:await vis('#r924WheelFrame'),show:await vis('#r1290Show')};
      await p.click('#r1290Show');await p.waitForTimeout(250);const back={dock:await vis('#r1290Dock'),show:await vis('#r1290Show')};
@@ -57,13 +62,17 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
       const c={attr:document.body.hasAttribute('data-r1290-tef'),dock:document.getElementById('r1290Dock').getClientRects().length,exit:document.getElementById('r920TefExit').getClientRects().length};
       SukunTefekkurLayout.setClassic(false);await new Promise(r=>setTimeout(r,200));return {c,n:{attr:document.body.hasAttribute('data-r1290-tef'),dock:document.getElementById('r1290Dock').getClientRects().length}}});
      assert(!r.c.attr&&r.c.dock===0&&r.c.exit>0&&r.n.attr&&r.n.dock>0,JSON.stringify(r));return r});
-   await check(`${width}px: Çık tefekkürden çıkarır`,async()=>{await p.click('#r1290Exit');await p.waitForTimeout(800);const r=await p.evaluate(()=>({tef:document.body.classList.contains('sukun-tefekkur-mode'),dock:document.getElementById('r1290Dock')?.getClientRects().length||0}));assert(!r.tef&&r.dock===0,JSON.stringify(r));return r});
+   await check(`${width}px: Çık tefekkürden çıkarır; normal çark ekranı aynı şeridi taşır`,async()=>{await p.click('#r1290Exit');await p.waitForTimeout(900);
+     await p.evaluate(()=>document.querySelector('.wrap > nav.tabs .tab[data-t="zkr"]').click());await p.waitForTimeout(600);
+     const r=await p.evaluate(()=>({tef:document.body.classList.contains('sukun-tefekkur-mode'),view:document.body.dataset.r1290View,dock:[...document.querySelectorAll('#r1290Dock button')].filter(b=>b.getClientRects().length).length,bar:document.getElementById('r1290Bar')?.getClientRects().length||0,enter:document.getElementById('r920TefEnter')?.getClientRects().length||0}));
+     const dup={};for(const s of ['#r932EasyPlay','#r1056FinishRow','#r1056ReadingSource','#r1056FocusControlsToggle','#r1275LayerPlay'])dup[s]=await vis(s);
+     assert(!r.tef&&r.view==='normal'&&r.dock===4&&r.bar===0&&r.enter===1,JSON.stringify(r));assert(Object.values(dup).every(v=>v===0),JSON.stringify(dup));return {r,dup}});
    await check(`${width}px: sayfa hatası yok`,async()=>{assert(!errors.length,errors.join('\n'));return true});
    await ctx.close();
   }
  }finally{await browser.close();server.close()}
  const passed=results.filter(r=>r.passed).length;
- const report={passed,total:results.length,results,scope:'Native Chromium DOM, geometry and state for the r1290 tefekkür layout; no pixel claim.'};
+ const report={passed,total:results.length,results,scope:'Native Chromium DOM, geometry and state for the r1290/r1291 practice layout (tefekkür and normal wheel view); no pixel claim.'};
  if(out){fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,1))}
  console.log(JSON.stringify({passed,total:results.length,failures:results.filter(r=>!r.passed).map(r=>[r.name,r.error.slice(0,400)])},null,1));process.exitCode=passed===results.length?0:1;
 })().catch(e=>{console.error(e);process.exitCode=1});
