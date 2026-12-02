@@ -32,6 +32,30 @@ final class PlaybackChannel {
         });
         view.postWebMessage(new WebMessage("sukun-playback-v1", new WebMessagePort[]{ports[1]}),
                 Uri.parse(LocalContent.ORIGIN));
+        sendRendererReceipt();
+    }
+
+    boolean wanted() { return wanted; }
+
+    /**
+     * If the previous page's renderer ended while a session was playing, tell the
+     * reloaded page once, so "Ses neden durdu?" can name the cause. Only a time and
+     * a crash flag are sent; receipts older than 30 minutes are dropped.
+     */
+    private void sendRendererReceipt() {
+        android.content.SharedPreferences prefs =
+                activity.getSharedPreferences("sukun-android", android.content.Context.MODE_PRIVATE);
+        long at = prefs.getLong("rendererGoneAt", 0L);
+        if (at <= 0L) return;
+        boolean crashed = prefs.getBoolean("rendererCrashed", false);
+        prefs.edit().remove("rendererGoneAt").remove("rendererCrashed").apply();
+        long age = System.currentTimeMillis() - at;
+        if (age < 0L || age > 30L * 60L * 1000L || current == null) return;
+        try {
+            JSONObject receipt = new JSONObject()
+                    .put("type", "renderer-gone").put("at", at).put("crashed", crashed);
+            current.postMessage(new WebMessage(receipt.toString()));
+        } catch (JSONException | IllegalStateException ignored) { }
     }
 
     /** A new document starts without a session; the old port is no longer trusted. */

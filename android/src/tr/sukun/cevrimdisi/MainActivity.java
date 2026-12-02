@@ -193,6 +193,14 @@ public final class MainActivity extends Activity {
             // (for example under memory pressure). Start a fresh page instead; the
             // application restores its settings, counters and recordings on load.
             if (view != page) return true;
+            // The new page cannot know why the sound stopped; keep a small receipt
+            // that the playback channel hands to the reloaded page (r1288).
+            if (playback != null && playback.wanted()) {
+                getSharedPreferences("sukun-android", MODE_PRIVATE).edit()
+                        .putLong("rendererGoneAt", System.currentTimeMillis())
+                        .putBoolean("rendererCrashed", detail != null && detail.didCrash())
+                        .apply();
+            }
             recoverRenderer();
             return true;
         }
