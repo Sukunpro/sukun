@@ -17,6 +17,8 @@ import json
 import os
 import sys
 
+import google_auth_httplib2
+import httplib2
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
@@ -43,7 +45,9 @@ def main() -> int:
     notes = os.environ.get("NOTES_TR", "").strip()
 
     creds = service_account.Credentials.from_service_account_info(info, scopes=[SCOPE])
-    api = build("androidpublisher", "v3", credentials=creds, cache_discovery=False)
+    # Play işlemeyi son parçadan sonra yapar; büyük paketlerde yanıt dakikalar sürebilir.
+    http = google_auth_httplib2.AuthorizedHttp(creds, http=httplib2.Http(timeout=1800))
+    api = build("androidpublisher", "v3", http=http, cache_discovery=False)
     edits = api.edits()
 
     try:
@@ -51,7 +55,6 @@ def main() -> int:
         media = MediaFileUpload(aab, mimetype="application/octet-stream",
                                 resumable=True, chunksize=32 * 1024 * 1024)
         req = edits.bundles().upload(packageName=package, editId=edit_id, media_body=media)
-        req.http.timeout = 600
         resp = None
         while resp is None:
             status, resp = req.next_chunk(num_retries=5)
