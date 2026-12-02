@@ -23,11 +23,13 @@ async function main() {
       const state = window.SukunRecoveryData?.status();
       return state && !state.pending && !state.busy && !state.error && !window.SukunInteractionGateR732?.active();
     }, null, { timeout: 45000 });
-    if (await page.locator('#dailyCard').isVisible()) await page.locator('#dcClose').click();
+    if (await page.locator('#dailyCard').isVisible()) await page.locator('#dcClose').click({ timeout: 4000 }).catch(async e => { await page.waitForFunction(() => { const d = document.getElementById('dailyCard'); return !d || !d.getClientRects().length || getComputedStyle(d).visibility === 'hidden' || Number(getComputedStyle(d).opacity) === 0 || getComputedStyle(d).pointerEvents === 'none'; }, null, { timeout: 6000 }).catch(() => { throw e; }); });
     await page.locator('.tab[data-t="zkr"]').first().click();
     await page.locator('#r920TefEnter').click();
     await page.waitForFunction(() => window.SUKUN_TEFEKKUR?.active?.());
     await summary.tap();
+    // The ambience picker fills itself after the Tefekkür panel opens; read it only once filled.
+    await page.waitForFunction(() => (document.getElementById('r1275Ambience')?.options.length || 0) >= 3, null, { timeout: 15000 });
     const channels = await picker.locator('option').evaluateAll(options =>
       options.slice(1, 3).map(node => ({ id: node.value, name: node.textContent })));
     assert.equal(channels.length,2);
