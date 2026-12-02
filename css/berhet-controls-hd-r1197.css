@@ -19,7 +19,7 @@
   html[data-r1074-theme="berhet"] body #tab-zkr :is(#ebBtn,#freeBtn).act {
    --r1133-gem:var(--sukun-gem-emerald)!important;
    border:1px solid transparent!important;
-   border-image:var(--r1133-gem) 210 540 fill / 12px 24px / 0 stretch!important;
+   border-image:var(--r1133-gem) 29.006% 24.862% fill / 12px 24px / 0 stretch!important;
    background:none!important;color:#fff7d5!important;
    filter:drop-shadow(0 0 4px rgba(108,255,170,.8))!important;
    font-weight:750!important;
@@ -30,13 +30,13 @@
   html[data-r1074-theme="berhet"] body :is(#r920JourneyRestartAll,#bsRestartAll,#r1193Journey28restart,#r883JourneyRemote [data-act="restartAll"]) {
    --r1133-gem:var(--sukun-gem-emerald)!important;
    border:1px solid transparent!important;
-   border-image:var(--r1133-gem) 210 540 fill / 14px 36px / 0 stretch!important;
+   border-image:var(--r1133-gem) 29.006% 24.862% fill / 14px 36px / 0 stretch!important;
    background:none!important;box-shadow:none!important;filter:none!important;
    padding:15px 38px!important;line-height:1.4!important;
    text-shadow:0 1px 1px #000!important;image-rendering:auto!important;
   }
   html[data-r1074-theme="berhet"] body :is(#r1056FocusControlsToggle,#r938PanelToggle,#r1064CurrentReadingOpen,#r1082SessionEntry,#r1056ReadingSource) {
-   border-image-slice:210 540 fill!important;
+   border-image-slice:29.006% 24.862% fill!important;
    border-image-width:13px 33px!important;border-image-repeat:stretch!important;
    background:none!important;image-rendering:auto!important;
    text-shadow:0 1px 1px #000!important;font-weight:650!important;
@@ -93,7 +93,7 @@
    /* 540/210 source slices need the same horizontal/vertical scale.
       Previously the 540px carved ends were squeezed into only 7px. */
    html[data-r1074-theme="berhet"] body .wrap>nav.tabs>button {
-    border-image-slice:210 540 fill!important;
+    border-image-slice:29.006% 24.862% fill!important;
     border-image-width:10px 26px!important;border-image-repeat:stretch!important;
     padding-inline:12px!important;text-shadow:0 1px 1px #000!important;
     image-rendering:auto!important;

@@ -6,7 +6,8 @@
 
   const key = 'sukun.playback-stop.r1263';
   const codes = new Set(['sleep-timer', 'user-paused', 'user-stopped', 'media-paused',
-    'media-stopped', 'watchdog', 'media-error', 'unknown', 'completed']);
+    'media-stopped', 'watchdog', 'media-error', 'unknown', 'completed',
+    'renderer-gone', 'renderer-crash', 'process-killed']);
   const scopes = new Set(['all', 'zikir', 'background', 'frequency', 'ambience', 'reading', 'journey', 'recording']);
   const activePhases = new Set(['PLAYING', 'PREPARING', 'INTERRUPTED', 'RECOVERING']);
   const intentional = new Set(['retired-caller', 'user-or-owner-hold', 'user-pause', 'app-pause', 'pagehide-hold']);
@@ -15,12 +16,19 @@
   function valid(code, scope, at) {
     return codes.has(code) && scopes.has(scope) && Number.isSafeInteger(at) && at > 0 && at <= Date.now();
   }
-  try {
-    const previous = JSON.parse(sessionStorage.getItem(key));
-    if (previous && valid(previous.code, previous.scope, previous.at)) {
-      latest = Object.freeze({code: previous.code, scope: previous.scope, at: previous.at});
-    }
-  } catch (_) { /* Storage may be unavailable. */ }
+  // r1288: the last receipt also survives an app restart for 12 hours, so a stop
+  // caused by Android closing the app can still be explained after reopening.
+  const keepMs = 12 * 60 * 60 * 1000;
+  for (const store of ['sessionStorage', 'localStorage']) {
+    try {
+      const previous = JSON.parse(window[store].getItem(key));
+      if (previous && valid(previous.code, previous.scope, previous.at) &&
+          (store === 'sessionStorage' || Date.now() - previous.at <= keepMs) &&
+          (!latest || previous.at > latest.at)) {
+        latest = Object.freeze({code: previous.code, scope: previous.scope, at: previous.at});
+      }
+    } catch (_) { /* Storage may be unavailable. */ }
+  }
 
   function record(code, scope, at = Date.now()) {
     if (!valid(code, scope, at) || latest && latest.at > at) return;
@@ -28,6 +36,7 @@
         code === 'unknown' || latest.scope === 'all' && scope !== 'all')) return;
     latest = Object.freeze({code, scope, at});
     try { sessionStorage.setItem(key, JSON.stringify(latest)); } catch (_) {}
+    try { localStorage.setItem(key, JSON.stringify(latest)); } catch (_) {}
     window.dispatchEvent(new CustomEvent('sukun:playbackstopreason', {detail: latest}));
   }
   function listen(type, handler) {

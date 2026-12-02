@@ -36,6 +36,17 @@
     if (event.data !== 'sukun-playback-v1' || event.ports.length !== 1 || event.source) return;
     if (port) { try { port.close(); } catch (_) {} }
     port = event.ports[0]; sent = null;
+    // The host may report once that the previous page's renderer ended during
+    // playback (Android memory pressure or a crash); record it as the stop reason.
+    port.onmessage = message => {
+      let data = null;
+      try { data = JSON.parse(String(message.data || '')); } catch (_) { return; }
+      if (!data || data.type !== 'renderer-gone' || !Number.isSafeInteger(data.at)) return;
+      const at = Math.min(data.at, Date.now());
+      window.dispatchEvent(new CustomEvent('sukun:playbackstopped', {
+        detail: {code: data.killed === true ? 'process-killed' : data.crashed === true ? 'renderer-crash' : 'renderer-gone', scope: 'all', at}
+      }));
+    };
     evaluate(window.SukunAudioTruth?.snapshot?.());
     if (wanted) send(true);
   });

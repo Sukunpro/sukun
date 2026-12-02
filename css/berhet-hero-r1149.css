@@ -55,7 +55,7 @@
  html[data-r1074-theme="berhet"] body:not(:is(.sukun-tefekkur-mode,.sukun-focus-mode,.r616-ui)) .wrap>nav.tabs:not([hidden])>button {
   --r1160-gem:url('../assets/berhetiyye-premium/r1133/gem-sapphire.webp');
   border:1px solid transparent!important;
-  border-image:var(--r1160-gem) 210 540 fill / 8px 7px / 0 stretch!important;
+  border-image:var(--r1160-gem) 29.006% 24.862% fill / 8px 7px / 0 stretch!important;
   background:transparent!important;box-shadow:none!important;
   color:#fff4dc!important;-webkit-text-fill-color:currentColor!important;
  }
@@ -86,7 +86,7 @@
  }
  html[data-r1074-theme="berhet"] body #dock > #stopAll.dockItem.danger {
   border:1px solid transparent!important;
-  border-image:url('../assets/berhetiyye-premium/r1133/gem-ruby.webp') 210 540 fill / 29% min(28px,20%) / 0 stretch!important;
+  border-image:url('../assets/berhetiyye-premium/r1133/gem-ruby.webp') 29.006% 24.862% fill / 29% min(28px,20%) / 0 stretch!important;
   background:transparent!important;box-shadow:none!important;border-radius:0!important;
  }
  html body #dock > #stopAll.dockItem.danger::before {
@@ -203,7 +203,7 @@
   height:50px!important; min-height:50px!important; max-height:none!important;
   padding:10px 24px!important; margin:0!important;
   border:1px solid transparent!important;
-  border-image:var(--practice-gem) 210 540 fill / 29% min(28px,20%) / 0 stretch!important;
+  border-image:var(--practice-gem) 29.006% 24.862% fill / 29% min(28px,20%) / 0 stretch!important;
   border-radius:10px!important; background:none!important; box-shadow:none!important;
   color:#fff1d7!important; -webkit-text-fill-color:currentColor!important;
   font:650 clamp(11px,3.1vw,13px)/1.25 system-ui,sans-serif!important;
@@ -395,7 +395,7 @@
   color:#e9c97e!important;-webkit-text-fill-color:currentColor!important;
  }
  html[data-r1074-theme="berhet"] body .wrap>footer>#sukunDiscovery .discoveryGrid>button {
-  border:1px solid transparent!important;border-image:url('../assets/berhetiyye-premium/r1133/gem-sapphire.webp') 210 540 fill / 29% min(25px,18%) / 0 stretch!important;
+  border:1px solid transparent!important;border-image:url('../assets/berhetiyye-premium/r1133/gem-sapphire.webp') 29.006% 24.862% fill / 29% min(25px,18%) / 0 stretch!important;
   padding-inline:22px!important;box-shadow:none!important;
  }
  html[data-r1074-theme="berhet"] body .wrap>footer>#sukunDiscovery .discoveryGrid>button[data-discovery="berhet"] {
@@ -513,7 +513,7 @@
 @layer sukun-r1149-berhet-hero {
  html[data-r1074-theme="berhet"] body .wrap>footer>#sukunDiscovery .discoveryGrid>button {
   min-height:52px!important; height:auto!important; padding:9px 18px!important; gap:4px!important;
-  border:1px solid transparent!important; border-image:url('../assets/berhetiyye-premium/r1133/gem-sapphire.webp') 210 540 fill / 28% min(22px,17%) / 0 stretch!important;
+  border:1px solid transparent!important; border-image:url('../assets/berhetiyye-premium/r1133/gem-sapphire.webp') 29.006% 24.862% fill / 28% min(22px,17%) / 0 stretch!important;
   background:transparent!important; box-shadow:none!important;
   color:#fff2dc!important; -webkit-text-fill-color:currentColor!important;
   font:650 11px/1.25 system-ui,sans-serif!important; text-align:center!important;

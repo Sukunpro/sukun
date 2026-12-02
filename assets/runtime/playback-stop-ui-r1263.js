@@ -19,6 +19,9 @@
     'watchdog': ['Seyir oynatıcısı beklediği yanıtı süresinde alamayınca ses denemesini durdurdu.', 'The journey player stopped the audio attempt after its response timeout expired.'],
     'media-error': ['Oynatıcı bir medya hatası bildirdi.', 'The player reported a media error.'],
     'completed': ['Oynatma sonuna ulaştı.', 'Playback reached the end.'],
+    'renderer-gone': ['Android, bellek darlığı nedeniyle uygulamanın sayfasını kapattı; Sükûn kendini yeniden açtı ve ses bu yüzden kesildi.', 'Android closed the app page to free memory; Sükûn reopened itself, which stopped the sound.'],
+    'process-killed': ['Sükûn arka plandayken Android, büyük olasılıkla bellek ya da depolama darlığı yüzünden uygulamayı kapattı; ses bu yüzden kesildi ve uygulama baştan açıldı.', 'While Sükûn was in the background, Android closed the app, most likely because memory or storage was low; this stopped the sound and the app started afresh.'],
+    'renderer-crash': ['Uygulamanın sayfası beklenmedik biçimde çöktü; Sükûn kendini yeniden açtı ve ses bu yüzden kesildi.', 'The app page crashed unexpectedly; Sükûn reopened itself, which stopped the sound.'],
     'unknown': ['Sükûn sesin durduğunu gözlemledi. Nedeni belirlenemedi.', 'Sükûn observed playback stop. The cause is unknown.']
   };
   const scopes = {
