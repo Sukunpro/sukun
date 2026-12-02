@@ -4581,7 +4581,8 @@ const D=document,$=id=>D.getElementById(id),B=()=>D.body;
 const en=()=>window.I18N?.lang==='en';
 const L=(tr,e)=>en()?e:tr;
 const LAYOUT_KEY='sukun.tefekkur.layout.r1290';
-const classic=()=>{try{return localStorage.getItem(LAYOUT_KEY)==='classic'}catch(_){return false}};
+let classicFlag=(()=>{try{return localStorage.getItem(LAYOUT_KEY)==='classic'}catch(_){return false}})();
+const classic=()=>classicFlag;
 const on=()=>!!B()&&B().classList.contains('sukun-tefekkur-mode')&&!classic();
 const MIN_KEY='sukun.tefekkur.min.r1290';
 let frame=0,sheet=null,scrim=null,opener=null;
@@ -4732,8 +4733,12 @@ function closeSheet(){
  if(opener&&opener.isConnected)opener.focus({preventScroll:true});
 }
 
+let watcher=null;
 function onMode(){
  B()?.toggleAttribute('data-r1290-tef',on());
+ // Gözlemci yalnız yeni tefekkür düzeni açıkken çalışır; uygulamanın geri kalanına yük yok.
+ if(on()&&!watcher){watcher=new MutationObserver(()=>{if(!on())return;if(!$('r1290Dock')||!$('r1290Bar')||!$('r1290Chips'))ensure();else schedule()});watcher.observe($('r920Practice')||D.body,{childList:true,subtree:true,characterData:true})}
+ else if(!on()&&watcher){watcher.disconnect();watcher=null}
  if(on()){
   try{if(localStorage.getItem(MIN_KEY)==='1')B().setAttribute('data-r1290-min','')}catch(_){}
   ensure();
@@ -4741,14 +4746,12 @@ function onMode(){
 }
 function start(){
  new MutationObserver(onMode).observe(D.body,{attributes:true,attributeFilter:['class']});
- // Yerleşim katmanları kahramanı yeniden kurabilir; öğeler kaybolursa geri koy.
- new MutationObserver(()=>{if(on()&&(!$('r1290Dock')||!$('r1290Bar')||!$('r1290Chips')))ensure();else if(on())schedule()}).observe(D.body,{childList:true,subtree:true,characterData:true});
  addEventListener('sukun:languagechange',schedule);
  for(const ev of ['sukun:sessionstate','sukun:audiotruthchange','sukun:playbackstopreason'])addEventListener(ev,schedule,{passive:true});
  onMode();
 }
 if(D.body)start();else addEventListener('DOMContentLoaded',start,{once:true});
-function setClassic(v){try{v?localStorage.setItem(LAYOUT_KEY,'classic'):localStorage.removeItem(LAYOUT_KEY)}catch(_){}closeSheet();if(v)B()?.removeAttribute('data-r1290-min');onMode()}
+function setClassic(v){classicFlag=!!v;try{v?localStorage.setItem(LAYOUT_KEY,'classic'):localStorage.removeItem(LAYOUT_KEY)}catch(_){}closeSheet();if(v)B()?.removeAttribute('data-r1290-min');onMode()}
 window.SukunTefekkurLayout=Object.freeze({version:'r1290',classic,setClassic,sync:schedule,setMin,isMin:()=>!!B()?.hasAttribute('data-r1290-min'),open:openSheet,close:closeSheet});
 })();
 </script>
