@@ -27,13 +27,23 @@ async function verifyButton(page, {id, key}) {
       return stream;
     }
 
+    const realConfirm = window.confirm;
     try {
       await REC_DB.set(key, new Blob([sample], {type: 'audio/webm'}));
+      // r1289: replacing an existing recording asks first; declining starts nothing.
+      let asked = 0;
+      window.confirm = () => { asked++; return false; };
+      let declinedOpened = 0;
+      media.getUserMedia = async options => { declinedOpened++; return capture(options); };
+      await button.onclick();
+      const declined = {asked, opened: declinedOpened, kept: await (await REC_DB.get(key)).text() === sample};
+      window.confirm = () => true;
       media.getUserMedia = async options => {
         await new Promise(resolve => { release = resolve; });
         return capture(options);
       };
       const pending = button.onclick();
+      while (!release) await sleep(10);
       await button.onclick();
       release();
       await pending;
@@ -61,13 +71,15 @@ async function verifyButton(page, {id, key}) {
         if (blob?.size > 800) break;
         await sleep(50);
       } while (Date.now() < deadline);
-      return {afterCancel, preserved, finalTracks: tracks.map(track => track.readyState), bytes: blob?.size, mime: blob?.type};
+      return {declined, afterCancel, preserved, finalTracks: tracks.map(track => track.readyState), bytes: blob?.size, mime: blob?.type};
     } finally {
+      window.confirm = realConfirm;
       tracks.forEach(track => track.stop());
       media.getUserMedia = nativeGetUserMedia;
       window.MediaRecorder = OriginalRecorder;
     }
   }, key);
+  assert.deepEqual(result.declined, {asked: 1, opened: 0, kept: true}, id + ' asks before replacing and starts nothing when declined');
   assert.deepEqual(result.afterCancel, ['ended'], id + ' releases deferred permission');
   assert.ok(result.preserved, id + ' keeps the previous recording after an encoder error');
   assert.deepEqual(result.finalTracks, ['ended', 'ended', 'ended'], id + ' releases every stream');

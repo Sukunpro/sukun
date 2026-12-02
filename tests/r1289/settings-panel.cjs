@@ -14,7 +14,7 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
   const f=path.resolve(root,'.'+(n==='/'?'/index.html':n));if(!f.startsWith(root+path.sep)){r.writeHead(403).end();return}
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404).end();return}r.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});r.end(b)})});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/sukun-browser/chromium',headless:true,args:['--no-sandbox','--disable-gpu']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/sukun-browser/chromium',headless:true,args:['--no-sandbox','--disable-gpu','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  try{
   for(const berhet of [false,true]){
    const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',locale:'tr-TR',reducedMotion:'reduce'});
@@ -57,6 +57,27 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
        document.removeEventListener('click',spy);dispatchEvent(new CustomEvent('sukun:audiotruthchange',{detail:{state:'idle'}}));
        return {short,armed,after:stops,cls:b.classList.contains('r1289Armed'),label:b.querySelector('.dl').textContent}});
      assert(r.short===1&&r.armed[0]&&/Tekrar dokun/.test(r.armed[1])&&r.armed[2]===1&&r.after===2&&!r.cls&&r.label==='Hepsini durdur',JSON.stringify(r));return r});
+   }
+   if(!berhet){
+    await check('mikrofon kaydı başlayınca "Kayıt sürüyor" şeridi ve Bitir düğmesi görünür',async()=>{await ctx.grantPermissions(['microphone'],{origin});const r=await p.evaluate(async()=>{
+       const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st);mr.start(250);await new Promise(r=>setTimeout(r,1300));
+       const bar=document.getElementById('r1289RecBanner');const on={hidden:bar.hidden,text:bar.innerText.replace(/\s+/g,' ')};
+       const stopped=new Promise(r=>mr.addEventListener('stop',r,{once:true}));bar.querySelector('button').click();await stopped;await new Promise(r=>setTimeout(r,50));
+       st.getTracks().forEach(t=>t.stop());
+       const dest=new AudioContext().createMediaStreamDestination();const m2=new MediaRecorder(dest.stream);m2.start();await new Promise(r=>setTimeout(r,200));const other=bar.hidden;m2.stop();
+       return {on,offAfter:bar.hidden,state:mr.state,other}});
+     assert(!r.on.hidden&&/Kayıt sürüyor · 0:01/.test(r.on.text)&&/Bitir/.test(r.on.text)&&/İptal/.test(r.on.text),JSON.stringify(r));assert(r.offAfter&&r.state==='inactive','banner/stop '+JSON.stringify(r));assert(r.other,'non-microphone recorder must not show the banner');return r});
+   }
+   if(!berhet){
+    await check('İptal: süren kayıt saklanmadan biter, önceki kayıt korunur',async()=>{const r=await p.evaluate(async()=>{
+       const key='hu:sonu',sample='onceki kayit',b=document.getElementById('huKayit');const rc=window.confirm;window.confirm=()=>true;
+       try{await REC_DB.set(key,new Blob([sample],{type:'audio/webm'}));b.onclick();
+        const t0=Date.now();while(!SukunRecBanner.active()&&Date.now()-t0<8000)await new Promise(r=>setTimeout(r,50));const started=SukunRecBanner.active();
+        await new Promise(r=>setTimeout(r,1500));document.querySelector('#r1289RecBanner .r1289RecCancel').click();
+        await new Promise(r=>setTimeout(r,1500));const kept=await (await REC_DB.get(key)).text();
+        return {started,active:SukunRecBanner.active(),kept:kept===sample,hidden:document.getElementById('r1289RecBanner').hidden,toast:document.getElementById('sukunToast')?.textContent||''}}
+       finally{window.confirm=rc}});
+     assert(r.started===1&&r.active===0&&r.kept&&r.hidden&&/iptal/i.test(r.toast),JSON.stringify(r));return r});
    }
    await check(`${tag}: sayfa hatası yok`,async()=>{assert(!errors.length,errors.join('\n'));return true});
    await ctx.close();
