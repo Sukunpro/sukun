@@ -1,13 +1,13 @@
 {
-  "build": "r1289",
+  "build": "r1290",
   "method": "Complete local release bytes: identity, exact SHA-256 and sizes, HTML SRI, shipped JavaScript syntax, and scoped active external CSS resource validation. Unresolved CSS variables remain explicit; these are static assertions, not device/audio checks.",
-  "passed": 2042,
-  "total": 2045,
-  "inlineScriptsParsed": 397,
+  "passed": 2047,
+  "total": 2047,
+  "inlineScriptsParsed": 398,
   "externalScriptsParsed": 90,
   "runtimeEntries": 203,
-  "siteFiles": 923,
-  "siteBytes": 471143361,
+  "siteFiles": 924,
+  "siteBytes": 471203727,
   "sriEntries": 187,
   "cssAssets": {
     "schema": 1,
@@ -5544,8 +5544,7 @@
     },
     {
       "name": "Build shell SHA-256 matches exact HTML",
-      "passed": false,
-      "error": "Expected \"actual\" to be strictly unequal to: false"
+      "passed": true
     },
     {
       "name": "Automatic data recovery stays disabled",
@@ -8033,6 +8032,10 @@
     },
     {
       "name": "JavaScript parse sukun-r1289-release-locale",
+      "passed": true
+    },
+    {
+      "name": "JavaScript parse sukun-r1290-release-locale",
       "passed": true
     },
     {
@@ -12725,8 +12728,7 @@
     },
     {
       "name": "Site file hash and size index.html",
-      "passed": false,
-      "error": "Expected \"actual\" to be strictly unequal to: false"
+      "passed": true
     },
     {
       "name": "Site file hash and size integration/berhet-access/.env.example",
@@ -12782,8 +12784,7 @@
     },
     {
       "name": "Site file hash and size nero.html",
-      "passed": false,
-      "error": "Expected \"actual\" to be strictly unequal to: false"
+      "passed": true
     },
     {
       "name": "Site file hash and size rescue.html",
@@ -12826,7 +12827,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size sukun-build-r1289.json",
+      "name": "Site file hash and size sukun-build-r1290.json",
       "passed": true
     },
     {
@@ -12863,6 +12864,10 @@
     },
     {
       "name": "Site file hash and size tests/r1289/settings-panel.cjs",
+      "passed": true
+    },
+    {
+      "name": "Site file hash and size tests/r1290/tefekkur-layout.cjs",
       "passed": true
     },
     {
