@@ -4126,51 +4126,46 @@ window.SukunMediaArtworkR1028=Object.freeze([Object.freeze({src:new URL('./asset
 <script id="sukun-r1287-tab-gem-fit">
 (()=>{
 'use strict';
-// r1287: Berhetiyye ana menü taşlarında etiket taşın düz yüzeyine sığmalı.
-// Taş yüzeyi = sekme genişliği − iki işlemeli uç (18 px). Yazı, iki yanda
-// 12 px boşlukla (eğik kenar yüzeyleri) sığacak kadar 11,5 px'ten en az
-// 8,5 px'e küçülür. Çok dar sekmede sırayla yan boşluk 3 px'e, uçlar 14 px'e
-// iner. Ölçüm tuvalde yapılır; ekran, dil ve tema değişince yeniden hesaplanır.
+// r1287: Berhetiyye ana menü taşlarında etiket ve simge taşın düz yüzeyinde
+// kalmalı; yazı boyutu ise asla küçülmez (en az 13 px, büyütmede ölçeklenir).
+// Bu yüzden işlemeli uçlar daraltılır: en uzun etiket, taş yüzeyinde iki yanda
+// 8 px boşlukla sığacak genişlik bulunur ve bütün menüye aynı uç genişliği
+// (--r1287-end, 18 → 4 px) verilir. Ölçüm tuvalde; ekran, dil, tema ve yazı
+// büyütmesi değişince yeniden hesaplanır. Yine sığmayan etiket alt satıra geçer.
 if(window.SukunTabGemFit)return;
 const nav=document.querySelector('.wrap > nav.tabs');if(!nav)return;
-const BASE=11.5,MIN=8.5,PAD=12,PAD_MIN=3,END=18,END_MIN=14;
+const END=18,END_MIN=4,MARGIN=8;
 const pen=document.createElement('canvas').getContext('2d');
-let frame=0,runs=0;
-function plan(width,text,font){
-  pen.font=font.replace('{px}',BASE+'px');
-  const w=pen.measureText(text).width;            // BASE boyutundaki genişlik
-  if(!(w>0)||!(width>0))return {fs:BASE,pad:PAD,end:END};
-  const room=(end,pad)=>width-2*end-2*pad;
-  let fs=Math.min(BASE,Math.floor(BASE*room(END,PAD)/w*10)/10);
-  if(fs>=MIN)return {fs,pad:PAD,end:END};
-  const need=w*MIN/BASE;                            // MIN boyutundaki genişlik
-  let pad=Math.floor((width-2*END-need)/2);
-  if(pad>=PAD_MIN)return {fs:MIN,pad,end:END};
-  let end=Math.max(END_MIN,Math.floor((width-2*PAD_MIN-need)/2));
-  fs=Math.max(MIN-0.5,Math.min(MIN,Math.floor(BASE*room(end,PAD_MIN)/w*10)/10));
-  return {fs,pad:PAD_MIN,end};
-}
+let frame=0,runs=0,last=END;
 function fit(){
   frame=0;runs++;
-  const on=document.documentElement.getAttribute('data-r1074-theme')==='berhet';
+  if(document.documentElement.getAttribute('data-r1074-theme')!=='berhet'){nav.style.removeProperty('--r1287-end');for(const t of nav.querySelectorAll(':scope > :is(button,.tabTekke)'))t.style.removeProperty('--r1287-min');return}
+  let end=END;
   for(const tab of nav.querySelectorAll(':scope > :is(button,.tabTekke)')){
-    const label=tab.querySelector('.tbL');
-    if(!on||!label){for(const v of ['--r1287-fs','--r1287-pad','--r1287-end'])tab.style.removeProperty(v);continue}
+    const label=tab.querySelector('.tbL');if(!label)continue;
     const ls=getComputedStyle(label);
-    const r=plan(tab.offsetWidth,(label.textContent||'').trim(),ls.fontStyle+' '+ls.fontWeight+' {px} '+ls.fontFamily);
-    tab.style.setProperty('--r1287-fs',r.fs+'px');
-    tab.style.setProperty('--r1287-pad',r.pad+'px');
-    tab.style.setProperty('--r1287-end',r.end+'px');
+    pen.font=ls.fontStyle+' '+ls.fontWeight+' '+ls.fontSize+' '+ls.fontFamily;
+    const text=(label.textContent||'').trim();
+    const w=pen.measureText(text).width+(parseFloat(ls.letterSpacing)||0)*text.length;
+    // Düz temadaki min-content ile aynı: yazı + iki yanda 1 px kenar ve 8 px dolgu.
+    const min=Math.ceil(w+18)+'px';
+    if(tab.style.getPropertyValue('--r1287-min')!==min)tab.style.setProperty('--r1287-min',min);
+    const room=Math.floor((tab.offsetWidth-w)/2)-MARGIN;
+    if(w>0&&tab.offsetWidth>0)end=Math.min(end,room);
   }
+  last=Math.max(END_MIN,Math.min(END,end));
+  if(nav.style.getPropertyValue('--r1287-end')!==last+'px')nav.style.setProperty('--r1287-end',last+'px');
 }
 function later(){if(!frame)frame=requestAnimationFrame(fit)}
-if(window.ResizeObserver)new ResizeObserver(later).observe(nav);
+// Etiket boyutu (yazı büyütme, satır kırılması) değişince de yeniden ölç.
+if(window.ResizeObserver){const ro=new ResizeObserver(later);ro.observe(nav);for(const l of nav.querySelectorAll('.tbL'))ro.observe(l);}
 new MutationObserver(later).observe(nav,{subtree:true,childList:true,characterData:true});
-new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['data-r1074-theme','lang']});
+new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:['data-r1074-theme','lang','style','class']});
+new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class','style']});
 addEventListener('sukun:languagechange',later);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
 later();
-window.SukunTabGemFit=Object.freeze({version:'r1287',fit,plan,snapshot:()=>({runs,tabs:[...nav.querySelectorAll(':scope > :is(button,.tabTekke)')].map(t=>['--r1287-fs','--r1287-pad','--r1287-end'].map(v=>t.style.getPropertyValue(v)||''))})});
+window.SukunTabGemFit=Object.freeze({version:'r1287',fit,snapshot:()=>({runs,end:nav.style.getPropertyValue('--r1287-end')||''})});
 })();
 </script>
 <style id="sukun-r1287-berhet-tab-gems">
@@ -4179,9 +4174,9 @@ window.SukunTabGemFit=Object.freeze({version:'r1287',fit,plan,snapshot:()=>({run
  * Düzen topaz, Bildirimler elmas, Tekke ametist. Görseller onaylı r1133 taş
  * setinden kırpıldı (üstteki lekeler alındı, 1086 px). Dokuz parçalı dilim:
  * işlemeli uçlar orantısını korur, yalnız ortadaki taş sekme boyuna uzar.
- * Yazı ve simge taşın düz yüzeyinde kalır (yanlarda 12 px: eğik kenar yüzeyleri dahil değil); uzun etiketleri satır içi
- * sukun-r1287-tab-gem-fit betiği --r1287-fs ile küçültür; çok dar sekmede
- * sırayla yan boşluğu (--r1287-pad, en az 3 px) ve işlemeli uçları (--r1287-end, en az 14 px) daraltır.
+ * Yazı en az 13 px kalır (büyütmede ölçeklenir; r1148 sözleşmesi). Yazı ve simge taş
+ * yüzeyinde kalsın diye sukun-r1287-tab-gem-fit betiği işlemeli uçları (--r1287-end,
+ * 18 → 4 px) bütün menüde aynı ölçüde daraltır; en uzun etiket iki yanda 8 px boşlukla sığar.
  * Satır içi: ayrı dosya zorunlu çalışma listesini (sağlık denetimi sınırı 203) büyütürdü.
  * Önemli bildirimler katmanda: sukun-r1280-priority ilk bildirilen katmandır,
  * bu yüzden !important kuralları burada eski düz plaka kurallarından önce gelir. */
@@ -4198,10 +4193,11 @@ html[data-r1074-theme="berhet"] body .wrap > nav.tabs:not([hidden]) > :is(button
   border-radius:18px!important;
   background:none!important;
   box-shadow:none!important;
-  padding:5px var(--r1287-pad,12px)!important;
+  padding:5px 2px!important;
   min-height:60px!important;
-  /* Satır düzeni bugünkü gibi %27 paylarla kalsın; uzun etiketi sığdırma betiği küçültür. */
-  min-width:0!important;
+  /* Satır düzeni ve genişlikler düz temadaki gibi: en küçük genişlik = yazı + 18 px
+     (betik --r1287-min yazar). İşlemeli uç kalınlığı bu hesaba girmez. */
+  min-width:var(--r1287-min,0px)!important;
   justify-content:center!important;
   color:#fff8ea!important;
   text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.55)!important;
@@ -4210,15 +4206,6 @@ html[data-r1074-theme="berhet"] body .wrap > nav.tabs:not([hidden]) > :is(button
   overflow:visible!important;
   transition:filter .18s ease,transform .12s ease!important;
   animation:none!important;
-}
-html[data-r1074-theme="berhet"] body .wrap > nav.tabs:not([hidden]) > :is(button,.tabTekke):not(#r1287x) .tbL{
-  font-size:var(--r1287-fs,11.5px)!important;
-  letter-spacing:0!important;
-  line-height:1.15!important;
-  max-width:none!important;
-  overflow:visible!important;
-  text-overflow:clip!important;
-  white-space:nowrap!important;
 }
 /* Taşın içinde ışık: çapraz parıltı ve alttan koyulaşma. Yalnız taş yüzeyinde (kenarlığın içinde). */
 html[data-r1074-theme="berhet"] body .wrap > nav.tabs:not([hidden]) > :is(button,.tabTekke):not(#r1287x)::before{

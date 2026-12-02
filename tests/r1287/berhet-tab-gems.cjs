@@ -31,22 +31,23 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
   await p.waitForFunction(()=>!!document.getElementById('r920ModeBerhet'),null,{timeout:20000});
   await p.evaluate(()=>document.getElementById('r920ModeBerhet').click());
   await p.waitForFunction(()=>document.documentElement.getAttribute('data-r1074-theme')==='berhet',null,{timeout:20000});
-  await p.waitForFunction(()=>window.SukunTabGemFit&&SukunTabGemFit.snapshot().tabs.every(t=>t[0]),null,{timeout:20000});
+  await p.waitForFunction(()=>window.SukunTabGemFit&&SukunTabGemFit.snapshot().end,null,{timeout:20000});
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));};
  const measure=p=>p.evaluate(()=>[...document.querySelectorAll('.wrap > nav.tabs > :is(button,.tabTekke)')].map(t=>{
    const key=t.dataset.t||(t.classList.contains('tabTekke')?'tekke':'?');const cs=getComputedStyle(t);const R=t.getBoundingClientRect();
    const face={l:R.left+parseFloat(cs.borderLeftWidth),r:R.right-parseFloat(cs.borderRightWidth),t:R.top+parseFloat(cs.borderTopWidth),b:R.bottom-parseFloat(cs.borderBottomWidth)};
    let lr=Infinity,tb=Infinity;for(const el of t.querySelectorAll('.tbL,.tbIc,.tbRub,svg,b')){const q=el.getBoundingClientRect();const c=getComputedStyle(el);if(!q.width||c.display==='none'||c.visibility==='hidden')continue;lr=Math.min(lr,q.left-face.l,face.r-q.right);tb=Math.min(tb,q.top-face.t,face.b-q.bottom)}
-   return {key,src:cs.borderImageSource,end:parseFloat(cs.borderLeftWidth),w:Math.round(R.width),lr:+lr.toFixed(1),tb:+tb.toFixed(1),fs:getComputedStyle(t.querySelector('.tbL')).fontSize}}));
+   return {key,src:cs.borderImageSource,end:parseFloat(cs.borderLeftWidth),w:Math.round(R.width),lr:+lr.toFixed(1),tb:+tb.toFixed(1),fs:parseFloat(getComputedStyle(t.querySelector('.tbL')).fontSize)}}));
  try{
-  for(const [width,lang,minLR] of [[390,'tr',11.5],[390,'en',11.5],[360,'tr',11.5],[360,'en',8],[320,'en',2]]){
+  for(const [width,lang,minLR] of [[390,'tr',8],[390,'en',8],[360,'tr',8],[360,'en',6],[320,'en',3]]){
    const {ctx,p,errors}=await open(width,lang);
    await check(`${width}px ${lang}: default theme keeps the existing tabs`,async()=>{const m=await measure(p);assert(m.every(x=>!/r1287/.test(x.src)),JSON.stringify(m.map(x=>x.src)));
-     const v=await p.evaluate(()=>[...document.querySelectorAll('.wrap > nav.tabs > :is(button,.tabTekke)')].map(t=>t.style.getPropertyValue('--r1287-fs')));assert(v.every(x=>!x),'fit vars outside Berhetiyye: '+v);return m.length});
+     const v=await p.evaluate(()=>document.querySelector('.wrap > nav.tabs').style.getPropertyValue('--r1287-end'));assert(!v,'fit var outside Berhetiyye: '+v);return m.length});
    const before=await p.evaluate(()=>(()=>{const ts=[...document.querySelectorAll('.wrap > nav.tabs > :is(button,.tabTekke)')];const tops=[...new Set(ts.map(t=>Math.round(t.offsetTop)))].sort((a,b)=>a-b);return ts.map(t=>tops.indexOf(Math.round(t.offsetTop)))})());
    await berhet(p);
    await check(`${width}px ${lang}: every heading has its own stone`,async()=>{const m=await measure(p);for(const x of m)assert(x.src.includes('/r1287/tab-'+GEMS[x.key]+'.webp'),x.key+' -> '+x.src);return m.map(x=>x.key+':'+GEMS[x.key])});
-   await check(`${width}px ${lang}: label and icon stay on the stone face (min side gap ${minLR}px)`,async()=>{const m=await measure(p);const bad=m.filter(x=>!(x.lr>=minLR&&x.tb>=1.5));assert(!bad.length,JSON.stringify(bad));return m.map(x=>[x.key,x.lr,x.tb,x.fs,x.end])});
+   await check(`${width}px ${lang}: label and icon stay on the stone face (min side gap ${minLR}px)`,async()=>{const m=await measure(p);const bad=m.filter(x=>!(x.lr>=minLR&&x.tb>=1.5));assert(!bad.length,JSON.stringify(bad));
+     assert(m.every(x=>x.fs>=13-.02),'labels must never shrink below 13px: '+m.map(x=>x.fs));assert(new Set(m.map(x=>x.end)).size===1,'one ornament width per menu: '+m.map(x=>x.end));return m.map(x=>[x.key,x.lr,x.tb,x.fs,x.end])});
    await check(`${width}px ${lang}: each heading stays on the same row as before`,async()=>{const after=await p.evaluate(()=>(()=>{const ts=[...document.querySelectorAll('.wrap > nav.tabs > :is(button,.tabTekke)')];const tops=[...new Set(ts.map(t=>Math.round(t.offsetTop)))].sort((a,b)=>a-b);return ts.map(t=>tops.indexOf(Math.round(t.offsetTop)))})());
      assert(JSON.stringify(after)===JSON.stringify(before),JSON.stringify({before,after}));return after});
    if(width===390&&lang==='tr'){
@@ -59,8 +60,8 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
       const f=await p.evaluate(()=>{const t=document.getElementById('tekkeTab');const c=getComputedStyle(t);return [t.matches(':focus-visible'),c.outlineStyle,c.outlineColor]});
       assert(f[0]&&f[1]==='solid'&&f[2].includes(GLOW.tekke),'focus: '+f);ev.focus=f;return ev});
     await check('selected heading glows in its own colour',async()=>{const f=await p.evaluate(()=>getComputedStyle(document.querySelector('.wrap > nav.tabs > .tab.act')).filter);assert(f.includes('rgba('+'104, 255, 166'),f);return f.slice(0,60)});
-    await check('language switch refits labels',async()=>{await p.evaluate(()=>{for(const t of document.querySelectorAll('.wrap > nav.tabs .tbL'))t.textContent=t.textContent+'XXXX'});await p.waitForTimeout(300);
-      const m=await measure(p);assert(m.every(x=>x.lr>=2),JSON.stringify(m));return m.map(x=>x.fs)});
+    await check('longer labels narrow the ornaments, never the text',async()=>{const before=(await measure(p))[0].end;await p.evaluate(()=>{const l=document.querySelector('.wrap > nav.tabs [data-t="frq"] .tbL');l.textContent=l.textContent+'xx'});await p.waitForTimeout(300);
+      const m=await measure(p);assert(m[0].end<before,'ornaments did not narrow: '+before+' -> '+m[0].end);assert(m.every(x=>x.fs>=13-.02&&x.lr>=3),JSON.stringify(m));return {before,after:m[0].end}});
    }
    await check(`${width}px ${lang}: no page errors`,async()=>{assert(!errors.length,errors.join('\n'));return true});
    await ctx.close();

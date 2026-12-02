@@ -85,7 +85,8 @@ function validate(g, language, theme, scale = 1) {
     assert(r.left >= g.nav.left - 1 && r.right <= g.nav.right + 1 && r.top >= g.nav.top - 1 && r.bottom <= g.nav.bottom + 1,
       'Button outside navigation rail ' + JSON.stringify(row));
     if (theme === 'berhet') {
-      assert.match(row.borderImageSource, /\/assets\/berhetiyye-premium\/gem-(?:sapphire-r933|emerald-r932|amethyst-r933)\.webp/,
+      // r1287: main-menu headings use the approved r1133 cut stones (one per heading).
+      assert.match(row.borderImageSource, /\/assets\/berhetiyye-premium\/(?:gem-(?:sapphire-r933|emerald-r932|amethyst-r933)|r1287\/tab-(?:sapphire|ruby|emerald|topaz|diamond|amethyst))\.webp/,
         'Missing current square-cut jewel artwork ' + JSON.stringify(row));
     } else assert.equal(row.borderImageSource, 'none', 'Jewel artwork leaked into ordinary theme');
     assert(row.scrollWidth <= row.clientWidth + 1 && row.scrollHeight <= row.clientHeight + 1, 'Clipped content ' + JSON.stringify(row));
