@@ -4350,6 +4350,61 @@ html[data-r1074-theme="berhet"] #vakitBox #vkBody .vkRow .vkT{color:#ffe2a6;opac
 html[data-r1074-theme="berhet"] #vakitBox #vkBody .vkRow b{color:#fff6e2}
 html[data-r1074-theme="berhet"] #vakitBox #vkBody .vkRow i{color:#d9e4ff;opacity:.92}
 html[data-r1074-theme="berhet"] #vakitBox .vkFoot{background:rgba(4,10,28,.72);border-radius:12px;padding:8px 10px}
+
+/* r1290 — Tefekkür ekranı: çark ana kumanda, tek satır şerit, bilgi etiketleri, dört düğmeli alt şerit. */
+#r1290Bar,#r1290Chips,#r1290Dock,#r1290Show,#r1290Progress{display:none}
+@layer sukun-r1280-priority{
+html body.sukun-tefekkur-mode #r920Practice #r938Hero:not(#r1290x){position:relative!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Bar:not(#r1290x){display:flex!important;position:absolute!important;inset:6px 6px auto 6px!important;justify-content:space-between!important;pointer-events:none!important;z-index:5!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Bar > button:not(#r1290x),
+html body.sukun-tefekkur-mode #r920Practice #r1290Show:not(#r1290x){pointer-events:auto!important;min-width:64px!important;height:44px!important;min-height:44px!important;padding:0 12px!important;border-radius:14px!important;font-size:14px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Progress:not(#r1290x){display:block!important;height:4px!important;border-radius:4px!important;background:rgba(255,255,255,.16)!important;overflow:hidden!important;margin:6px auto 0!important;width:min(78%,420px)!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Progress[hidden]:not(#r1290x){display:none!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Progress > i:not(#r1290x){display:block!important;height:100%!important;background:var(--gold,#d4af37)!important;transition:width .4s ease!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Chips:not(#r1290x){display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px!important;margin:8px auto 2px!important;max-width:520px!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Chips > span:not(#r1290x){font-size:13px!important;line-height:1.2!important;padding:5px 11px!important;border-radius:999px!important;background:rgba(6,12,28,.66)!important;color:#fff3dc!important;border:1px solid rgba(212,175,55,.35)!important;white-space:nowrap!important;text-shadow:0 1px 2px rgba(0,0,0,.7)!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Chips > span[hidden]:not(#r1290x){display:none!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Dock:not(#r1290x){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;width:min(100%,460px)!important;margin:10px auto 6px!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Dock > button:not(#r1290x){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-height:64px!important;padding:6px 2px!important;font-size:12.5px!important;line-height:1.15!important;text-align:center!important;white-space:normal!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Dock > button[hidden]:not(#r1290x){display:none!important}
+html body.sukun-tefekkur-mode #r920Practice #r1290Dock .r1290Ic:not(#r1290x){font-size:19px!important;line-height:1!important}
+/* Çarkta ya da şeritte zaten olan tekrarlar kalkar. */
+html body.sukun-tefekkur-mode #r920Practice :is(#r920TefExit,#r920TefExitHint,#r1056FocusControlsToggle,#r1275LayerPlay,#r1275LayerState):not(#r1290x),
+html body.sukun-tefekkur-mode #r920Practice #r938Hero .r920Stats > span:not(#r1290x),
+html body.sukun-tefekkur-mode #r920Practice #r1275AudioDetails > summary:not(#r1290x){display:none!important}
+html body.sukun-tefekkur-mode:not([data-r1290-panel]) #r920Practice #r938Panel:not(#r1290x){display:none!important}
+html body.sukun-tefekkur-mode #r920Practice #r938Hero .r920Stats:not(#r1290x){display:none!important}
+/* Sesler: asıl ses içeriği alttan açılan sayfanın içinde görünür. */
+html body.sukun-tefekkur-mode:not([data-r1290-sounds]) #r920Practice #r1275AudioOptions:not(#r1290x){display:none!important}
+html body.sukun-tefekkur-mode[data-r1290-sounds] #r920Practice #r1275AudioOptions:not(#r1290x){display:block!important;position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:0!important;z-index:15925!important;width:min(100%,560px)!important;height:auto!important;max-height:min(60dvh,520px)!important;overflow:auto!important;box-sizing:border-box!important;padding:6px 16px calc(18px + env(safe-area-inset-bottom))!important;background:rgba(6,14,34,.985)!important;border-top:0!important;border-radius:0!important}
+/* Gizli düzen: yalnız çark ve köşedeki göster düğmesi. */
+html body.sukun-tefekkur-mode[data-r1290-min] #r920Practice :is(#r1290Bar,#r1290Chips,#r1290Dock,#r1290Progress,.r920Identity,#r1056ReadingSummary,#r1275WheelAudio):not(#r1290x){display:none!important}
+html body.sukun-tefekkur-mode[data-r1290-min] #r920Practice #r1290Show:not(#r1290x){display:inline-flex!important;position:absolute!important;top:6px!important;right:6px!important;z-index:5!important;opacity:.82!important}
+html body.sukun-tefekkur-mode:not([data-r1290-min]) #r920Practice #r1290Show:not(#r1290x){display:none!important}
+/* Geniş ekran: çark solda, bilgiler ve şerit sağda. */
+@media (min-width:760px){
+html body.sukun-tefekkur-mode:not([data-r1290-min]) #r920Practice #r938Hero:not(#r1290x){display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(280px,1fr)!important;column-gap:28px!important;align-items:center!important}
+html body.sukun-tefekkur-mode:not([data-r1290-min]) #r920Practice #r938Hero > :not(#r924WheelFrame):not(#r1290Bar):not(#r1290Show):not(#r1290x){grid-column:2!important}
+html body.sukun-tefekkur-mode:not([data-r1290-min]) #r920Practice #r938Hero > #r924WheelFrame:not(#r1290x){grid-column:1!important;grid-row:1 / span 8!important}
+}
+}
+#r1290Scrim{position:fixed;inset:0;z-index:15900;background:rgba(0,0,0,.5)}
+#r1290Sheet{position:fixed;left:50%;bottom:0;z-index:15910;transform:translateX(-50%);width:min(100%,560px);max-height:min(80dvh,720px);overflow:auto;box-sizing:border-box;padding:12px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;border:1px solid rgba(212,175,55,.35);border-bottom:0;background:rgba(6,14,34,.985);color:#fff3dc;box-shadow:0 -24px 80px rgba(0,0,0,.6)}
+#r1290Sheet[hidden],#r1290Scrim[hidden]{display:none!important}
+body[data-r1290-sheet="sounds"] #r1290Sheet{max-height:none;padding-bottom:4px;border-radius:22px 22px 0 0}
+#r1290Sheet .r1290Head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+#r1290Sheet h2{margin:0;font-size:19px;font-weight:650}
+#r1290Sheet .r1290Close{width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;font-size:22px}
+#r1290Sheet .r1290Cap{margin:12px 2px 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e9c46a;font-weight:650}
+@layer sukun-r1280-priority{html body #r1290Sheet .r1290Row:not(#r1290x){border:1px solid rgba(255,255,255,.16)!important;border-image:none!important;background:rgba(255,255,255,.05)!important;filter:none!important;box-shadow:none!important;border-radius:14px!important;padding:10px 12px!important;text-align:left!important;justify-content:space-between!important}}
+#r1290Sheet .r1290Row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;min-height:56px;padding:10px 12px;margin:6px 0;border-radius:14px;border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.04)!important;border-image:none!important;color:inherit;text-align:left;font:inherit;filter:none!important}
+#r1290Sheet .r1290Row.r1290Danger b{color:#ffb4a8}
+#r1290Sheet .r1290Txt{display:grid;gap:3px;min-width:0}
+#r1290Sheet .r1290Txt b{font-weight:650;font-size:15px}
+#r1290Sheet .r1290Txt small{font-size:12.5px;line-height:1.4;opacity:.82}
+#r1290Sheet .r1290Val{flex:none;color:#e9c46a;font-size:13.5px}
+#r1290Sheet .r1290Note{font-size:13px;line-height:1.45;opacity:.85;margin:6px 2px}
+@media (prefers-reduced-motion:reduce){html body.sukun-tefekkur-mode #r920Practice #r1290Progress > i{transition:none!important}}
 </style>
 <script id="sukun-r1288-lite-gems">
 (()=>{
@@ -4512,6 +4567,185 @@ MediaRecorder.prototype.start=function(...a){
  return out;
 };
 window.SukunRecBanner=Object.freeze({version:'r1289',active:()=>live.size});
+})();
+</script>
+<script id="sukun-r1290-tefekkur">
+(()=>{
+'use strict';
+// r1290: Tefekkür ekranı derli toplu. Çark ana kumandadır; üstte tek satırlık şerit (çık,
+// başlık, gizle), altında küçük bilgi etiketleri, çarkın altında dört düğmeli şerit
+// (Duraklat · Bu ismi baştan · Sesler · Daha fazla). Sesler ve Daha fazla alttan açılan
+// sayfalardır. Asıl düğmeler yerinde kalır; bu katman yalnız onları çağırır ve gösterir.
+if(window.SukunTefekkurLayout)return;
+const D=document,$=id=>D.getElementById(id),B=()=>D.body;
+const en=()=>window.I18N?.lang==='en';
+const L=(tr,e)=>en()?e:tr;
+const on=()=>!!B()&&B().classList.contains('sukun-tefekkur-mode');
+const MIN_KEY='sukun.tefekkur.min.r1290';
+let frame=0,sheet=null,scrim=null,opener=null;
+const visible=el=>!!el&&!el.hidden&&el.getClientRects().length>0;
+const txt=el=>(el?.textContent||'').replace(/\s+/g,' ').trim();
+function el(tag,attrs,html){const e=D.createElement(tag);for(const [k,v] of Object.entries(attrs||{}))e.setAttribute(k,v);if(html!=null)e.innerHTML=html;return e}
+function snap(){try{return window.SukunSessionState?.snapshot?.()||null}catch(_){return null}}
+
+function ensure(){
+ const hero=$('r938Hero');if(!hero||!on())return;
+ if(!$('r1290Bar')){
+  const bar=el('div',{id:'r1290Bar','data-noi18n':''},
+   '<button type="button" id="r1290Exit" class="r1290Pill"><span aria-hidden="true">⇤</span><span class="r1290Lb"></span></button>'+
+   '<button type="button" id="r1290Hide" class="r1290Pill" aria-pressed="false"><span class="r1290Lb"></span></button>');
+  bar.querySelector('#r1290Exit').addEventListener('click',()=>{closeSheet();setMin(false);$('r920TefExit')?.click()});
+  bar.querySelector('#r1290Hide').addEventListener('click',()=>setMin(!B().hasAttribute('data-r1290-min')));
+  hero.prepend(bar);
+ }
+ if(!$('r1290Chips')){
+  const chips=el('div',{id:'r1290Chips','data-noi18n':'','aria-live':'off'},
+   '<span id="r1290Step"></span><span id="r1290Target"></span><span id="r1290Total"></span><span id="r1290Source"></span>');
+  const id=hero.querySelector('.r920Identity');if(id)id.after(chips);else hero.prepend(chips);
+  const prog=el('div',{id:'r1290Progress','aria-hidden':'true'},'<i></i>');chips.before(prog);
+ }
+ if(!$('r1290Dock')){
+  const dock=el('div',{id:'r1290Dock',role:'group','data-noi18n':''},
+   '<button type="button" id="r1290Play" data-act="play"><span class="r1290Ic" aria-hidden="true">❚❚</span><span class="r1290Lb"></span></button>'+
+   '<button type="button" id="r1290Restart" data-act="restart"><span class="r1290Ic" aria-hidden="true">↺</span><span class="r1290Lb"></span></button>'+
+   '<button type="button" id="r1290Sounds" data-act="sounds" aria-haspopup="dialog"><span class="r1290Ic" aria-hidden="true">♫</span><span class="r1290Lb"></span></button>'+
+   '<button type="button" id="r1290More" data-act="more" aria-haspopup="dialog"><span class="r1290Ic" aria-hidden="true">⋯</span><span class="r1290Lb"></span></button>');
+  dock.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+   const act=b.dataset.act;
+   if(act==='play'){const lp=$('r1275LayerPlay');(lp&&!lp.hidden?lp:$('r920Play'))?.click();schedule()}
+   else if(act==='restart'){$('r920Restart')?.click();schedule()}
+   else openSheet(act,b);
+  });
+  const wheel=$('r924WheelFrame');const audio=$('r1275WheelAudio');(audio||wheel)?.after(dock);
+ }
+ if(!$('r1290Show')){
+  const show=el('button',{type:'button',id:'r1290Show','data-noi18n':'',class:'r1290Pill'},'<span class="r1290Lb"></span>');
+  show.addEventListener('click',()=>setMin(false));
+  hero.append(show);
+ }
+ sync();
+}
+function setMin(v){
+ if(!B())return;
+ B().toggleAttribute('data-r1290-min',!!v);
+ try{v?localStorage.setItem(MIN_KEY,'1'):localStorage.removeItem(MIN_KEY)}catch(_){}
+ if(v)closeSheet();
+ sync();
+ (v?$('r1290Show'):$('r1290Hide'))?.focus({preventScroll:true});
+}
+function sync(){
+ frame=0;if(!on())return;
+ const s=snap()||{};
+ const min=B().hasAttribute('data-r1290-min');
+ const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
+ const lab=(id,t)=>{const e=$(id)?.querySelector('.r1290Lb');if(e&&e.textContent!==t)e.textContent=t};
+ // Başlık şeridi
+ const ex=$('r1290Exit');if(ex){ex.setAttribute('aria-label',L('Tefekkürden çık','Leave contemplation'));ex.title=ex.getAttribute('aria-label')}
+ const hd=$('r1290Hide');if(hd){hd.setAttribute('aria-label',L('Kontrolleri gizle; yalnız çark kalsın','Hide controls; keep only the wheel'));hd.title=L('Kontrolleri gizle','Hide controls');hd.setAttribute('aria-pressed',String(min))}
+ const sh=$('r1290Show');if(sh){sh.setAttribute('aria-label',L('Kontrolleri göster','Show controls'));sh.title=sh.getAttribute('aria-label')}
+ lab('r1290Exit',L('Çık','Leave'));lab('r1290Hide',L('Gizle','Hide'));lab('r1290Show',L('Göster','Show'));
+ // Bilgi etiketleri
+ const journey=s.journeyKind&&s.journeyKind!=='single';
+ const total=Number(s.journey?.total)||(s.journeyKind==='99'?99:s.journeyKind==='28'?28:0);
+ const ji=Number.isInteger(s.journeyIndex)?s.journeyIndex:s.journey?.index;const idx=Number.isInteger(ji)?ji+1:0;
+ set('r1290Step',journey&&idx?(total?idx+'/'+total:L(idx+'. isim',`Name ${idx}`)):'');
+ const target=Number(s.target||0);set('r1290Target',target?L('Hedef ','Target ')+target:'');
+ const tm=txt($('r986Total')).match(/\d[\d.,]*/g);const tot=tm?tm[tm.length-1]:'';set('r1290Total',tot?L('Toplam ','Total ')+tot:'');
+ const src=txt($('r1275LayerState'));set('r1290Source',src);
+ for(const id of ['r1290Step','r1290Target','r1290Total','r1290Source']){const e=$(id);if(e)e.hidden=!e.textContent}
+ const bar=$('r1290Progress')?.firstElementChild;if(bar){const p=journey&&total&&idx?Math.max(0,Math.min(1,(idx-1)/total)):0;bar.style.width=(p*100).toFixed(1)+'%';$('r1290Progress').hidden=!(journey&&total)}
+ // Şerit
+ const lp=$('r1275LayerPlay'),play=(lp&&!lp.hidden?lp:$('r920Play'));
+ const pl=txt(play).toLocaleLowerCase('tr-TR');
+ const playing=/duraklat|pause/.test(pl),resume=/devam|resume|sürdür/.test(pl);
+ lab('r1290Play',playing?L('Duraklat','Pause'):resume?L('Devam et','Resume'):L('Başlat','Start'));
+ const ic=$('r1290Play')?.querySelector('.r1290Ic');if(ic)ic.textContent=playing?'❚❚':'▶';
+ $('r1290Play')?.setAttribute('aria-label',txt(play)||L('Başlat','Start'));
+ lab('r1290Restart',L('Bu ismi baştan','Restart this name'));
+ $('r1290Restart')?.setAttribute('aria-label',L('Yalnız şu anki ismin sayacını sıfırla; seyir yerinde kalır','Reset only the current name; the journey stays where it is'));
+ const rs=$('r1290Restart');if(rs)rs.hidden=!$('r920Restart');
+ lab('r1290Sounds',L('Sesler','Sounds'));lab('r1290More',L('Daha fazla','More'));
+ if(sheet&&!sheet.hidden&&sheet.dataset.kind==='more')renderMore();
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
+
+// Alttan açılan sayfalar
+function build(){
+ if(sheet)return;
+ scrim=el('div',{id:'r1290Scrim'});scrim.hidden=true;scrim.addEventListener('click',()=>closeSheet());
+ sheet=el('section',{id:'r1290Sheet',role:'dialog','aria-modal':'true','aria-labelledby':'r1290SheetTitle','data-noi18n':''},
+  '<div class="r1290Head"><h2 id="r1290SheetTitle"></h2><button type="button" class="r1290Close">×</button></div><div class="r1290Body"></div>');
+ sheet.hidden=true;
+ sheet.querySelector('.r1290Close').addEventListener('click',()=>closeSheet());
+ D.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet&&!sheet.hidden){e.preventDefault();e.stopPropagation();closeSheet()}},true);
+ D.body.append(scrim,sheet);
+}
+function row(title,desc,act,{danger=false,value=''}={}){
+ const b=el('button',{type:'button',class:'r1290Row'+(danger?' r1290Danger':'')});
+ const t=el('span',{class:'r1290Txt'});t.append(el('b',null,''),el('small',null,''));t.firstChild.textContent=title;t.lastChild.textContent=desc;
+ b.append(t);const v=el('span',{class:'r1290Val'});v.textContent=(value?value+' ':'')+'›';b.append(v);
+ b.addEventListener('click',act);return b;
+}
+function renderMore(){
+ const body=sheet.querySelector('.r1290Body');body.textContent='';
+ const cap=t=>{const h=el('h3',{class:'r1290Cap'});h.textContent=t;body.append(h)};
+ const all=$('r920JourneyRestartAll'),stop=$('r932EasyStop')||$('r920Stop');
+ cap(L('Seyir','Journey'));
+ if(all&&!all.hidden)body.append(row(L('Tüm seyri baştan','Restart the whole journey'),L('Seyrin bütün ilerlemesini sıfırlar ve ilk isimden başlatır; onay ister.','Resets the whole journey and starts from the first name; asks first.'),()=>{closeSheet();all.click()}));
+ if(stop)body.append(row(L('Seyri bitir','Finish'),L('Çalan zikri ve seyri sonlandırır.','Ends the current dhikr and journey.'),()=>{closeSheet();stop.click()},{danger:true}));
+ cap(L('Okuyuş','Reading'));
+ const tempo=txt($('r1056ReadingTempo'));
+ body.append(row(L('Ses kaynağı ve okuyuş arası','Audio source and pause'),L('Şu an: ','Now: ')+[txt($('r1056ReadingSource')).replace(/^Ses kaynağı:\s*/,''),tempo].filter(Boolean).join(' · '),()=>{closeSheet();openPanel()}));
+ const hint=$('r968ManualHint');
+ if(hint&&txt(hint)){const n=el('p',{class:'r1290Note'});n.textContent=txt(hint);body.append(n)}
+ cap(L('Diğer','Other'));
+ body.append(row(L('Ayarlar ve görünüm','Settings and appearance'),L('Seyir ayarları, okuyuş, görünüm ve kısayollar.','Journey settings, reading, view and shortcuts.'),()=>{closeSheet();openPanel()}));
+}
+function openPanel(){
+ B().setAttribute('data-r1290-panel','1');
+ const t=$('r938PanelToggle');if(t&&t.getAttribute('aria-expanded')!=='true')t.click();
+ setTimeout(()=>{$('r938Panel')?.scrollIntoView({block:'start',behavior:'smooth'})},60);
+}
+function openSheet(kind,from){
+ build();opener=from||D.activeElement;sheet.dataset.kind=kind;
+ const title=sheet.querySelector('#r1290SheetTitle');
+ sheet.querySelector('.r1290Close').setAttribute('aria-label',L('Kapat','Close'));
+ if(kind==='sounds'){
+  title.textContent=L('Sesler','Sounds');
+  const body=sheet.querySelector('.r1290Body');body.textContent='';
+  const d=$('r1275AudioDetails');
+  // Asıl Sesler içeriği yerinde kalır; açılınca bu sayfanın içinde gösterilir.
+  if(d){d.open=true;B().setAttribute('data-r1290-sounds','1');requestAnimationFrame(placeSounds)}
+  const hint=el('p',{class:'r1290Note'});hint.textContent=L('Ambiyans ve frekansı buradan seç, aç ya da kapat. Zikrin ses kaynağı için Daha fazla → Ses kaynağı.','Pick, start or stop ambience and frequency here. For the dhikr audio source see More → Audio source.');body.append(hint);
+ }else{title.textContent=L('Daha fazla','More');renderMore()}
+ scrim.hidden=false;sheet.hidden=false;B().setAttribute('data-r1290-sheet',kind);
+ setTimeout(()=>sheet.querySelector('.r1290Close')?.focus({preventScroll:true}),20);
+}
+// Sesler içeriği altta durur; başlık onun hemen üstüne oturur.
+function placeSounds(){const o=$('r1275AudioOptions');if(!sheet||sheet.hidden||sheet.dataset.kind!=='sounds'||!o)return;sheet.style.bottom=Math.round(o.getBoundingClientRect().height)+'px';if(window.ResizeObserver&&!o.__r1290ro){o.__r1290ro=new ResizeObserver(placeSounds);o.__r1290ro.observe(o)}}
+function closeSheet(){
+ if(!sheet||sheet.hidden)return;
+ sheet.hidden=true;scrim.hidden=true;sheet.style.bottom='';B().removeAttribute('data-r1290-sheet');
+ if(B().hasAttribute('data-r1290-sounds')){B().removeAttribute('data-r1290-sounds');const d=$('r1275AudioDetails');if(d)d.open=false}
+ if(opener&&opener.isConnected)opener.focus({preventScroll:true});
+}
+
+function onMode(){
+ if(on()){
+  try{if(localStorage.getItem(MIN_KEY)==='1')B().setAttribute('data-r1290-min','')}catch(_){}
+  ensure();
+ }else{closeSheet();B()?.removeAttribute('data-r1290-min');B()?.removeAttribute('data-r1290-panel')}
+}
+function start(){
+ new MutationObserver(onMode).observe(D.body,{attributes:true,attributeFilter:['class']});
+ // Yerleşim katmanları kahramanı yeniden kurabilir; öğeler kaybolursa geri koy.
+ new MutationObserver(()=>{if(on()&&(!$('r1290Dock')||!$('r1290Bar')||!$('r1290Chips')))ensure();else if(on())schedule()}).observe(D.body,{childList:true,subtree:true,characterData:true});
+ addEventListener('sukun:languagechange',schedule);
+ for(const ev of ['sukun:sessionstate','sukun:audiotruthchange','sukun:playbackstopreason'])addEventListener(ev,schedule,{passive:true});
+ onMode();
+}
+if(D.body)start();else addEventListener('DOMContentLoaded',start,{once:true});
+window.SukunTefekkurLayout=Object.freeze({version:'r1290',sync:schedule,setMin,isMin:()=>!!B()?.hasAttribute('data-r1290-min'),open:openSheet,close:closeSheet});
 })();
 </script>
 <script id="sukun-r1289-settings">
