@@ -33,6 +33,8 @@ final class NoticeChannel {
                 if (source == current && message != null) handle(message.getData());
             }
         });
+        // r1295: a new page starts quiet-free; it asks again if a dhikr is still playing.
+        CallQuiet.end(activity);
         view.postWebMessage(new WebMessage("sukun-notices-v1", new WebMessagePort[]{ports[1]}),
                 Uri.parse(LocalContent.ORIGIN));
     }
@@ -80,6 +82,13 @@ final class NoticeChannel {
                 break;
             case "hold":
                 Notices.hold(activity, message.optLong("until", 0));
+                break;
+            case "calls":
+                if (message.optBoolean("on", false)) CallQuiet.begin(activity, message.optString("mode", "all"));
+                else CallQuiet.end(activity);
+                break;
+            case "calls-settings":
+                CallQuiet.openSettings(activity);
                 break;
             case "post":
                 Notices.postNow(activity, message.optJSONObject("item"));

@@ -11,4 +11,13 @@ assert(/split\(read\(p, "schedule"\), now, quietEnd\(p, now\), holdEnd\(p, now\)
 assert(/if \(holdEnd > now\)/.test(n)&&/item\.put\("held", true\)/.test(n),'held items wait');
 assert(/addEventListener\('sukun:quietchange'/.test(w)&&/send\('hold', \{until: 0\}\)/.test(w),'page sends hold and release');
 assert(/x\.kind === 'warning' && !document\.documentElement\.hasAttribute\('data-sukun-quiet'\)/.test(w),'warnings wait too');
-console.log(JSON.stringify({passed:6,total:6}));
+// r1296: isteğe bağlı arama susturma — varsayılan kapalı; medya ve alarmlar çalar; geri yüklenir.
+const q=fs.readFileSync(path.join(root,'android/src/tr/sukun/cevrimdisi/CallQuiet.java'),'utf8');
+const m=fs.readFileSync(path.join(root,'android/AndroidManifest.xml'),'utf8');
+const ps=fs.readFileSync(path.join(root,'android/src/tr/sukun/cevrimdisi/PlaybackService.java'),'utf8');
+assert(/ACCESS_NOTIFICATION_POLICY/.test(m),'permission declared');
+assert(/PRIORITY_CATEGORY_ALARMS\s*\|\s*NotificationManager\.Policy\.PRIORITY_CATEGORY_MEDIA/.test(q),'media and alarms keep playing');
+assert(!/INTERRUPTION_FILTER_NONE/.test(q),'never total silence (would mute the dhikr)');
+assert(/case "calls":/.test(c)&&/CallQuiet\.end\(activity\)/.test(c)&&/CallQuiet\.end\(this\)/.test(ps),'restored on stop, reconnect and service end');
+assert(/return v === 'starred' \|\| v === 'all' \? v : 'off'/.test(w),'default is off: calls ring');
+console.log(JSON.stringify({passed:11,total:11}));

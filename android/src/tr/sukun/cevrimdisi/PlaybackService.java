@@ -98,6 +98,7 @@ public final class PlaybackService extends Service {
     @Override public void onTimeout(int startId, int fgsType) { finish(); }
 
     @Override public void onDestroy() {
+        CallQuiet.end(this);
         running = false;
         super.onDestroy();
     }

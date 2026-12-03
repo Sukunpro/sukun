@@ -179,6 +179,9 @@
       }
       importDelivered(m.delivered);
       render();
+      // r1296: izin sonradan verildiyse ya da geri alındıysa zikir sürerken hemen uygula.
+      if (typeof calls === 'function') calls(document.documentElement.hasAttribute('data-sukun-quiet'));
+      try { window.dispatchEvent(new CustomEvent('sukun:callquietstatus')); } catch (_) {}
     } else if (m.type === 'open') openNotice(m);
   }
 
@@ -477,7 +480,27 @@
       renew(); holdTimer = setInterval(renew, 5 * MIN); holding = true;
     } else if (holding) { holding = false; send('hold', {until: 0}); }
   }
-  window.addEventListener('sukun:quietchange', e => hold(!!e.detail?.quiet));
+  // r1296: isteğe bağlı "zikirde aramaları sustur" — varsayılan kapalı, aramalar hep gelir.
+  const CALL_KEY = 'sukun.android.callquiet';
+  const callMode = () => { try { const v = localStorage.getItem(CALL_KEY); return v === 'starred' || v === 'all' ? v : 'off'; } catch (_) { return 'off'; } };
+  let callsOn = false;
+  function calls(on) {
+    const want = on && callMode() !== 'off' && !!status?.callAccess;
+    if (want) { send('calls', {on: true, mode: callMode()}); callsOn = true; }
+    else if (callsOn || status?.callActive) { send('calls', {on: false}); callsOn = false; }
+  }
+  window.addEventListener('sukun:quietchange', e => { hold(!!e.detail?.quiet); calls(!!e.detail?.quiet); });
+  Object.defineProperty(window, 'SukunCallQuiet', {value: Object.freeze({
+    mode: callMode,
+    access: () => !!status?.callAccess,
+    set(mode) {
+      const v = mode === 'starred' || mode === 'all' ? mode : 'off';
+      try { v === 'off' ? localStorage.removeItem(CALL_KEY) : localStorage.setItem(CALL_KEY, v); } catch (_) {}
+      if (v !== 'off' && !status?.callAccess) send('calls-settings');
+      calls(document.documentElement.hasAttribute('data-sukun-quiet'));
+    },
+    openSettings: () => send('calls-settings')
+  })});
 
   const start = () => { render(); if (document.documentElement.hasAttribute('data-sukun-quiet')) hold(true); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});
