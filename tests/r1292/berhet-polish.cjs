@@ -33,6 +33,10 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
     const r=await p.evaluate(()=>{const ids=['r1290Exit','r920AtlasOpen','r920JourneyLabel','r1290Hide'];return ids.map(id=>{const e=document.getElementById(id),q=e.getBoundingClientRect();return {id,top:Math.round(q.top),bottom:Math.round(q.bottom),left:Math.round(q.left),right:Math.round(q.right),h:Math.round(q.height),over:e.scrollWidth>e.clientWidth+1}}).concat([{vw:innerWidth}])});
     const [ex,at,sy,hd,{vw}]=r;const same=Math.max(...[ex,at,sy,hd].map(x=>x.top))-Math.min(...[ex,at,sy,hd].map(x=>x.top));
     assert(same<=8&&ex.right<=at.left&&at.right<=sy.left&&sy.right<=hd.left&&ex.left>=0&&hd.right<=vw&&[ex,at,sy,hd].every(x=>!x.over&&x.h>=40),JSON.stringify(r));return r});
+  await check('r1293: okuyuş durumu çarkın ortasında Kalan altında, biraz küçük yazıyla',async()=>{
+    const r=await p.evaluate(()=>{const w=document.getElementById('r1293WheelSource'),k=document.getElementById('wheelRemainingUX'),c=document.getElementById('r1290Source');const q=w.getBoundingClientRect(),kq=k.getBoundingClientRect(),cs=getComputedStyle(w);
+      return {text:w.textContent,inCore:!!w.closest('#r920Counter .r920CounterCore'),below:q.top>=kq.bottom-1,fs:parseFloat(cs.fontSize),kfs:parseFloat(getComputedStyle(k).fontSize),chipW:Math.round(c.getBoundingClientRect().width),chipText:c.textContent}});
+    assert(r.text&&r.text===r.chipText&&r.inCore&&r.below&&r.fs>=9.5&&r.fs<=r.kfs&&r.chipW<=1,JSON.stringify(r));return r});
   await p.click('#r1290Exit');await p.waitForFunction(()=>!document.body.classList.contains('sukun-tefekkur-mode'),null,{timeout:20000});await p.waitForTimeout(600);
   await check('r1293: çark ekranında Ebced hedefi/Kalan kartları yok; Kalan ✎ etiketi düzeltme formunu açar',async()=>{
     const r=await p.evaluate(()=>{const st=document.querySelector('#r938Hero .r920Stats'),k=document.getElementById('r1290Remain');return {stats:!!st&&!!st.getClientRects().length,chip:k&&!k.hidden&&!!k.getClientRects().length,text:k?.textContent,target:document.getElementById('r1290Target')?.textContent}});
