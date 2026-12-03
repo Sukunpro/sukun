@@ -78,6 +78,9 @@ final class NoticeChannel {
                 Notices.replaceSchedule(activity, message.optJSONArray("items"));
                 sendStatus();
                 break;
+            case "hold":
+                Notices.hold(activity, message.optLong("until", 0));
+                break;
             case "post":
                 Notices.postNow(activity, message.optJSONObject("item"));
                 break;

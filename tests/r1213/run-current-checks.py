@@ -17,6 +17,7 @@ SOURCE_SUITES = [
     ('r1285-a11y-name-fastpath', 'tests/r1285/a11y-name-fastpath.cjs'),
     ('r1286-style-merge-source', 'tests/r1286/style-merge-source.cjs'),
     ('r1288-android-renderer-source', 'tests/r1288/android-renderer-source.cjs'),
+    ('r1295-notice-hold-source', 'tests/r1295/notice-hold-source.cjs'),
     ('voice-ring-capture', 'tests/r1274/voice-ring.cjs'),
     ('health-report', 'tests/r1272/health.cjs'),
     ('r1249-buzurk-source', 'tests/r1249/buzurk-source.cjs'),

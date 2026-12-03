@@ -41,6 +41,7 @@ final class Notices {
     private static final String PREFS = "sukun-notices";
     private static final int MAX_SCHEDULE = 240, MAX_DELIVERED = 120, MAX_DATA = 4000, MAX_POST_PER_RUN = 3;
     private static final long DELIVERED_TTL = 3L * 24 * 60 * 60 * 1000;
+    private static final long MAX_HOLD = 30L * 60 * 1000;
     private static volatile boolean foreground;
 
     private Notices() { }
@@ -145,7 +146,7 @@ final class Notices {
         }
         long now = System.currentTimeMillis();
         JSONArray keep = new JSONArray();
-        List<JSONObject> due = split(read(p, "schedule"), now, quietEnd(p, now), keep);
+        List<JSONObject> due = split(read(p, "schedule"), now, quietEnd(p, now), holdEnd(p, now), keep);
         p.edit().putString("schedule", keep.toString()).apply();
         if (!due.isEmpty() && !foreground) {
             Collections.sort(due, (a, b) -> Long.compare(a.optLong("at"), b.optLong("at")));
@@ -172,6 +173,14 @@ final class Notices {
      * chose, so it ignores quiet hours.
      */
     static List<JSONObject> split(JSONArray schedule, long now, long quietEnd, JSONArray keep) {
+        return split(schedule, now, quietEnd, 0, keep);
+    }
+
+    /**
+     * r1295: while a dhikr plays in contemplation every notice, reminders too,
+     * waits until {@code holdEnd}; quiet hours still apply after that.
+     */
+    static List<JSONObject> split(JSONArray schedule, long now, long quietEnd, long holdEnd, JSONArray keep) {
         List<JSONObject> due = new ArrayList<>();
         for (int i = 0; i < schedule.length(); i++) {
             JSONObject item = schedule.optJSONObject(i);
@@ -179,6 +188,13 @@ final class Notices {
             long at = item.optLong("at"), until = item.optLong("until");
             if (until <= now) continue;
             if (at > now) { keep.put(item); continue; }
+            if (holdEnd > now) {
+                if (until > holdEnd) {
+                    try { item.put("at", holdEnd); item.put("held", true); } catch (JSONException ignored) { continue; }
+                    keep.put(item);
+                }
+                continue;
+            }
             if (quietEnd > 0 && !"reminder".equals(item.optString("kind"))) {
                 if (until > quietEnd) {
                     try { item.put("at", quietEnd); } catch (JSONException ignored) { continue; }
@@ -462,6 +478,39 @@ final class Notices {
     private static int icon(Context c) {
         int id = c.getResources().getIdentifier("ic_stat_sukun", "drawable", c.getPackageName());
         return id != 0 ? id : c.getApplicationInfo().icon;
+    }
+
+    /** r1295: end of the dhikr hold, or 0. A hold is at most 30 minutes, renewed by the page. */
+    private static long holdEnd(SharedPreferences p, long now) {
+        long until = p.getLong("holdUntil", 0);
+        return until > now ? Math.min(until, now + MAX_HOLD) : 0;
+    }
+
+    /**
+     * r1295: holds notices while a dhikr plays in contemplation. {@code until} 0
+     * releases the hold: notices it delayed are shown now (unless quiet hours apply).
+     */
+    static void hold(Context c, long until) {
+        SharedPreferences p = prefs(c);
+        long now = System.currentTimeMillis();
+        if (until > now) {
+            p.edit().putLong("holdUntil", Math.min(until, now + MAX_HOLD)).apply();
+            return;
+        }
+        if (!p.contains("holdUntil")) return;
+        p.edit().remove("holdUntil").apply();
+        JSONArray schedule = read(p, "schedule"), next = new JSONArray();
+        for (int i = 0; i < schedule.length(); i++) {
+            JSONObject item = schedule.optJSONObject(i);
+            if (item == null) continue;
+            if (item.optBoolean("held", false)) {
+                item.remove("held");
+                try { item.put("at", now); } catch (JSONException ignored) { }
+            }
+            next.put(item);
+        }
+        p.edit().putString("schedule", next.toString()).apply();
+        deliverDue(c);
     }
 
     private static long quietEnd(SharedPreferences p, long now) {
