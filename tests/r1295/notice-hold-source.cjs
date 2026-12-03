@@ -20,4 +20,12 @@ assert(/PRIORITY_CATEGORY_ALARMS\s*\|\s*NotificationManager\.Policy\.PRIORITY_CA
 assert(!/INTERRUPTION_FILTER_NONE/.test(q),'never total silence (would mute the dhikr)');
 assert(/case "calls":/.test(c)&&/CallQuiet\.end\(activity\)/.test(c)&&/CallQuiet\.end\(this\)/.test(ps),'restored on stop, reconnect and service end');
 assert(/return v === 'starred' \|\| v === 'all' \? v : 'off'/.test(w),'default is off: calls ring');
-console.log(JSON.stringify({passed:11,total:11}));
+// r1296: kulaklık ve kilit ekranı oynat/duraklat.
+const mc=fs.readFileSync(path.join(root,'android/src/tr/sukun/cevrimdisi/MediaControl.java'),'utf8');
+const pc=fs.readFileSync(path.join(root,'android/src/tr/sukun/cevrimdisi/PlaybackChannel.java'),'utf8');
+const pw=fs.readFileSync(path.join(root,'android/web/playback-android.js'),'utf8');
+assert(/onPlay\(\) \{ send\("play"\)/.test(mc)&&/onPause\(\) \{ send\("pause"\)/.test(mc)&&/ACTION_PLAY_PAUSE/.test(mc),'media session routes headset buttons');
+assert(/MediaControl\.attach\(activity/.test(pc)&&/"media-state"/.test(pc)&&/MediaControl\.detach\(activity\)/.test(pc),'channel wires the session');
+assert(/Notification\.MediaStyle\(\)\.setMediaSession\(token\)/.test(ps)&&/ACTION_TOGGLE/.test(ps),'lock screen notification has play/pause');
+assert(/data\.type === 'media'/.test(pw)&&/PAUSE_HOLD_MS = 30 \* 60000/.test(pw)&&/if \(!!s\.playing === want\) return;/.test(pw),'page applies only the requested direction; paused hold 30 min');
+console.log(JSON.stringify({passed:15,total:15}));

@@ -6,7 +6,7 @@
 
 const SURUM = 'r1296';
 const ART_CACHE = 'sukun-art-persistent-v1';
-const CACHE = 'sukun-r1296-zikir-aramalar-20261203-v1';
+const CACHE = 'sukun-r1296-kulaklik-aramalar-20261203-v1';
 const CACHE_META = './sukun-cache-meta-r1296.json';
 const BUILD_MARKER = './sukun-build-r1296.json';
 const LATEST_MARKER = './sukun-latest.json';
