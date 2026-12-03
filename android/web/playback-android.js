@@ -31,9 +31,18 @@
     else { pausedAt = 0; clearTimeout(pauseTimer); pauseTimer = 0; }
     const playing = !!s.playing, active = playing || pausedHold();
     const title = String(s.activeName || '').slice(0, 80);
-    const key = [active, playing, title].join('|');
+    // r1297: kilit ekranı için ismin kısa açıklaması, sayaç ve o anki sahne görseli.
+    let sub = '';
+    try {
+      const item = (typeof ZIKIR !== 'undefined' ? ZIKIR : window.ZIKIR)?.[s.activeMode]?.items?.[s.activeIndex];
+      sub = String(item?.m || item?.mean || item?.serh || item?.meaning || '').replace(/\s*üzerine uygulama yorumu\.?\s*$/i, '').replace(/\.$/, '').slice(0, 120);
+    } catch (_) {}
+    const count = Number.isFinite(s.target) && s.target > 0 ? `${Number(s.count) || 0} / ${s.target}` : '';
+    let art = '';
+    try { art = (getComputedStyle(document.getElementById('r717Scene') || document.body).backgroundImage.match(/assets\/scenes\/[a-z0-9_\/-]+\.(?:webp|jpg|png)/i) || [''])[0]; } catch (_) {}
+    const key = [active, playing, title, sub, count, art].join('|');
     if (!port || key === media) return;
-    try { port.postMessage(JSON.stringify({type: 'media-state', active, playing, title})); media = key; } catch (_) {}
+    try { port.postMessage(JSON.stringify({type: 'media-state', active, playing, title, sub, count, art})); media = key; } catch (_) {}
   }
 
   // Kulaklık tuşu, kilit ekranı ya da bildirim düğmesi: yalnız istenen yöne çevirir.

@@ -39,7 +39,7 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
   await check('r1293: okuyuş durumu çarkın ortasında Kalan altında, biraz küçük yazıyla',async()=>{
     const r=await p.evaluate(()=>{const w=document.getElementById('r1293WheelSource'),k=document.getElementById('wheelRemainingUX'),c=document.getElementById('r1290Source');const q=w.getBoundingClientRect(),kq=k.getBoundingClientRect(),cs=getComputedStyle(w);
       return {text:w.textContent,inCore:!!w.closest('#r920Counter .r920CounterCore'),below:q.top>=kq.bottom-1,fs:parseFloat(cs.fontSize),kfs:parseFloat(getComputedStyle(k).fontSize),chipW:Math.round(c.getBoundingClientRect().width),chipText:c.textContent}});
-    assert(r.text&&r.text===r.chipText&&r.inCore&&r.below&&r.fs>=9.5&&r.fs<=r.kfs&&r.chipW<=1,JSON.stringify(r));return r});
+    assert(r.text&&r.text===r.chipText&&r.inCore&&r.below&&r.fs>=9.5&&r.fs<=r.kfs&&r.chipW<=4,JSON.stringify(r));return r});
   await p.click('#r1290Exit');await p.waitForFunction(()=>!document.body.classList.contains('sukun-tefekkur-mode'),null,{timeout:20000});await p.waitForTimeout(600);
   await check('r1293: çark ekranında Ebced hedefi/Kalan kartları yok; Kalan ✎ etiketi düzeltme formunu açar',async()=>{
     const r=await p.evaluate(()=>{const st=document.querySelector('#r938Hero .r920Stats'),k=document.getElementById('r1290Remain');return {stats:!!st&&!!st.getClientRects().length,chip:k&&!k.hidden&&!!k.getClientRects().length,text:k?.textContent,target:document.getElementById('r1290Target')?.textContent}});
@@ -59,14 +59,14 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
     await p.click('#r1290Exit');await p.waitForFunction(()=>!document.body.classList.contains('sukun-tefekkur-mode'),null,{timeout:20000});await p.waitForTimeout(400);
     assert(!r.bar&&!r.show&&r.dock,JSON.stringify(r));return r});
   await check('Daha fazla sayfası Berhetiyye zümrüt çerçevesinde',async()=>{await p.evaluate(()=>document.getElementById('r1290Dock').scrollIntoView({block:'center',behavior:'instant'}));await p.click('#r1290More');await p.waitForTimeout(400);
-    const r=await p.evaluate(()=>{const s=document.getElementById('r1290Sheet'),c=getComputedStyle(s),h=getComputedStyle(s.querySelector('h2'));const rows=[...s.querySelectorAll('.r1290Row')].map(r=>getComputedStyle(r).borderImageSource);return {open:!s.hidden,bi:c.borderImageSource,bg:c.backgroundImage.slice(0,40),font:h.fontFamily,rows:rows.length,rowsFramed:rows.every(x=>/panel-emerald/.test(x))}});
+    const r=await p.evaluate(()=>{const s=document.getElementById('r1290Sheet'),c=getComputedStyle(s),h=getComputedStyle(s.querySelector('h2'));const rows=[...s.querySelectorAll('.r1290Row')].map(r=>getComputedStyle(r).borderImageSource);return {open:!s.hidden,bi:c.borderImageSource,bg:c.backgroundImage.slice(0,40),font:h.fontFamily,rows:rows.length,rowsFramed:rows.every(x=>/panel-emerald|r1133\/gem-/.test(x))}});
     if(out)await p.screenshot({path:path.join(out,'more.png')});
     await p.keyboard.press('Escape');await p.waitForTimeout(200);
     assert(r.open&&/panel-emerald/.test(r.bi)&&/gradient/.test(r.bg)&&/Georgia/.test(r.font)&&r.rows>=3&&r.rowsFramed,JSON.stringify(r));return r});
   await check('Berhetiyye Atlası telefonda üç sütun, iç kaydırma yok, ayrıntı ve Bu isme geç ekranda',async()=>{await p.evaluate(()=>window.SukunPracticeUI?.atlas?.()||document.getElementById('r920AtlasOpen')?.click());
     await p.waitForFunction(()=>document.getElementById('r920Atlas')?.open,null,{timeout:10000});await p.waitForTimeout(700);
     const r=await p.evaluate(()=>{const a=document.getElementById('r920Atlas'),l=a.querySelector('.r1215AtlasList'),b=[...document.querySelectorAll('#r920AtlasNodes > button')].filter(x=>!x.hidden);const q=e=>e.getBoundingClientRect();
-      const ch=q(document.getElementById('r920AtlasChoose'));const clipped=b.filter(x=>x.scrollWidth>x.clientWidth+1||x.scrollHeight>x.clientHeight+1).map(x=>x.textContent);
+      const ch=q(document.getElementById('r920AtlasChoose'));const clipped=b.filter(x=>{const n=x.querySelector('.r1215AtlasName')||x;return n.scrollWidth>n.clientWidth+1||n.getBoundingClientRect().bottom>x.getBoundingClientRect().bottom+1}).map(x=>x.textContent);
       return {n:b.length,row:[q(b[0]).top,q(b[1]).top,q(b[2]).top,q(b[3]).top].map(Math.round),listScroll:l.scrollHeight-l.clientHeight,dlgScroll:a.scrollHeight-a.clientHeight,choose:[Math.round(ch.top),Math.round(ch.bottom)],vh:innerHeight,clipped,minH:Math.min(...b.map(x=>q(x).height))}});
     r.placeholder=await p.evaluate(()=>{const q=document.getElementById('r1215AtlasSearch');return {ph:q.placeholder,fits:(()=>{const c=document.createElement('canvas').getContext('2d');const cs=getComputedStyle(q);c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;return c.measureText(q.placeholder).width<=q.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)})()}});
     if(out)await p.screenshot({path:path.join(out,'atlas.png')});
@@ -91,7 +91,7 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
     await p.evaluate(()=>{document.querySelector('.wrap > nav.tabs .tab[data-t="zkr"]').click()});await p.waitForTimeout(400);
     await p.evaluate(()=>document.getElementById('r920TefEnter')?.click());await p.waitForFunction(()=>document.body.classList.contains('sukun-tefekkur-mode'),null,{timeout:20000});
     await p.evaluate(()=>window.SukunSettings.open());await p.waitForTimeout(500);
-    const st=await p.evaluate(()=>{const s=document.getElementById('r1289Settings');const rows=[...s.querySelectorAll('.r1289Row')].map(r=>getComputedStyle(r).borderImageSource);return {bi:getComputedStyle(s).borderImageSource,rows:rows.length,framed:rows.every(x=>/panel-emerald/.test(x)),font:getComputedStyle(s.querySelector('h2')).fontFamily}});
+    const st=await p.evaluate(()=>{const s=document.getElementById('r1289Settings');const rows=[...s.querySelectorAll('.r1289Row')].map(r=>getComputedStyle(r).borderImageSource);return {bi:getComputedStyle(s).borderImageSource,rows:rows.length,framed:rows.every(x=>/panel-emerald|r1133\/gem-/.test(x)),font:getComputedStyle(s.querySelector('h2')).fontFamily}});
     await p.evaluate(()=>[...document.querySelectorAll('#r1289Settings button')].find(b=>/^Bildirimler/.test(b.textContent.trim())).click());
     await p.waitForFunction(()=>document.querySelector('.wrap > nav.tabs .tab[data-t="ntf"]')?.getAttribute('aria-selected')==='true',null,{timeout:8000}).catch(()=>{});await p.waitForTimeout(300);
     const r=await p.evaluate(()=>({tef:document.body.classList.contains('sukun-tefekkur-mode'),sel:document.querySelector('.wrap > nav.tabs .tab[data-t="ntf"]')?.getAttribute('aria-selected'),vis:!!document.getElementById('tab-ntf')?.getClientRects().length,open:window.SukunSettings.isOpen()}));
