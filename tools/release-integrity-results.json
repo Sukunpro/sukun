@@ -1,13 +1,13 @@
 {
-  "build": "r1296",
+  "build": "r1297",
   "method": "Complete local release bytes: identity, exact SHA-256 and sizes, HTML SRI, shipped JavaScript syntax, and scoped active external CSS resource validation. Unresolved CSS variables remain explicit; these are static assertions, not device/audio checks.",
-  "passed": 2055,
-  "total": 2055,
-  "inlineScriptsParsed": 406,
+  "passed": 2056,
+  "total": 2056,
+  "inlineScriptsParsed": 407,
   "externalScriptsParsed": 90,
   "runtimeEntries": 203,
   "siteFiles": 924,
-  "siteBytes": 471303240,
+  "siteBytes": 471337682,
   "sriEntries": 187,
   "cssAssets": {
     "schema": 1,
@@ -8071,6 +8071,10 @@
       "passed": true
     },
     {
+      "name": "JavaScript parse sukun-r1297-release-locale",
+      "passed": true
+    },
+    {
       "name": "JavaScript parse sukun-r1018-locale-notes",
       "passed": true
     },
@@ -12859,7 +12863,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size sukun-build-r1296.json",
+      "name": "Site file hash and size sukun-build-r1297.json",
       "passed": true
     },
     {

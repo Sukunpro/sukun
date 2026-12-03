@@ -28,4 +28,5 @@ assert(/onPlay\(\) \{ send\("play"\)/.test(mc)&&/onPause\(\) \{ send\("pause"\)/
 assert(/MediaControl\.attach\(activity/.test(pc)&&/"media-state"/.test(pc)&&/MediaControl\.detach\(activity\)/.test(pc),'channel wires the session');
 assert(/Notification\.MediaStyle\(\)\.setMediaSession\(token\)/.test(ps)&&/ACTION_TOGGLE/.test(ps),'lock screen notification has play/pause');
 assert(/data\.type === 'media'/.test(pw)&&/PAUSE_HOLD_MS = 30 \* 60000/.test(pw)&&/if \(!!s\.playing === want\) return;/.test(pw),'page applies only the requested direction; paused hold 30 min');
-console.log(JSON.stringify({passed:15,total:15}));
+assert(/METADATA_KEY_ART, art/.test(mc)&&/assets\/scenes\//.test(mc)&&/sub, count, art/.test(pw),'r1297: lock screen shows scene art, meaning and count');
+console.log(JSON.stringify({passed:16,total:16}));

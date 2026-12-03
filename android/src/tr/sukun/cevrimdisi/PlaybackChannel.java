@@ -99,12 +99,13 @@ final class PlaybackChannel {
     void close() { disconnected(); }
 
     private void handle(String raw) {
-        if (raw == null || raw.length() > 256) return;
+        if (raw == null || raw.length() > 1024) return;
         try {
             JSONObject message = new JSONObject(raw);
             if ("media-state".equals(message.optString("type"))) {
                 MediaControl.update(activity, message.optBoolean("active", false),
-                        message.optBoolean("playing", false), message.optString("title", ""));
+                        message.optBoolean("playing", false), message.optString("title", ""),
+                        message.optString("sub", ""), message.optString("count", ""), message.optString("art", ""));
                 return;
             }
             if (!"playback".equals(message.optString("type"))) return;
