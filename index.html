@@ -4852,9 +4852,9 @@ window.SukunTefekkurLayout=Object.freeze({version:'r1291',classic,setClassic,syn
 <script id="sukun-r1292-atlas-fit">
 (()=>{'use strict';
 // r1292: Berhetiyye Atlası telefonda üç sütun; uzun isimler satır kırmadan küçülerek sığar.
-const MAX=13,MIN=9.5;let raf=0,mo=null;
+const MAX=13,MIN=9.5;let raf=0,mo=null,tries=0;
 const nodes=()=>document.getElementById('r920AtlasNodes');
-function fit(){raf=0;const n=nodes();if(!n||n.dataset.mode!=='berhet'||!n.getClientRects().length)return;
+function fit(){raf=0;const n=nodes();if(!n||n.dataset.mode!=='berhet')return;if(!n.getClientRects().length){if(a()?.open&&!raf&&tries++<30)raf=requestAnimationFrame(fit);return}tries=0;
  const narrow=matchMedia('(max-width:620px)').matches;
  // r1293: dar ekranda açıklamanın uzun cümlesi gizlenir; ✓/● anlamları kalır.
  {const lg=document.querySelector('#r920Atlas .r920AtlasLegend');if(lg&&!lg.querySelector('.r1293LegendMore'))for(const t of [...lg.childNodes]){if(t.nodeType!==3)continue;const m=/(İsim seçimi yalnız ayrıntıyı gösterir\.|Selecting a name only shows (?:its )?details\.)/.exec(t.data);if(!m)continue;
@@ -4870,9 +4870,9 @@ function fit(){raf=0;const n=nodes();if(!n||n.dataset.mode!=='berhet'||!n.getCli
   // Çok dar ekranda bile sığmayan uzun isim iki satıra bölünür, kırpılmaz.
   if(name.scrollWidth>room){b.setAttribute('data-r1292-wrap','');b.style.setProperty('--r1292-name','11px')}}}
 const later=()=>{if(!raf)raf=requestAnimationFrame(fit)};
-function bind(){const n=nodes();if(!n||mo)return;mo=new MutationObserver(()=>{if(a()?.open)fit();else later()});mo.observe(n,{childList:true,attributes:true,attributeFilter:['data-mode','hidden']});later()}
+function bind(){const n=nodes();if(!n||mo)return;mo=new MutationObserver(()=>{if(a()?.open){fit();later()}else later()});mo.observe(n,{childList:true,attributes:true,attributeFilter:['data-mode','hidden']});const q=document.getElementById('r1215AtlasSearch');if(q)mo.observe(q,{attributes:true,attributeFilter:['placeholder']});later()}
 const a=()=>document.getElementById('r920Atlas');
-new MutationObserver(()=>{bind();if(a()?.open)fit()}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
+new MutationObserver(()=>{bind();if(a()?.open){fit();later()}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('resize',later,{passive:true});document.fonts?.ready?.then(later);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
 window.SukunAtlasFit={fit,version:'r1292'};
