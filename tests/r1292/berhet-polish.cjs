@@ -29,6 +29,9 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
   await p.selectOption('#r920JourneyMode','journey').catch(()=>{});await p.waitForTimeout(800);
   await p.evaluate(()=>document.getElementById('r920TefEnter')?.click());
   await p.waitForFunction(()=>document.body.classList.contains('sukun-tefekkur-mode')&&!!document.getElementById('r1290Dock'),null,{timeout:20000});
+  await check('r1294: tefekkür boştayken kendi düğmelerini sürekli yeniden yazmaz (ısınma döngüsü yok)',async()=>{
+    const r=await p.evaluate(()=>new Promise(res=>{let n=0;const mo=new MutationObserver(l=>{for(const m of l){const t=m.target.nodeType===3?m.target.parentElement:m.target;if(t&&t.closest?.('#r1290Bar,#r1290Dock,#r1290Chips,#r1290Show,#r1290Progress,#r1293WheelSource,.r920Path'))n++}});mo.observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true});setTimeout(()=>{mo.disconnect();res(n)},2000)}));
+    assert(r<20,'mutations in 2s: '+r);return {mutations2s:r}});
   await check('r1293: tefekkürde Çık · Atlas · Seyir · Gizle tek satırda, taşmadan',async()=>{await p.waitForTimeout(400);
     const r=await p.evaluate(()=>{const ids=['r1290Exit','r920AtlasOpen','r920JourneyLabel','r1290Hide'];return ids.map(id=>{const e=document.getElementById(id),q=e.getBoundingClientRect();return {id,top:Math.round(q.top),bottom:Math.round(q.bottom),left:Math.round(q.left),right:Math.round(q.right),h:Math.round(q.height),over:e.scrollWidth>e.clientWidth+1}}).concat([{vw:innerWidth}])});
     const [ex,at,sy,hd,{vw}]=r;const same=Math.max(...[ex,at,sy,hd].map(x=>x.top))-Math.min(...[ex,at,sy,hd].map(x=>x.top));
@@ -56,10 +59,10 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
     await p.click('#r1290Exit');await p.waitForFunction(()=>!document.body.classList.contains('sukun-tefekkur-mode'),null,{timeout:20000});await p.waitForTimeout(400);
     assert(!r.bar&&!r.show&&r.dock,JSON.stringify(r));return r});
   await check('Daha fazla sayfası Berhetiyye zümrüt çerçevesinde',async()=>{await p.evaluate(()=>document.getElementById('r1290Dock').scrollIntoView({block:'center',behavior:'instant'}));await p.click('#r1290More');await p.waitForTimeout(400);
-    const r=await p.evaluate(()=>{const s=document.getElementById('r1290Sheet'),c=getComputedStyle(s),h=getComputedStyle(s.querySelector('h2'));return {open:!s.hidden,bi:c.borderImageSource,bg:c.backgroundImage.slice(0,40),font:h.fontFamily}});
+    const r=await p.evaluate(()=>{const s=document.getElementById('r1290Sheet'),c=getComputedStyle(s),h=getComputedStyle(s.querySelector('h2'));const rows=[...s.querySelectorAll('.r1290Row')].map(r=>getComputedStyle(r).borderImageSource);return {open:!s.hidden,bi:c.borderImageSource,bg:c.backgroundImage.slice(0,40),font:h.fontFamily,rows:rows.length,rowsFramed:rows.every(x=>/panel-emerald/.test(x))}});
     if(out)await p.screenshot({path:path.join(out,'more.png')});
     await p.keyboard.press('Escape');await p.waitForTimeout(200);
-    assert(r.open&&/panel-emerald/.test(r.bi)&&/gradient/.test(r.bg)&&/Georgia/.test(r.font),JSON.stringify(r));return r});
+    assert(r.open&&/panel-emerald/.test(r.bi)&&/gradient/.test(r.bg)&&/Georgia/.test(r.font)&&r.rows>=3&&r.rowsFramed,JSON.stringify(r));return r});
   await check('Berhetiyye Atlası telefonda üç sütun, iç kaydırma yok, ayrıntı ve Bu isme geç ekranda',async()=>{await p.evaluate(()=>window.SukunPracticeUI?.atlas?.()||document.getElementById('r920AtlasOpen')?.click());
     await p.waitForFunction(()=>document.getElementById('r920Atlas')?.open,null,{timeout:10000});await p.waitForTimeout(700);
     const r=await p.evaluate(()=>{const a=document.getElementById('r920Atlas'),l=a.querySelector('.r1215AtlasList'),b=[...document.querySelectorAll('#r920AtlasNodes > button')].filter(x=>!x.hidden);const q=e=>e.getBoundingClientRect();
@@ -84,6 +87,15 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
     if(out)await p.screenshot({path:path.join(out,'journal.png')});
     await p.evaluate(()=>document.getElementById('lsClose').click());
     assert(Math.abs(r.dx)<=1.5&&Math.abs(r.dy)<=1.5&&r.w>=14&&/255, 243, 220/.test(r.color),JSON.stringify(r));return r});
+  await check('r1294: Ayarlar Berhetiyye çerçevesinde; tefekkürdeyken Bildirimler satırı Bildirimler sekmesini açar',async()=>{
+    await p.evaluate(()=>{document.querySelector('.wrap > nav.tabs .tab[data-t="zkr"]').click()});await p.waitForTimeout(400);
+    await p.evaluate(()=>document.getElementById('r920TefEnter')?.click());await p.waitForFunction(()=>document.body.classList.contains('sukun-tefekkur-mode'),null,{timeout:20000});
+    await p.evaluate(()=>window.SukunSettings.open());await p.waitForTimeout(500);
+    const st=await p.evaluate(()=>{const s=document.getElementById('r1289Settings');const rows=[...s.querySelectorAll('.r1289Row')].map(r=>getComputedStyle(r).borderImageSource);return {bi:getComputedStyle(s).borderImageSource,rows:rows.length,framed:rows.every(x=>/panel-emerald/.test(x)),font:getComputedStyle(s.querySelector('h2')).fontFamily}});
+    await p.evaluate(()=>[...document.querySelectorAll('#r1289Settings button')].find(b=>/^Bildirimler/.test(b.textContent.trim())).click());
+    await p.waitForFunction(()=>document.querySelector('.wrap > nav.tabs .tab[data-t="ntf"]')?.getAttribute('aria-selected')==='true',null,{timeout:8000}).catch(()=>{});await p.waitForTimeout(300);
+    const r=await p.evaluate(()=>({tef:document.body.classList.contains('sukun-tefekkur-mode'),sel:document.querySelector('.wrap > nav.tabs .tab[data-t="ntf"]')?.getAttribute('aria-selected'),vis:!!document.getElementById('tab-ntf')?.getClientRects().length,open:window.SukunSettings.isOpen()}));
+    assert(/panel-emerald/.test(st.bi)&&st.rows>5&&st.framed&&/Georgia/.test(st.font),JSON.stringify(st));assert(!r.tef&&r.sel==='true'&&r.vis&&!r.open,JSON.stringify(r));return {...st,...r}});
   await check('sayfa hatası yok',async()=>{assert(!errors.length,errors.join('\n'));return 0});
   await ctx.close();
  }finally{await browser.close();server.close()}
