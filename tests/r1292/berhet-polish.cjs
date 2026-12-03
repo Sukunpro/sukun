@@ -29,6 +29,9 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
   await p.selectOption('#r920JourneyMode','journey').catch(()=>{});await p.waitForTimeout(800);
   await p.evaluate(()=>document.getElementById('r920TefEnter')?.click());
   await p.waitForFunction(()=>document.body.classList.contains('sukun-tefekkur-mode')&&!!document.getElementById('r1290Dock'),null,{timeout:20000});
+  await check('r1294: tefekkür boştayken kendi düğmelerini sürekli yeniden yazmaz (ısınma döngüsü yok)',async()=>{
+    const r=await p.evaluate(()=>new Promise(res=>{let n=0;const mo=new MutationObserver(l=>{for(const m of l){const t=m.target.nodeType===3?m.target.parentElement:m.target;if(t&&t.closest?.('#r1290Bar,#r1290Dock,#r1290Chips,#r1290Show,#r1290Progress,#r1293WheelSource,.r920Path'))n++}});mo.observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true});setTimeout(()=>{mo.disconnect();res(n)},2000)}));
+    assert(r<20,'mutations in 2s: '+r);return {mutations2s:r}});
   await check('r1293: tefekkürde Çık · Atlas · Seyir · Gizle tek satırda, taşmadan',async()=>{await p.waitForTimeout(400);
     const r=await p.evaluate(()=>{const ids=['r1290Exit','r920AtlasOpen','r920JourneyLabel','r1290Hide'];return ids.map(id=>{const e=document.getElementById(id),q=e.getBoundingClientRect();return {id,top:Math.round(q.top),bottom:Math.round(q.bottom),left:Math.round(q.left),right:Math.round(q.right),h:Math.round(q.height),over:e.scrollWidth>e.clientWidth+1}}).concat([{vw:innerWidth}])});
     const [ex,at,sy,hd,{vw}]=r;const same=Math.max(...[ex,at,sy,hd].map(x=>x.top))-Math.min(...[ex,at,sy,hd].map(x=>x.top));
