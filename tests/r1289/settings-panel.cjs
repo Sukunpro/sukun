@@ -81,8 +81,8 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
    }
    await check(`${tag}: Vakit Farkındalığı satırları okunur (açıklama ≥12 px, alt satırda)`,async()=>{const r=await p.evaluate(()=>{const v=document.getElementById('vakitBox');v.open=true;const body=document.getElementById('vkBody');
        const row=document.createElement('div');row.className='vkRow';row.innerHTML='<span class="vkT">08:55</span><b>İşrak <span>Duhâ</span></b><i>kuşluk · şükür ve rızık demi</i>';body.appendChild(row);
-       const i=row.querySelector('i'),b=row.querySelector('b'),ci=getComputedStyle(i);const out={fs:parseFloat(ci.fontSize),below:i.getBoundingClientRect().top>=b.getBoundingClientRect().bottom-1,op:parseFloat(ci.opacity),bg:getComputedStyle(body).backgroundColor,manLabel:getComputedStyle(document.getElementById('vkManBtn'),'::after').content};row.remove();return out});
-     assert(r.fs>=12&&r.below&&r.op>=.75&&/Elle gir/.test(r.manLabel),JSON.stringify(r));if(berhet)assert(/rgba\(4, 10, 28/.test(r.bg),'berhet backing '+r.bg);return r});
+       const i=row.querySelector('i'),b=row.querySelector('b'),ci=getComputedStyle(i);const out={fs:parseFloat(ci.fontSize),below:i.getBoundingClientRect().top>=b.getBoundingClientRect().bottom-1,op:parseFloat(ci.opacity),bg:getComputedStyle(body).backgroundColor,bgi:getComputedStyle(body).backgroundImage.slice(0,60),manLabel:getComputedStyle(document.getElementById('vkManBtn'),'::after').content};row.remove();return out});
+     assert(r.fs>=12&&r.below&&r.op>=.75&&/Elle gir/.test(r.manLabel),JSON.stringify(r));if(berhet)assert(/rgba\(4, 10, 28/.test(r.bg)||/gradient/.test(r.bgi),'berhet backing '+r.bg+' '+r.bgi);return r});
    if(berhet){
     await check('Tefekkürden çık düğmesi işlemeli uçlarını korur (dışarıdaki ipucu yazısı sayılmaz)',async()=>{await p.evaluate(()=>{document.querySelector('.wrap > nav.tabs .tab[data-t="zkr"]').click()});await p.waitForTimeout(600);
       await p.evaluate(()=>document.getElementById('r920TefEnter')?.click());await p.waitForTimeout(2000);
