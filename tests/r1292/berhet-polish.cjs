@@ -96,6 +96,26 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
     await p.waitForFunction(()=>document.querySelector('.wrap > nav.tabs .tab[data-t="ntf"]')?.getAttribute('aria-selected')==='true',null,{timeout:8000}).catch(()=>{});await p.waitForTimeout(300);
     const r=await p.evaluate(()=>({tef:document.body.classList.contains('sukun-tefekkur-mode'),sel:document.querySelector('.wrap > nav.tabs .tab[data-t="ntf"]')?.getAttribute('aria-selected'),vis:!!document.getElementById('tab-ntf')?.getClientRects().length,open:window.SukunSettings.isOpen()}));
     assert(/panel-emerald/.test(st.bi)&&st.rows>5&&st.framed&&/Georgia/.test(st.font),JSON.stringify(st));assert(!r.tef&&r.sel==='true'&&r.vis&&!r.open,JSON.stringify(r));return {...st,...r}});
+  await check('r1295: tefekkürde zikir çalarken bildirimler bekler; çıkınca serbest; öneri kartı bildirim ayarlarına götürür',async()=>{
+    await p.evaluate(()=>{document.querySelector('.wrap > nav.tabs .tab[data-t="zkr"]').click()});await p.waitForTimeout(300);
+    await p.evaluate(()=>document.getElementById('r920TefEnter')?.click());await p.waitForFunction(()=>document.body.classList.contains('sukun-tefekkur-mode'),null,{timeout:20000});
+    await p.click('#r1290Play');await p.waitForFunction(()=>document.documentElement.hasAttribute('data-sukun-quiet'),null,{timeout:8000}).catch(()=>{});
+    const during=await p.evaluate(()=>({attr:document.documentElement.hasAttribute('data-sukun-quiet'),api:window.SukunQuiet.active(),playing:SukunSessionState.snapshot().playing}));
+    await p.click('#r1290Exit');await p.waitForTimeout(500);
+    const after=await p.evaluate(()=>document.documentElement.hasAttribute('data-sukun-quiet'));
+    await p.evaluate(()=>window.SukunSessionState?.command?.('pause',{})).catch(()=>{});
+    const shown=await p.evaluate(()=>{localStorage.removeItem('sukun.r1295.noticeAsk');return window.SukunQuiet.ask()});
+    const card=await p.evaluate(()=>{const b=document.getElementById('r1295Ask');return {vis:!!b?.getClientRects().length,sw:b?.querySelector('[role=switch]')?.getAttribute('aria-checked'),h:Math.round(b?.querySelector('[role=switch]')?.getBoundingClientRect().height||0)}});
+    if(out)await p.screenshot({path:path.join(out,'ask.png')});
+    await p.click('#r1295Ask [role=switch]');await p.waitForTimeout(900);
+    const res=await p.evaluate(()=>({gone:!document.getElementById('r1295Ask'),sel:document.querySelector('.wrap > nav.tabs .tab[data-t="ntf"]')?.getAttribute('aria-selected')}));
+    assert(during.attr&&during.api&&!after&&shown&&card.vis&&card.sw==='false'&&card.h>=44&&res.gone&&res.sel==='true',JSON.stringify({during,after,shown,card,res}));return {during,after,card,res}});
+  await check('r1295: Ayarlar → Bildirimler tefekkür dışında da bildirim ayarlarını açar',async()=>{
+    await p.evaluate(()=>{document.querySelector('.wrap > nav.tabs .tab[data-t="amb"]').click()});await p.waitForTimeout(300);
+    await p.evaluate(()=>window.SukunSettings.open());await p.waitForTimeout(400);
+    await p.evaluate(()=>[...document.querySelectorAll('#r1289Settings button')].find(b=>/^Bildirimler/.test(b.textContent.trim())).click());await p.waitForTimeout(900);
+    const r=await p.evaluate(()=>({sel:document.querySelector('.wrap > nav.tabs .tab[data-t="ntf"]')?.getAttribute('aria-selected'),vis:!!document.getElementById('tab-ntf')?.getClientRects().length,open:window.SukunSettings.isOpen()}));
+    assert(r.sel==='true'&&r.vis&&!r.open,JSON.stringify(r));return r});
   await check('sayfa hatası yok',async()=>{assert(!errors.length,errors.join('\n'));return 0});
   await ctx.close();
  }finally{await browser.close();server.close()}

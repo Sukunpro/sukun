@@ -191,13 +191,14 @@
     sendConfig();
     send('status');
     schedule(true);
+    if (holding) send('hold', {until: Date.now() + 20 * MIN});
   });
 
   // Warnings created while the screen is off are shown by the phone as well.
   window.addEventListener('sukun:alert', event => {
     const x = event.detail;
     if (importing || !x) return;
-    if (document.hidden && settings.enabled && settings.topics.warning && x.kind === 'warning') {
+    if (document.hidden && settings.enabled && settings.topics.warning && x.kind === 'warning' && !document.documentElement.hasAttribute('data-sukun-quiet')) {
       send('post', {item: {id: String(x.id), kind: 'warning', title: String(x.title || ''), body: String(x.body || '')}});
     } else syncSoon();
     scheduleSoon(2000);
@@ -465,7 +466,20 @@
     byId('sukunPhoneStatus').textContent = statusText();
   }
 
-  const start = () => { render(); };
+  // r1295: tefekkürde zikir çalarken Sükûn bildirimleri bekler; zikir durunca ya da
+  // tefekkürden çıkınca, ayarlarda açıksa gecikenler gösterilir. Bekletme en çok 30 dk
+  // sürer ve sayfa açıkken 5 dakikada bir yenilenir; sayfa kapanırsa kendiliğinden biter.
+  let holdTimer = 0, holding = false;
+  function hold(on) {
+    clearInterval(holdTimer); holdTimer = 0;
+    if (on) {
+      const renew = () => send('hold', {until: Date.now() + 20 * MIN});
+      renew(); holdTimer = setInterval(renew, 5 * MIN); holding = true;
+    } else if (holding) { holding = false; send('hold', {until: 0}); }
+  }
+  window.addEventListener('sukun:quietchange', e => hold(!!e.detail?.quiet));
+
+  const start = () => { render(); if (document.documentElement.hasAttribute('data-sukun-quiet')) hold(true); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});
   else start();
   Object.defineProperty(window, 'SukunPhoneNotices', {value: Object.freeze({

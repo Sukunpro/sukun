@@ -30,6 +30,8 @@
     };
     window.addEventListener('sukun:alert', async event => {
       if (localStorage.getItem(pref) !== '1' || Notification.permission !== 'granted' || !event.detail?.id) return;
+      // r1295: tefekkürde zikir sürerken sistem bildirimi gösterilmez; uyarı uygulama içi listede kalır.
+      if (document.documentElement.hasAttribute('data-sukun-quiet')) return;
       try {
         const reg = await navigator.serviceWorker.getRegistration();
         if (!reg?.active) return;
