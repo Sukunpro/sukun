@@ -394,7 +394,9 @@ final class Notices {
                 .put("enabled", p.getBoolean("enabled", false))
                 .put("scheduled", read(p, "schedule").length())
                 .put("next", p.getLong("next", 0))
-                .put("delivered", delivered(a));
+                .put("delivered", delivered(a))
+                .put("callAccess", CallQuiet.access(a))
+                .put("callActive", CallQuiet.active(a));
             JSONObject channels = new JSONObject();
             for (String kind : new String[]{"esma", "berhet", "warning", "reminder"}) {
                 NotificationChannel ch = m == null ? null : m.getNotificationChannel(channel(kind));

@@ -34,6 +34,14 @@ final class PlaybackChannel {
         });
         view.postWebMessage(new WebMessage("sukun-playback-v1", new WebMessagePort[]{ports[1]}),
                 Uri.parse(LocalContent.ORIGIN));
+        // r1296: kulaklık / kilit ekranı tuşları bu sayfaya "media" paketi olarak gelir.
+        MediaControl.attach(activity, action -> {
+            WebMessagePort port = current;
+            if (port == null) return;
+            try {
+                port.postMessage(new WebMessage(new JSONObject().put("type", "media").put("action", action).toString()));
+            } catch (JSONException | IllegalStateException ignored) { }
+        });
         sendRendererReceipt();
     }
 
@@ -75,6 +83,7 @@ final class PlaybackChannel {
         WebMessagePort old = current;
         current = null;
         if (old != null) old.close();
+        MediaControl.detach(activity);
         setWanted(false);
     }
 
@@ -93,6 +102,11 @@ final class PlaybackChannel {
         if (raw == null || raw.length() > 256) return;
         try {
             JSONObject message = new JSONObject(raw);
+            if ("media-state".equals(message.optString("type"))) {
+                MediaControl.update(activity, message.optBoolean("active", false),
+                        message.optBoolean("playing", false), message.optString("title", ""));
+                return;
+            }
             if (!"playback".equals(message.optString("type"))) return;
             setWanted(message.getBoolean("playing"));
         } catch (JSONException ignored) {

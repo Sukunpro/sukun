@@ -116,6 +116,11 @@ async function check(name,fn){try{results.push({name,passed:true,evidence:await 
     await p.evaluate(()=>[...document.querySelectorAll('#r1289Settings button')].find(b=>/^Bildirimler/.test(b.textContent.trim())).click());await p.waitForTimeout(900);
     const r=await p.evaluate(()=>({sel:document.querySelector('.wrap > nav.tabs .tab[data-t="ntf"]')?.getAttribute('aria-selected'),vis:!!document.getElementById('tab-ntf')?.getClientRects().length,open:window.SukunSettings.isOpen()}));
     assert(r.sel==='true'&&r.vis&&!r.open,JSON.stringify(r));return r});
+  await check('r1296: Zikirde aramalar ayarı yalnız Android köprüsü varken görünür; varsayılan Gelsin',async()=>{
+    const r=await p.evaluate(()=>new Promise(res=>{window.SukunSettings.open();setTimeout(()=>{const none=!document.querySelector('#r1289Settings [data-setting=calls]');window.SukunSettings.close();
+      let m='off';window.SukunCallQuiet={mode:()=>m,set:v=>{m=v},access:()=>false};window.SukunSettings.open();setTimeout(()=>{const row=document.querySelector('#r1289Settings [data-setting=calls]');const def=row?.querySelector('[aria-checked=true]')?.dataset.value;
+      row?.querySelector('[data-value=all]')?.click();setTimeout(()=>{const now=document.querySelector('#r1289Settings [data-setting=calls] [aria-checked=true]')?.dataset.value;window.SukunSettings.close();delete window.SukunCallQuiet;res({none,def,now,m})},200)},300)},300)}));
+    assert(r.none&&r.def==='off'&&r.now==='all'&&r.m==='all',JSON.stringify(r));return r});
   await check('sayfa hatası yok',async()=>{assert(!errors.length,errors.join('\n'));return 0});
   await ctx.close();
  }finally{await browser.close();server.close()}
