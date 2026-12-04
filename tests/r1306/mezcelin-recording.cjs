@@ -1,0 +1,30 @@
+'use strict';
+// r1306: Yâ Mezcelin • Yâ Bezcelin — kendi kaydın Otomatik Akış'ta ve «Sesli oku»da çalar.
+const path=require('path'),fs=require('fs'),assert=require('assert/strict');
+const {fixture}=require('../r1064/browser-fixture.cjs');
+const root=path.resolve(process.argv[2]||'.'),out=path.resolve(process.argv[3]||'/tmp/r1306/report.json');
+fs.mkdirSync(path.dirname(out),{recursive:true});
+const report={checks:[],limitations:['Disposable Chromium with a synthetic WAV recording; no physical device audio.']};
+const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
+(async()=>{try{
+ f=await fixture(root,{width:390,height:900,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});const p=f.page;
+ await p.evaluate(async()=>{window.obClose?.();document.getElementById('dcClose')?.click();
+  const sr=16000,n=sr*1.2,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.sin(i/8)*8000,true);
+  await REC_DB.set('mzbz:berhetiyye',new Blob([buf],{type:'audio/wav'}));RECKEYS.add('mzbz:berhetiyye');
+  window.__R=[];window.__T=[];const pr=window.playRecording;window.playRecording=async(...a)=>{const r=await pr(...a);window.__R.push(r);return r};window.toast=x=>window.__T.push(x);
+  const b=document.getElementById('mzbzBox');if(b)b.open=true;});
+ await p.evaluate(()=>document.getElementById('mzbzAuto').click());
+ await p.waitForFunction(()=>window.__R.filter(r=>r?.ok).length>=2,null,{timeout:20000});
+ const auto=await p.evaluate(()=>({res:window.__R.map(r=>r.reason),toasts:window.__T,n:+document.getElementById('mzbzN').textContent}));
+ assert.deepEqual(auto.toasts,[]);assert(auto.n>=2);
+ ok('Otomatik Akış kendi kaydını tekrar tekrar çalar, hata vermez',auto);
+ await p.evaluate(()=>{document.getElementById('mzbzAuto').click();window.__R=[];window.__T=[];});
+ await p.waitForTimeout(700);
+ await p.evaluate(()=>{window.__R=[];document.getElementById('mzbzSpk').click()});
+ await p.waitForFunction(()=>window.__R.some(r=>r?.ok),null,{timeout:15000});
+ const spk=await p.evaluate(()=>({res:window.__R.map(r=>r.reason),toasts:window.__T}));
+ assert.deepEqual(spk.toasts,[]);ok('«Sesli oku» kendi kayıt varken onu çalar',spk);
+ assert.deepEqual(f.errors,[]);
+}catch(e){report.fatal=e.stack;process.exitCode=1}finally{if(f)await f.close();report.total=report.checks.length;report.allPassed=!report.fatal;fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({total:report.total,allPassed:report.allPassed,fatal:report.fatal?.slice(0,700)}))}})();
