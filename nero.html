@@ -5049,7 +5049,7 @@ function fit(sel){
 // r1299: Taş başlıklar (açılır bölüm başlıkları) alt satıra kaymaz: " — " sonrası ince bir
 // alt satır olur, başlık tek satırda kalır; sığmazsa taş çerçeve değil yazı küçülür.
 const SUB=/\s+[—–]\s+/;
-function splitTitles(root){if(!berhet())return;for(const s of (root||D).querySelectorAll('#zmgOkumalar summary[data-r1288-jewel]')){if(s.querySelector(':scope > .r1299T'))continue;
+function splitTitles(root){if(!berhet())return;for(const s of (root||D).querySelectorAll('#zmgOkumalar .zMegaBody > details > summary[data-r1288-jewel]')){if(s.querySelector(':scope > .r1299T'))continue;
  for(const n of [...s.childNodes]){if(n.nodeType!==3||!n.data.trim())continue;const m=SUB.exec(n.data);const t=D.createElement('span');t.className='r1299T';
   if(!m){t.textContent=n.data.trim();n.replaceWith(t);break}
   t.textContent=n.data.slice(0,m.index).trim();const sub=D.createElement('small');sub.className='r1299Sub';sub.textContent=n.data.slice(m.index+m[0].length).trim();n.replaceWith(t,sub);break}}}
