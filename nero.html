@@ -4589,12 +4589,25 @@ html[data-r1074-theme="berhet"] #r1295Ask:not(#r1295x):not(#r1295y):not(#r1295z)
 .r1300State{font-size:11px;color:var(--goldh,#e6c34a);min-height:0}
 .r1300State:empty{display:none}
 #r1300VoiceCard{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483000;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:16px;border:1px solid var(--gold,#c9a227);background:rgba(14,12,8,.96);color:#f3ead5;box-shadow:0 10px 34px rgba(0,0,0,.55);font-size:12.5px;line-height:1.5}
-#r1300VoiceCard b{display:block;color:var(--goldh,#e6c34a);margin-bottom:4px;font-size:13.5px}
+#r1300VoiceCard > b{display:block;color:var(--goldh,#e6c34a);margin-bottom:4px;font-size:13.5px}
 #r1300VoiceCard p{margin:0 0 10px}
 .r1300VoiceBtns{display:flex;gap:8px;flex-wrap:wrap}
 .r1300VoiceBtns .btn{flex:1 1 auto;min-height:40px}
 @layer sukun-r1280-priority{html[data-r1074-theme="berhet"] body .r1300Rep:not(#r1300x):not(#r1300y){border:0!important;border-image:url('./assets/berhetiyye-premium/panel-emerald-r932.webp') 250 / 18px / 0 stretch!important;padding:16px 16px 18px!important;background:rgba(6,14,10,.55)!important}
 html[data-r1074-theme="berhet"] body .r1300Rep .r1300Step:not(#r1300x):not(#r1300y),html[data-r1074-theme="berhet"] body .r1300Rep .r1300N:not(#r1300x):not(#r1300y){border-color:rgba(230,195,74,.6)!important;box-shadow:0 0 6px rgba(230,195,74,.25)!important}}
+/* r1301: Hizbü’l-Vikâye Arapça */
+.hzaProg{font-size:10.5px;color:var(--dim,#999);margin:7px 0 2px}
+.hzaNot{font-size:10px;color:var(--dim,#999);line-height:1.6;margin:4px 0 8px}
+.hzaList{display:grid;gap:4px;margin:8px 0}
+.hzaRow{display:flex;align-items:center;gap:8px;min-height:40px;padding:3px 6px;border-radius:9px;border:1px solid transparent}
+.hzaRow .sn{flex:none;min-width:22px;text-align:center;color:var(--goldh,#e6c34a);font:600 11px/1 system-ui}
+.hzaRow b{flex:1 1 auto;min-width:0;font-size:12px;font-weight:600}
+.hzaRow > button{flex:none;min-width:48px;min-height:40px}
+.hzaRow.cal{border-color:var(--gold,#c9a227);background:color-mix(in srgb,var(--gold,#c9a227) 12%,transparent)}
+.hzaMetinKutu{margin-top:8px}
+.hzaMetin{font:400 21px/2.1 'Amiri','Scheherazade New','Noto Naskh Arabic',serif;text-align:right}
+.hzaMetin p{margin:0 0 10px;padding:4px 6px;border-radius:8px}
+.hzaMetin p.on{background:color-mix(in srgb,var(--gold,#c9a227) 18%,transparent)}
 </style>
 <script id="sukun-r1288-lite-gems">
 (()=>{
@@ -5053,14 +5066,14 @@ window.SukunQuiet=Object.freeze({version:'r1295',active:()=>quiet,openNotices,as
  'use strict';
  if(window.SukunOkumaTekrar)return;
  const D=document,STORE='sukun.okumaTekrar.r1300';
- const SECTIONED=new Set(['vikaye','tovbe','salavat','feraset','ayetelkursi','fatiha','yasin','abese','tarik']);
- const NAMES={vikaye:'Hizbü’l-Vikâye',tovbe:'Nasuh Tövbesi',salavat:'Salavât',seyyid:'Seyyidü’l-İstiğfar',feraset:'Feraset Duası',ayetelkursi:'Âyetü’l-Kürsî',fatiha:'Fâtiha',yasin:'Yâsîn',abese:'Abese',tarik:'Târık',niyet:'Niyet Zikri'};
+ const SECTIONED=new Set(['vikaye','vikayeAr','tovbe','salavat','feraset','ayetelkursi','fatiha','yasin','abese','tarik']);
+ const NAMES={vikaye:'Hizbü’l-Vikâye',vikayeAr:'Hizbü’l-Vikâye (Arapça)',tovbe:'Nasuh Tövbesi',salavat:'Salavât',seyyid:'Seyyidü’l-İstiğfar',feraset:'Feraset Duası',ayetelkursi:'Âyetü’l-Kürsî',fatiha:'Fâtiha',yasin:'Yâsîn',abese:'Abese',tarik:'Târık',niyet:'Niyet Zikri'};
  let all={};try{all=JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch(_){all={}}
  const clamp=n=>Math.max(2,Math.min(999,Math.round(+n)||5));
  function cfg(key){const c=all[key]||{};return{on:c.on===true,n:clamp(c.n||5),next:c.next!==false}}
  function save(key,patch){all[key]={...cfg(key),...patch};try{localStorage.setItem(STORE,JSON.stringify(all))}catch(_){}paint();}
  const VERSE=new Set(['yasin','abese','tarik']);
- const hint=(key,on)=>VERSE.has(key)?(on?'Seçili âyetten sûrenin sonuna kadar okur (cihaz sesiyle).':'Yalnız seçili âyeti okur (cihaz sesiyle). Gömülü kıraat tam sûredir.'):(on?'Bir bölümün ▶ düğmesi o bölümden sona kadar okur.':'Bir bölümün ▶ düğmesi yalnız o bölümü okur.');
+ const hint=(key,on)=>key==='vikayeAr'?(on?'Bir bendin ▶ düğmesi o bentten sona kadar okur.':'Bir bendin ▶ düğmesi yalnız o bendi okur.'):VERSE.has(key)?(on?'Seçili âyetten sûrenin sonuna kadar okur (cihaz sesiyle).':'Yalnız seçili âyeti okur (cihaz sesiyle). Gömülü kıraat tam sûredir.'):(on?'Bir bölümün ▶ düğmesi o bölümden sona kadar okur.':'Bir bölümün ▶ düğmesi yalnız o bölümü okur.');
  const stem=id=>String(id||'').replace(/^reading:/,'').replace(/:\d+$/,'');
  let run=null,timer=0,marker=null,status={};
 
@@ -5134,7 +5147,7 @@ window.SukunQuiet=Object.freeze({version:'r1295',active:()=>quiet,openNotices,as
  }
  function paint(){for(const el of D.querySelectorAll('.r1300Rep'))paintRow(el);}
  const PLACES=[
-  ['vikaye','#hzvProg','after'],['tovbe','#tvProg','afterParent'],['salavat','#dhProg','afterParent'],['seyyid','#seyProg','after'],
+  ['vikaye','#hzvProg','after'],['vikayeAr','#hzaProg','after'],['tovbe','#tvProg','afterParent'],['salavat','#dhProg','afterParent'],['seyyid','#seyProg','after'],
   ['ayetelkursi','#akProg','afterParent'],['feraset','#ferasetSections > progress','after'],
   ['abese','#surah-abese .r1064-content > .r1064-actions','after'],['tarik','#surah-tarik .r1064-content > .r1064-actions','after'],
   ['yasin','#r1064YasinBox .r1064-content > .r1064-actions','after'],['@explorer','#r1064ReadingExplorer .r1064-content > .r1064-actions','after']
@@ -5197,6 +5210,102 @@ window.SukunQuiet=Object.freeze({version:'r1295',active:()=>quiet,openNotices,as
  window.SukunDeviceVoice=Object.freeze({version:'r1300',offer,has,close,open:lang=>offer(lang,true)});
 })();
 </script>
+<script id="sukun-r1301-hizb-arapca">
+/* r1301: Hizbü'l-Vikâye (ed-Devrü'l-A'lâ) Arapça asıl metni — telefonun Arapça sesiyle okunur.
+   Metin Tarîkatü'l-Arûsiyye (taqwa.sg) harekeli nüshasından harf harf aktarıldı; Naqshbandi Devotions and Practices (Ek A) nüshasıyla karşılaştırıldı.
+   Ses indirilmez, kayıt gömülmez: indirilen cihaz sesi internetsiz, tarayıcıda çevrimiçi ses de kullanılabilir. */
+(()=>{
+ 'use strict';
+ if(window.SukunHizbArapca)return;
+ const D=document,KEY='vikayeAr';
+ const B=[{"ad": "Hayy • Kayyûm", "ar": "بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ. اَللّٰهُمَّ يَا حَيُّ يَا قَيُّوْمُ بِكَ تَحَصَّنْتُ فَاحْمِنِي بِحِمَايَةِ كِفَايَةِ وِقَايَةِ حَقِيْقَةِ بُرْهَانِ حِرْزِ أَمَانِ بِسْمِ اللهِ"}, {"ad": "Evvel • Âhir", "ar": "وَأَدْخِلْنِي يَا أَوَّلُ يَا آخِرُ فِي مَكْنُوْنِ غَيْبِ سِرِّ دَائِرَةِ كَنْزِ مَا شَاءَ اللهُ لَا قُوَّةَ إِلَّا بِاللهِ"}, {"ad": "Halîm • Settâr", "ar": "وَأَسْبِلْ عَلَيَّ يَا حَلِيْمُ يَا سَتَّارُ كَنَفَ سِتْرِ حِجَابِ صِيَانَةِ نَجَاةِ وَاعْتَصِمُوْا بِحَبْلِ اللهِ"}, {"ad": "Muhît • Kâdir", "ar": "وَابْنِ يَا مُحِيْطُ يَا قَادِرُ عَلَيَّ سُوْرَ أَمَانِ إِحَاطَةِ مَجْدِ سُرَادِقِ عِزِّ عَظَمَةِ ذٰلِكَ خَيْرٌ ذٰلِكَ مِنْ آيَاتِ اللهِ"}, {"ad": "Rakîb • Mucîb", "ar": "وَأَعِذْنِي يَا رَقِيْبُ يَا مُجِيْبُ وَاحْرُسْنِي فِي نَفْسِي وَدِيْنِي وَأَهْلِي وَمَالِي وَوَالِدِي وَوَلَدِي بِكَلَاءَةِ إِعَاذَةِ إِغَاثَةِ إِعَانَةِ وَلَيْسَ بِضَارِّهِمْ شَيْئًا إِلَّا بِإِذْنِ اللهِ"}, {"ad": "Mâni‘ • Dâfi‘", "ar": "وَقِنِي يَا مَانِعُ يَا دَافِعُ بِحَقِّ أَسْمَائِكَ وَآيَاتِكَ وَكَلِمَاتِكَ شَرَّ الشَّيْطَانِ وَالسُّلْطَانِ وَالْإِنْسَانِ فَإِنْ ظَالِمٌ أَوْ جَبَّارٌ بَغَى عَلَيَّ أَخَذَتْهُ غَاشِيَةٌ مِنْ عَذَابِ اللهِ"}, {"ad": "Müzill • Müntakim", "ar": "وَنَجِّنِي يَا مُذِلُّ يَا مُنْتَقِمُ مِنْ عَبِيْدِكَ الظَّلَمَةِ الْبَاغِيْنَ عَلَيَّ وَأَعْوَانِهِمْ فَإِنْ هَمَّ لِي مِنْهُمْ أَحَدٌ بِسُوْءٍ خَذَلَهُ اللهُ وَخَتَمَ عَلٰى سَمْعِهِ وَقَلْبِهِ وَجَعَلَ عَلٰى بَصَرِهِ غِشَاوَةً فَمَنْ يَهْدِيْهِ مِنْ بَعْدِ اللهِ"}, {"ad": "Kâbız • Kahhâr", "ar": "وَاكْفِنِي يَا قَابِضُ يَا قَهَّارُ خَدِيْعَةَ مَكْرِهِمْ وَارْدُدْهُمْ عَنِّي مَذْمُوْمِيْنَ مَذْءُوْمِيْنَ مَدْحُوْرِيْنَ بِتَخْسِيْرِ تَجْسِيْرِ تَحْسِيْرِ تَغْيِيْرِ تَدْمِيْرِ تَكْدِيْرِ فَمَا كَانَ لَهُ مِنْ فِئَةٍ يَنْصُرُوْنَهُ مِنْ دُوْنِ اللهِ"}, {"ad": "Sübbûh • Kuddûs", "ar": "وَأَذِقْنِي يَا سُبُّوْحُ يَا قُدُّوْسُ لَذَّةَ مُنَاجَاةِ أَقْبِلْ وَلَا تَخَفْ إِنَّكَ مِنَ الْآمِنِيْنَ فِي كَنَفِ اللهِ بِفَضْلِ اللهِ"}, {"ad": "Dârr • Mümît", "ar": "وَأَذِقْهُمْ يَا ضَارُّ يَا مُمِيْتُ نَكَالَ وَبَالِ زَوَالِ فَقُطِعَ دَابِرُ الْقَوْمِ الَّذِيْنَ ظَلَمُوْا وَالْحَمْدُ لِلّٰهِ"}, {"ad": "Selâm • Mü’min • Müheymin", "ar": "وَآمِنِّي يَا سَلَامُ يَا مُؤْمِنُ يَا مُهَيْمِنُ صَوْلَةَ جَوْلَةِ دَوْلَةِ الْأَعْدَاءِ بِغَايَةِ بِدَايَةِ آيَةِ لَهُمُ الْبُشْرٰى فِي الْحَيٰوةِ الدُّنْيَا وَفِي الْآخِرَةِ لَا تَبْدِيْلَ لِكَلِمَاتِ اللهِ"}, {"ad": "Azîm • Muizz", "ar": "وَتَوِّجْنِي يَا عَظِيْمُ يَا مُعِزُّ بِتَاجِ مَهَابَةِ كِبْرِيَاءِ جَلَالِ سُلْطَانِ مَلَكُوْتِ عِزِّ عَظَمَةِ جَبَرُوْتِ وَلَا يَحْزُنْكَ قَوْلُهُمْ إِنَّ الْعِزَّةَ لِلّٰهِ"}, {"ad": "Celîl • Kebîr", "ar": "وَأَلْبِسْنِي يَا جَلِيْلُ يَا كَبِيْرُ خِلْعَةَ جَلَالِ جَمَالِ كَمَالِ إِجْلَالِ إِكْمَالِ إِقْبَالِ فَلَمَّا رَأَيْنَهُ أَكْبَرْنَهُ وَقَطَّعْنَ أَيْدِيَهُنَّ وَقُلْنَ حَاشَ لِلّٰهِ"}, {"ad": "Azîz • Vedûd", "ar": "وَأَلْقِ يَا عَزِيْزُ يَا وَدُوْدُ عَلَيَّ مَحَبَّةً مِنْكَ تَنْقَادُ وَتَخْضَعُ لِي بِهَا قُلُوْبُ جَمِيْعِ عِبَادِكَ بِالْمَحَبَّةِ وَالْمَعَزَّةِ وَالْمَوَدَّةِ مِنْ تَعْطِيْفِ تَلْطِيْفِ تَأْلِيْفِ يُحِبُّوْنَهُمْ كَحُبِّ اللهِ وَالَّذِيْنَ آمَنُوْا أَشَدُّ حُبًّا لِلّٰهِ"}, {"ad": "Zâhir • Bâtın", "ar": "وَأَظْهِرْ عَلَيَّ يَا ظَاهِرُ يَا بَاطِنُ آثَارَ أَسْرَارِ أَنْوَارِ يُحِبُّهُمْ وَيُحِبُّوْنَهُ أَذِلَّةٍ عَلَى الْمُؤْمِنِيْنَ أَعِزَّةٍ عَلَى الْكَافِرِيْنَ يُجَاهِدُوْنَ فِي سَبِيْلِ اللهِ"}, {"ad": "Samed • Nûr", "ar": "وَوَجِّهِ اللّٰهُمَّ يَا صَمَدُ يَا نُوْرُ وَجْهِي بِصَفَاءِ جَمَالِ أُنْسِ إِشْرَاقِ فَإِنْ حَاجُّوْكَ فَقُلْ أَسْلَمْتُ وَجْهِيَ لِلّٰهِ"}, {"ad": "Cemîl • Bedî‘ • Zü’l-Celâl", "ar": "وَجَمِّلْنِي يَا جَمِيْلُ يَا بَدِيْعَ السَّمٰوَاتِ وَالْأَرْضِ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ بِالْفَصَاحَةِ وَالْبَلَاغَةِ وَالْبَرَاعَةِ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُوْا قَوْلِي بِرَأْفَةِ رَحْمَةِ رِقَّةِ ثُمَّ تَلِيْنُ جُلُوْدُهُمْ وَقُلُوْبُهُمْ إِلٰى ذِكْرِ اللهِ"}, {"ad": "Şedîdü’l-batş • Cebbâr", "ar": "وَقَلِّدْنِي يَا شَدِيْدَ الْبَطْشِ يَا جَبَّارُ بِسَيْفِ الْهَيْبَةِ وَالشِّدَّةِ وَالْقُوَّةِ وَالْمَنَعَةِ مِنْ بَأْسِ جَبَرُوْتِ عِزَّةِ عَظَمَةِ وَمَا النَّصْرُ إِلَّا مِنْ عِنْدِ اللهِ"}, {"ad": "Bâsıt • Fettâh", "ar": "وَأَدِمْ عَلَيَّ يَا بَاسِطُ يَا فَتَّاحُ بَهْجَةَ مَسَرَّةِ رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي بِلَطَائِفِ عَوَاطِفِ عَوَارِفِ أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ وَبَاشَائِرِ بَشَائِرِ وَيَوْمَئِذٍ يَفْرَحُ الْمُؤْمِنُوْنَ بِنَصْرِ اللهِ"}, {"ad": "Latîf • Raûf", "ar": "وَأَنْزِلِ اللّٰهُمَّ يَا لَطِيْفُ يَا رَؤُوْفُ بِقَلْبِيَ الْإِيْمَانَ وَالْاِطْمِئْنَانَ وَالسَّكِيْنَةَ وَالْوَقَارَ لِأَكُوْنَ مِنَ الَّذِيْنَ آمَنُوْا وَتَطْمَئِنُّ قُلُوْبُهُمْ بِذِكْرِ اللهِ"}, {"ad": "Sabûr • Şekûr", "ar": "وَأَفْرِغْ عَلَيَّ يَا صَبُوْرُ يَا شَكُوْرُ صَبْرَ الَّذِيْنَ تَدَرَّعُوْا بِثَبَاتِ يَقِيْنِ تَمْكِيْنِي كَمْ مِنْ فِئَةٍ قَلِيْلَةٍ غَلَبَتْ فِئَةً كَثِيْرَةً بِإِذْنِ اللهِ"}, {"ad": "Hafîz • Vekîl", "ar": "وَاحْفَظْنِي يَا حَفِيْظُ يَا وَكِيْلُ مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِيْنِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي وَمِنْ تَحْتِي بِوُجُوْدِ شُهُوْدِ جُنُوْدِ لَهُ مُعَقِّبَاتٌ مِنْ بَيْنِ يَدَيْهِ وَمِنْ خَلْفِهِ يَحْفَظُوْنَهُ مِنْ أَمْرِ اللهِ"}, {"ad": "Kâim • Dâim", "ar": "وَثَبِّتِ اللّٰهُمَّ يَا قَائِمُ يَا دَائِمُ قَدَمَيَّ كَمَا ثَبَّتَّ الْقَائِلَ وَكَيْفَ أَخَافُ مَا أَشْرَكْتُمْ وَلَا تَخَافُوْنَ أَنَّكُمْ أَشْرَكْتُمْ بِاللهِ"}, {"ad": "Ni‘me’l-Mevlâ • Ni‘me’n-Nasîr", "ar": "وَانْصُرْنِي يَا نِعْمَ الْمَوْلٰى وَيَا نِعْمَ النَّصِيْرُ عَلٰى أَعْدَائِي نَصْرَ الَّذِي قِيْلَ لَهُ أَتَتَّخِذُنَا هُزُوًا قَالَ أَعُوْذُ بِاللهِ"}, {"ad": "Tâlib • Gâlib", "ar": "وَأَيِّدْنِي يَا طَالِبُ يَا غَالِبُ بِتَأْيِيْدِ نَبِيِّكَ مُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ الْمُؤَيَّدِ بِتَعْزِيْزِ تَوْقِيْرِ إِنَّا أَرْسَلْنَاكَ شَاهِدًا وَمُبَشِّرًا وَنَذِيْرًا لِتُؤْمِنُوْا بِاللهِ"}, {"ad": "Kâfî • Şâfî", "ar": "وَاكْفِنِي يَا كَافِيَ الْأَنْكَادِ يَا شَافِيَ الْأَدْوَاءِ وَشَرَّ الْأَسْوَاءِ وَالْأَعْدَاءِ بِعَوَائِدِ فَوَائِدِ فَرَائِدِ لَوْ أَنْزَلْنَا هٰذَا الْقُرْآنَ عَلٰى جَبَلٍ لَرَأَيْتَهُ خَاشِعًا مُتَصَدِّعًا مِنْ خَشْيَةِ اللهِ"}, {"ad": "Vehhâb • Rezzâk", "ar": "وَامْنُنْ عَلَيَّ يَا وَهَّابُ يَا رَزَّاقُ بِحُصُوْلِ وُصُوْلِ قَبُوْلِ تَدْبِيْرِ تَيْسِيْرِ تَسْخِيْرِ كُلُوْا وَاشْرَبُوْا مِنْ رِزْقِ اللهِ"}, {"ad": "Vâhid • Ehad", "ar": "وَأَلْزِمْنِي يَا وَاحِدُ يَا أَحَدُ كَلِمَةَ التَّوْحِيْدِ كَمَا أَلْزَمْتَ حَبِيْبَكَ مُحَمَّدًا صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ حَيْثُ قُلْتَ فَاعْلَمْ أَنَّهُ لَا إِلٰهَ إِلَّا اللهُ"}, {"ad": "Velî • Aliyy", "ar": "وَتَوَلَّنِي يَا وَلِيُّ يَا عَلِيُّ بِالْوِلَايَةِ وَالْعِنَايَةِ وَالرِّعَايَةِ وَالسَّلَامَةِ بِمَزِيْدِ إِيْرَادِ إِسْعَادِ إِمْدَادِ ذٰلِكَ خَيْرٌ ذٰلِكَ مِنْ فَضْلِ اللهِ"}, {"ad": "Ganî • Kerîm", "ar": "وَأَكْرِمْنِي يَا غَنِيُّ يَا كَرِيْمُ بِالسَّعَادَةِ وَالسِّيَادَةِ وَالْكَرَامَةِ وَالْمَغْفِرَةِ كَمَا أَكْرَمْتَ الَّذِيْنَ يَغُضُّوْنَ أَصْوَاتَهُمْ عِنْدَ رَسُوْلِ اللهِ"}, {"ad": "Tevvâb • Hakîm", "ar": "وَتُبْ عَلَيَّ يَا تَوَّابُ يَا حَكِيْمُ تَوْبَةً نَصُوْحًا لِأَكُوْنَ مِنَ الَّذِيْنَ إِذَا فَعَلُوْا فَاحِشَةً أَوْ ظَلَمُوْا أَنْفُسَهُمْ ذَكَرُوا اللهَ فَاسْتَغْفَرُوْا لِذُنُوْبِهِمْ وَمَنْ يَغْفِرُ الذُّنُوْبَ إِلَّا اللهُ"}, {"ad": "Rahmân • Rahîm", "ar": "وَاخْتِمْ لِي يَا رَحْمٰنُ يَا رَحِيْمُ بِحُسْنِ خَاتِمَةِ النَّاجِيْنَ الرَّاجِيْنَ الَّذِيْنَ قِيْلَ لَهُمْ قُلْ يَا عِبَادِيَ الَّذِيْنَ أَسْرَفُوْا عَلٰى أَنْفُسِهِمْ لَا تَقْنَطُوْا مِنْ رَحْمَةِ اللهِ"}, {"ad": "Semî‘ • Karîb", "ar": "وَأَسْكِنِّي يَا سَمِيْعُ يَا قَرِيْبُ جَنَّةَ عَدْنٍ أُعِدَّتْ لِلْمُتَّقِيْنَ الَّذِيْنَ دَعْوَاهُمْ فِيْهَا سُبْحَانَكَ اللّٰهُمَّ وَتَحِيَّتُهُمْ فِيْهَا سَلَامٌ وَآخِرُ دَعْوَاهُمْ أَنِ الْحَمْدُ لِلّٰهِ"}, {"ad": "Kapanış duası", "ar": "يَا اللهُ، يَا اللهُ، يَا اللهُ، يَا اللهُ، يَا نَافِعُ، يَا رَحْمٰنُ، يَا رَحِيْمُ. وَبِقُدْرَةِ بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ اِرْفَعْ قَدْرِي، وَاشْرَحْ صَدْرِي، وَيَسِّرْ أَمْرِي، وَارْزُقْنِي مِنْ حَيْثُ لَا أَحْتَسِبُ، بِفَضْلِكَ وَإِحْسَانِكَ وَكَرَمِكَ، يَا هُوَ يَا هُوَ يَا هُوَ، كٓهٰيٰعٓصٓ، حٰمٓ عٓسٓقٓ، وَأَسْأَلُكَ بِجَمَالِ الْعِزَّةِ وَجَلَالِ الْهَيْبَةِ وَعِزَّةِ الْقُدْرَةِ وَجَبَرُوْتِ الْعَظَمَةِ، أَنْ تَجْعَلَنِي مِنْ عِبَادِكَ الصَّالِحِيْنَ الَّذِيْنَ لَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُوْنَ، وَأَسْأَلُكَ اللّٰهُمَّ بِحُرْمَةِ هٰذِهِ الْأَسْمَاءِ وَالْآيَاتِ وَالْكَلِمَاتِ، أَنْ تَجْعَلَ لِي مِنْ لَدُنْكَ سُلْطَانًا نَصِيْرًا، وَرِزْقًا كَثِيْرًا وَاسِعًا، وَقَلْبًا قَرِيْرًا، وَعِلْمًا غَزِيْرًا، وَعَمَلًا بَرِيْرًا، وَقَبْرًا مُنِيْرًا، وَحِسَابًا يَسِيْرًا، وَمُلْكًا فِي جَنَّةِ الْفِرْدَوْسِ كَبِيْرًا، وَصَلَّى اللهُ عَلٰى سَيِّدِنَا وَمَوْلَانَا مُحَمَّدٍ الَّذِي أَرْسَلْتَهُ بِالْحَقِّ بَشِيْرًا وَنَذِيْرًا، وَعَلٰى آلِهِ وَأَصْحَابِهِ الَّذِيْنَ طَهَّرْتَهُمْ مِنَ الدَّنَسِ تَطْهِيْرًا، وَسَلَّمَ تَسْلِيْمًا كَثِيْرًا طَيِّبًا مُبَارَكًا كَافِيًا جَزِيْلًا جَمِيْلًا دَائِمًا بِدَوَامِ مُلْكِ اللهِ، وَبِقُدْرَةِ عَظَمَةِ ذَاتِكَ، يَا أَرْحَمَ الرَّاحِمِيْنَ. سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُوْنَ، وَسَلَامٌ عَلَى الْمُرْسَلِيْنَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ."}];
+ const S={playing:false,paused:false,i:0,tek:false,seq:0,fails:0,watch:0};
+ const $=id=>D.getElementById(id);
+ const T=()=>window.SukunOkumaTekrar;
+ function arVoice(){
+  try{const v=window.SukunVoiceCatalog?.resolve?.('ar');if(v&&/^ar/i.test(v.lang||''))return v;}catch(_){}
+  try{if(typeof SPK!=='undefined'&&SPK.arVoice)return SPK.arVoice;}catch(_){}
+  try{return (speechSynthesis.getVoices()||[]).find(v=>/^ar/i.test(String(v.lang||'')))||null;}catch(_){return null}
+ }
+ function prog(t){const p=$('hzaProg');if(p&&p.textContent!==t)p.textContent=t;}
+ function mark(){
+  for(const r of D.querySelectorAll('#hzaList .hzaRow')){const on=S.playing&&+r.dataset.i===S.i;if(r.classList.contains('cal')!==on)r.classList.toggle('cal',on);}
+  for(const p of D.querySelectorAll('#hzaMetin [data-i]')){const on=S.playing&&+p.dataset.i===S.i;if(p.classList.contains('on')!==on)p.classList.toggle('on',on);}
+  const o=$('hzaOku'),d=$('hzaDurakla'),s=$('hzaDur');
+  if(o&&o.hidden!==S.playing)o.hidden=S.playing;
+  if(d){if(d.hidden===S.playing)d.hidden=!S.playing;const t=S.paused?'▶ Devam ettir':'⏸ Duraklat';if(d.textContent!==t)d.textContent=t;}
+  if(s&&s.hidden===S.playing)s.hidden=!S.playing;
+  window.__hzaPlaying=S.playing;
+ }
+ function clearWatch(){if(S.watch){clearTimeout(S.watch);S.watch=0;}}
+ function cancelSpeech(){try{typeof window.sukunTtsCancel==='function'?window.sukunTtsCancel('hza'):speechSynthesis.cancel()}catch(_){}}
+ function halt(){S.seq++;clearWatch();cancelSpeech();S.playing=false;S.paused=false;S.fails=0;try{window.SesCapa?.stop?.()}catch(_){}mark();}
+ function stop(){try{T()?.cancel()}catch(_){}if(S.playing){halt();prog('Hazır');}}
+ function done(){halt();prog(S.tek?'Bent tamamlandı ✦':'Tamamlandı ✦');try{LOG.touch?.('hizb','🛡 Hizbü’l-Vikâye (Arapça)')}catch(_){}try{T()?.finish(KEY)}catch(_){}}
+ function step(seq){
+  if(seq!==S.seq||!S.playing||S.paused)return;
+  if(S.i>=B.length)return done();
+  const v=arVoice();
+  if(!v){halt();prog('Telefonda Arapça ses bulunamadı.');try{window.SukunDeviceVoice?.offer?.('ar')}catch(_){}return;}
+  const b=B[S.i];mark();prog('Bent '+(S.i+1)+'/'+B.length+' — '+b.ad+' · Arapça cihaz sesi');
+  const row=D.querySelector('#hzaList .hzaRow[data-i="'+S.i+'"]');try{row?.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}
+  let u;try{u=new SpeechSynthesisUtterance(b.ar);}catch(_){halt();prog('Bu cihazda konuşma sesi yok.');return;}
+  const rate=Math.min(Math.max((typeof SPK!=='undefined'&&SPK.arRate)||.7,.55),.9);
+  u.lang=v.lang||'ar-SA';u.voice=v;u.rate=rate*(window.OKUMA_HIZ||1);
+  try{u.pitch=typeof spkPitch==='function'?spkPitch((typeof SPK!=='undefined'&&SPK.arPitch)||.78,true):1}catch(_){}
+  try{u.volume=Math.min(1,Math.max(0,((typeof ZVOL==='number'&&isFinite(ZVOL))?ZVOL:1)*(window.okumaSeviyesi?window.okumaSeviyesi():1)))}catch(_){}
+  let settled=false;
+  const next=ok=>{if(settled)return;settled=true;clearWatch();if(seq!==S.seq||!S.playing||S.paused)return;
+   if(!ok){if(++S.fails>=2){halt();prog('Arapça cihaz sesi başlatılamadı. Bentteki ▶ ile yeniden dene.');try{window.SukunDeviceVoice?.offer?.('ar')}catch(_){}return;}setTimeout(()=>step(seq),220);return;}
+   S.fails=0;if(S.tek)return done();S.i++;setTimeout(()=>step(seq),260);};
+  u.onend=()=>next(true);u.onerror=e=>next(e&&(e.error==='interrupted'||e.error==='canceled')&&S.paused?true:false);
+  clearWatch();S.watch=setTimeout(()=>{if(seq===S.seq&&S.playing&&!S.paused){cancelSpeech();next(true);}},Math.min(180000,b.ar.length*170/rate+8000));
+  try{speechSynthesis.speak(u);}catch(_){next(false);}
+ }
+ function start(i=0,tek=false){
+  if(!B[i])return false;
+  try{if(typeof okuyucularDurdur==='function')okuyucularDurdur('hza');}catch(_){}
+  try{if(typeof HZV==='object'&&HZV.playing&&typeof hzvDurdur==='function')hzvDurdur();}catch(_){}
+  halt();
+  if(!('speechSynthesis' in window)){prog('Bu cihazda konuşma sesi yok.');return false;}
+  try{T()?.start(KEY,()=>start(i,tek))}catch(_){}
+  S.playing=true;S.paused=false;S.i=i;S.tek=!!tek;const seq=S.seq;
+  try{window.AudioLife?.markUserPlay?.('hza-start');if(typeof ac==='function')ac();}catch(_){}
+  try{window.SesCapa?.start?.({title:'Hizbü’l-Vikâye (Arapça)',onPause:()=>pause(),onPlay:()=>resume(),onStop:()=>stop()})}catch(_){}
+  mark();
+  // Sesler geç yüklenebilir: liste boşsa kısa bekle.
+  let vs=null;try{vs=speechSynthesis.getVoices()}catch(_){}
+  if(vs&&!vs.length&&typeof speechSynthesis.addEventListener==='function'){
+   let go=false;const run=()=>{if(go)return;go=true;try{speechSynthesis.removeEventListener('voiceschanged',run)}catch(_){}try{window.SukunVoiceCatalog?.refresh?.()}catch(_){}step(seq)};
+   speechSynthesis.addEventListener('voiceschanged',run);setTimeout(run,1500);
+  }else setTimeout(()=>step(seq),120);
+  return true;
+ }
+ function pause(){if(!S.playing||S.paused)return;S.paused=true;S.seq++;clearWatch();cancelSpeech();prog('Duraklatıldı — bent '+(S.i+1));mark();}
+ function resume(){if(!S.playing||!S.paused)return;S.paused=false;const seq=S.seq;mark();setTimeout(()=>step(seq),120);}
+ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+ function build(){
+  const host=$('hzvDevrulAlaSources');if(!host||$('hzaPanel'))return;
+  const note=host.querySelector(':scope > div');if(note)note.textContent='Asıl Arapça metin aşağıda; telefonun Arapça sesiyle okunur. Aşağıdaki 13 bentlik derleme bu metinle eşleşmez.';
+  const p=D.createElement('div');p.id='hzaPanel';
+  p.innerHTML='<div class="zBtns"><button class="btn" id="hzaOku" type="button">▶ Arapça oku</button><button class="btn" id="hzaDurakla" type="button" hidden>⏸ Duraklat</button><button class="btn" id="hzaDur" type="button" hidden>■ Durdur</button></div>'+
+   '<div id="hzaProg" class="hzaProg">Hazır</div>'+
+   '<div class="hzaNot">Telefonun Arapça sesi okur; ses paketi indirildiyse internetsiz çalışır. 33 bent ve kapanış duası. Harekeli metin Tarîkatü’l-Arûsiyye (taqwa.sg) nüshasından aktarıldı; Naqshbandi nüshasıyla karşılaştırıldı.</div>'+
+   '<div id="hzaList" class="hzaList">'+B.map((b,i)=>'<div class="hzaRow" data-i="'+i+'"><span class="sn">'+(i===B.length-1?'✦':(i+1))+'</span><b>'+esc(b.ad)+'</b><button type="button" class="hzvAction" data-hza="'+i+'" aria-label="'+esc(b.ad)+' bendini Arapça dinle">▶</button></div>').join('')+'</div>'+
+   '<details class="hzaMetinKutu"><summary>📖 Arapça metni göster</summary><div id="hzaMetin" class="hzaMetin" dir="rtl" lang="ar">'+B.map((b,i)=>'<p data-i="'+i+'">'+esc(b.ar)+'</p>').join('')+'</div></details>';
+  host.append(p);
+  for(const a of host.querySelectorAll(':scope > .zBtns a'))if(/Arapça metni aç/.test(a.textContent))a.remove();
+  $('hzaOku').onclick=()=>start(0,false);
+  $('hzaDurakla').onclick=()=>S.paused?resume():pause();
+  $('hzaDur').onclick=()=>stop();
+  $('hzaList').addEventListener('click',e=>{const b=e.target.closest('[data-hza]');if(!b)return;const i=+b.dataset.hza;if(S.playing&&!S.paused&&S.i===i&&S.tek){stop();return;}start(i,!(T()?.next?.(KEY)??true));});
+  try{T()?.mount?.()}catch(_){}
+ }
+ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',build,{once:true});else build();
+ D.addEventListener('toggle',e=>{if(e.target?.id==='hzvBox'&&e.target.open)build();},true);
+ window.SukunHizbArapca=Object.freeze({version:'r1301',bents:B.length,start,stop,pause,resume,snapshot:()=>({playing:S.playing,paused:S.paused,i:S.i,tek:S.tek})});
+})();
+</script>
 <script id="sukun-r1299-select-fit">
 (()=>{'use strict';
 // r1299: Berhetiyye taş açılır listeleri — seçili yazı ortada, işlemeli uçların altına girmez;
@@ -5228,7 +5337,14 @@ function splitTitles(root){if(!berhet())return;for(const s of (root||D).querySel
  for(const n of [...s.childNodes]){if(n.nodeType!==3||!n.data.trim())continue;const m=SUB.exec(n.data);const t=D.createElement('span');t.className='r1299T';
   if(!m){t.textContent=n.data.trim();n.replaceWith(t);break}
   t.textContent=n.data.slice(0,m.index).trim();const sub=D.createElement('small');sub.className='r1299Sub';sub.textContent=n.data.slice(m.index+m[0].length).trim();n.replaceWith(t,sub);break}}}
-function run(){raf=0;const list=q.size?[...q]:[...D.querySelectorAll('select')];q.clear();for(const s of list)try{fit(s)}catch(_){}try{splitTitles()}catch(_){}}
+// r1301: tek satır kalan başlık taş içine sığmazsa yalnız başlık yazısı küçülür (en az 10px).
+let tcv=null;function fitTitles(){if(!berhet())return;for(const s of D.querySelectorAll('#zmgOkumalar .zMegaBody > details > summary[data-r1288-jewel] > .r1299T')){const sum=s.parentElement;if(!sum.getClientRects().length)continue;
+ const cs=getComputedStyle(sum);let other=0;for(const c of sum.children)if(c!==s&&!c.classList.contains('r1299Sub'))other+=c.getBoundingClientRect().width+6;
+ const avail=sum.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-other-18;tcv=tcv||D.createElement('canvas').getContext('2d');
+ const fs=parseFloat(cs.fontSize);tcv.font=cs.fontWeight+' '+fs+'px '+cs.fontFamily;const w=tcv.measureText(s.textContent).width;
+ const want=w>avail&&avail>0?Math.max(10,Math.floor(fs*avail/w*10)/10)+'px':'';if(s.style.fontSize!==want)s.style.fontSize=want;}}
+function run(){raf=0;const list=q.size?[...q]:[...D.querySelectorAll('select')];q.clear();for(const s of list)try{fit(s)}catch(_){}try{splitTitles()}catch(_){}try{fitTitles()}catch(_){}}
+D.addEventListener('toggle',e=>{if(e.target?.id==='zmgOkumalar'&&e.target.open)setTimeout(()=>later(),60)},true);
 const later=s=>{if(s)q.add(s);if(!raf)raf=requestAnimationFrame(run)};
 const ro='ResizeObserver' in window?new ResizeObserver(es=>{for(const e of es)later(e.target)}):null;
 function scan(){for(const s of D.querySelectorAll('select')){if(!s.__r1299){s.__r1299=1;ro?.observe(s)}}later()}
@@ -21473,7 +21589,7 @@ function r1008ZikirReaderHandoff(haric){
 function okuyucularDurdur(haric){
   try{window.SukunOkumaTekrar?.cancel()}catch(e){}
   r1008ZikirReaderHandoff(haric);
-  const list=[['feraset',()=>window.SukunFerasetSections?.stop()],['ak',()=>akStop(false)],['tovbe',()=>tovbeStop(false)],['dh',()=>dhStop(false)],
+  const list=[['hza',()=>window.SukunHizbArapca?.stop?.()],['feraset',()=>window.SukunFerasetSections?.stop()],['ak',()=>akStop(false)],['tovbe',()=>tovbeStop(false)],['dh',()=>dhStop(false)],
               ['fs',()=>fsStop(false)],['tvk',()=>tvkSeyirStop()],['delail',()=>{ try{dlStop()}catch(e){ DL.playing=false; DL.zincir=false; } }],
               ['kisim',()=>{ if(typeof SVK!=='undefined'){
                 /* ⚠ r114: zincir bayrağı da temizlenmeli. Eskiden yalnız

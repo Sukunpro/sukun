@@ -125,6 +125,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1290-tefekkur-layout-native', 'tests/r1290/tefekkur-layout.cjs'),
     ('r1292-berhet-polish-native', 'tests/r1292/berhet-polish.cjs'),
     ('r1300-okuma-tekrar-native', 'tests/r1300/okuma-tekrar.cjs'),
+    ('r1301-hizb-arapca-native', 'tests/r1301/hizb-arapca.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
