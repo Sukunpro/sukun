@@ -1,0 +1,137 @@
+/* r1303 · Telefonun konuşma motorları. The WebView only sees the phone's
+   default text-to-speech engine; an Arabic voice installed in another engine
+   (often Google's, while Samsung's is the default) stays invisible. This
+   bridge keeps the standard speechSynthesis interface for the page, but lists
+   the voices installed in every engine on the phone and speaks through the
+   engine that owns the chosen voice. Network-only voices are never listed. */
+(() => {
+  'use strict';
+  if (location.origin !== 'https://appassets.androidplatform.net' || window !== window.top) return;
+  const original = window.speechSynthesis || null;
+  const Native = window.SpeechSynthesisUtterance;
+  const target = new EventTarget();
+  let port = null, list = [], ready = false, seq = 0;
+  let active = null, queue = [], paused = false, onvoiceschanged = null;
+
+  class Utterance extends EventTarget {
+    constructor(text = '') { super(); this.text = String(text); this.lang = ''; this.voice = null; this.rate = 1; this.pitch = 1; this.volume = 1; }
+  }
+  // The page builds its utterances with this class; a WebView utterance would refuse a phone voice.
+  window.SpeechSynthesisUtterance = Utterance;
+  function toWebView(u) {
+    const n = new Native(String(u.text || ''));
+    n.lang = u.lang || '';
+    try { const want = u.voice; if (want) { const v = original.getVoices().find(x => x === want || (x.name === want.name && x.lang === want.lang)); if (v) n.voice = v; } } catch (_) {}
+    n.rate = +u.rate || 1; n.pitch = +u.pitch || 1; n.volume = u.volume == null ? 1 : +u.volume;
+    for (const t of ['start', 'end', 'error', 'pause', 'resume', 'boundary']) n.addEventListener(t, e => fire(u, t, {error: e.error, charIndex: e.charIndex || 0}));
+    return n;
+  }
+
+  function voiceObject(v) {
+    return Object.freeze({name: v.name, lang: v.lang, voiceURI: v.id, localService: true, default: !!v.default, sukunEngine: v.engine});
+  }
+  function fire(u, type, extra = {}) {
+    if (!u) return;
+    const e = new Event(type);
+    for (const [k, v] of Object.entries({utterance: u, charIndex: type === 'end' ? String(u.text || '').length : 0, elapsedTime: 0, name: '', ...extra}))
+      try { Object.defineProperty(e, k, {value: v}); } catch (_) {}
+    try { u.dispatchEvent(e); } catch (_) {}
+    // Page-built utterances keep onend/onerror as plain properties; a WebView utterance runs them itself.
+    if (!(typeof Native === 'function' && u instanceof Native)) try { u['on' + type]?.(e); } catch (_) {}
+  }
+  function send(type, fields = {}) {
+    if (!port) return false;
+    try { port.postMessage(JSON.stringify({type, ...fields})); return true; } catch (_) { return false; }
+  }
+  const useNative = () => ready && !!port && list.length > 0;
+
+  function next() {
+    if (active || paused || !queue.length) return;
+    const u = queue.shift();
+    const id = 'u' + (++seq);
+    active = {u, id, started: false};
+    const v = u.voice && list.find(x => x.id === u.voice.voiceURI || (x.name === u.voice.name && x.lang === u.voice.lang));
+    const lang = String(u.lang || u.voice?.lang || document.documentElement.lang || 'tr').replace(/_/g, '-');
+    if (!send('speak', {id, text: String(u.text || ''), voice: v ? v.id : '', lang,
+      rate: +u.rate || 1, pitch: +u.pitch || 1, volume: u.volume == null ? 1 : +u.volume})) {
+      active = null; setTimeout(() => fire(u, 'error', {error: 'synthesis-unavailable'}), 0);
+    }
+  }
+  function receive(raw) {
+    let m; try { m = JSON.parse(raw); } catch (_) { return; }
+    if (m.type === 'voices') {
+      list = Array.isArray(m.voices) ? m.voices.filter(v => v && v.id && v.lang) : [];
+      ready = true;
+      const e = new Event('voiceschanged');
+      target.dispatchEvent(e); try { onvoiceschanged?.(e); } catch (_) {}
+      return;
+    }
+    if (!active || m.id !== active.id) return;
+    const u = active.u;
+    if (m.type === 'start') { active.started = true; fire(u, 'start'); return; }
+    if (m.type === 'end') { active = null; fire(u, 'end'); next(); return; }
+    if (m.type === 'error') {
+      // A pause stops the engine; the paused utterance is spoken again on resume.
+      if (paused && m.error === 'interrupted') return;
+      active = null; fire(u, 'error', {error: m.error || 'synthesis-failed'}); next();
+    }
+  }
+
+  const synth = {
+    getVoices() {
+      if (useNative()) return list.map(voiceObject);
+      try { return original ? original.getVoices() : []; } catch (_) { return []; }
+    },
+    speak(u) {
+      if (!u) return;
+      if (!useNative()) {
+        if (!original || typeof Native !== 'function') return setTimeout(() => fire(u, 'error', {error: 'synthesis-unavailable'}), 0);
+        return original.speak(u instanceof Native ? u : toWebView(u));
+      }
+      queue.push(u); next();
+    },
+    cancel() {
+      const a = active, q = queue;
+      active = null; queue = []; paused = false;
+      send('cancel');
+      if (a) fire(a.u, 'error', {error: 'canceled'});
+      for (const u of q) fire(u, 'error', {error: 'canceled'});
+      try { original?.cancel(); } catch (_) {}
+    },
+    pause() {
+      if (!useNative()) { try { original?.pause(); } catch (_) {} return; }
+      if (paused) return;
+      paused = true;
+      if (active) { queue.unshift(active.u); active = null; send('cancel'); }
+    },
+    resume() {
+      if (!useNative()) { try { original?.resume(); } catch (_) {} return; }
+      if (!paused) return;
+      paused = false; next();
+    },
+    get speaking() { return useNative() ? !!active : !!original?.speaking; },
+    get pending() { return useNative() ? queue.length > 0 : !!original?.pending; },
+    get paused() { return useNative() ? paused : !!original?.paused; },
+    get onvoiceschanged() { return onvoiceschanged; },
+    set onvoiceschanged(fn) { onvoiceschanged = typeof fn === 'function' ? fn : null; },
+    addEventListener: (...a) => target.addEventListener(...a),
+    removeEventListener: (...a) => target.removeEventListener(...a),
+    dispatchEvent: e => target.dispatchEvent(e)
+  };
+  // Until the phone answers, the page keeps using the WebView's own speech.
+  if (original) original.addEventListener?.('voiceschanged', e => { if (!useNative()) { target.dispatchEvent(new Event('voiceschanged')); try { onvoiceschanged?.(e); } catch (_) {} } });
+  Object.defineProperty(window, 'speechSynthesis', {configurable: true, enumerable: true, get: () => synth});
+
+  window.addEventListener('message', event => {
+    if (event.data !== 'sukun-speech-v1' || event.ports.length !== 1 || event.source) return;
+    if (port) { try { port.close(); } catch (_) {} }
+    port = event.ports[0];
+    port.onmessage = e => receive(e.data);
+    send('voices');
+  });
+  Object.defineProperty(window, 'SukunPhoneSpeech', {value: Object.freeze({
+    version: 'r1303',
+    snapshot: () => ({connected: !!port, ready, voices: list.map(v => ({name: v.name, lang: v.lang, engine: v.engine})), speaking: !!active, queued: queue.length, paused}),
+    refresh: () => send('voices')
+  })});
+})();
