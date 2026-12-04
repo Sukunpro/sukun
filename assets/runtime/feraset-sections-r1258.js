@@ -53,13 +53,14 @@ async function refresh(){
  render();
 }
 function stop(message){
+ try{w.SukunOkumaTekrar?.cancel?.()}catch(_){}
  state.request++;state.playing=false;state.paused=false;
  if(state.attempt)state.attempt.cancelled=true;
  state.attempt=null;
  if(typeof SES!=='undefined'&&String(SES.ad||'').startsWith('feraset:'))sesDurdur('feraset-stop');
  state.message=message||tr('Durduruldu','Stopped');render();
 }
-async function start(i=0){
+async function start(i=0,only=false){
  if(state.active!==null||state.saving||!parts[i])return false;
  stop();const request=++state.request;
  const current=()=>request===state.request;
@@ -72,6 +73,7 @@ async function start(i=0){
   const attempt=state.attempt,valid=()=>current()&&state.attempt===attempt&&attempt.current();
   valid.rebindUserIntent=(from,to)=>current()&&state.attempt===attempt&&typeof attempt.current.rebindUserIntent==='function'&&attempt.current.rebindUserIntent(from,to);
   state.playing=true;state.index=i;state.message='';render();
+  try{w.SukunOkumaTekrar?.start?.('feraset',()=>start(i,only))}catch(_){}
   while(valid()&&state.index<parts.length){
    const n=state.index;
    let blob;
@@ -85,8 +87,9 @@ async function start(i=0){
    if(!valid())return false;
    if(ok!==true){stop(tr('Kayıt çalınamadı veya durduruldu. Aynı bölümden yeniden deneyebilirsin.','Playback stopped or failed. You can retry this section.'));return false;}
    state.index++;
+   if(only)break;
   }
-  if(valid()){stop(tr('Dua tamamlandı.','Prayer completed.'));progress.value=parts.length;return true;}
+  if(valid()){stop(only?tr('Bölüm tamamlandı.','Section completed.'):tr('Dua tamamlandı.','Prayer completed.'));progress.value=only?state.index:parts.length;try{w.SukunOkumaTekrar?.finish?.('feraset')}catch(_){}return true;}
   return false;
  };
  return w.SukunTabOwner?.run?w.SukunTabOwner.run('feraset-reading',run,{isCurrent:current,keepSelection:true,releaseAfter:true}):run();
@@ -149,7 +152,7 @@ function mount(){
   const h=d.createElement('h3');h.textContent=(i+1)+'. '+p.title;el.append(h);
   const text=d.createElement('div');text.className='feraset-part-text';text.textContent=p.text;el.append(text);
   const actions=d.createElement('div');actions.className='feraset-controls';
-  const rec=button(tr('🎙 Kaydet','🎙 Record'),()=>record(i)),play=button(tr('▶ Buradan dinle','▶ Play from here'),()=>start(i)),del=button(tr('Sil','Delete'),()=>remove(i));del.classList.add('danger');actions.append(rec,play,del);el.append(actions);
+  const rec=button(tr('🎙 Kaydet','🎙 Record'),()=>record(i)),play=button(tr('▶ Buradan dinle','▶ Play from here'),()=>start(i,!(w.SukunOkumaTekrar?.next?.('feraset')??true))),del=button(tr('Sil','Delete'),()=>remove(i));del.classList.add('danger');actions.append(rec,play,del);el.append(actions);
   const editor=d.createElement('textarea');editor.hidden=true;editor.maxLength=30000;editor.setAttribute('aria-label',tr('Bölüm metni','Section text')+' — '+p.title);editor.className='feraset-text-editor';el.append(editor);
   const edit=button(tr('✏️ Metni düzenle','✏️ Edit text'),()=>{editor.value=p.text;editor.hidden=false;text.hidden=true;save.hidden=false;cancel.hidden=false;edit.hidden=true;});
   const save=button(tr('Metni kaydet','Save text'),()=>{if(saveText(i,editor.value)){editor.hidden=true;text.hidden=false;save.hidden=true;cancel.hidden=true;edit.hidden=false;}});save.hidden=true;

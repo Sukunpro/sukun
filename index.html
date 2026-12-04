@@ -5022,6 +5022,181 @@ function maybeAsk(force){
 window.SukunQuiet=Object.freeze({version:'r1295',active:()=>quiet,openNotices,ask:()=>maybeAsk(true),sync:compute});
 })();
 </script>
+<style id="sukun-r1300-tekrar-css">
+.r1300Rep{margin:9px 0 4px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--gold,#c9a227) 32%,transparent);border-radius:12px;display:grid;gap:6px;font-size:12px;line-height:1.35}
+.r1300Line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;flex-wrap:nowrap}
+.r1300Lbl{flex:1 1 auto;min-width:0;color:var(--txt,inherit)}
+.r1300Count{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.r1300Count[hidden]{display:none!important}
+.r1300Step{min-width:40px;min-height:36px;border-radius:9px;border:1px solid color-mix(in srgb,var(--gold,#c9a227) 45%,transparent);background:transparent;color:inherit;font:600 16px/1 system-ui;padding:0}
+.r1300N{width:52px;min-height:32px;text-align:center;border-radius:9px;border:1px solid color-mix(in srgb,var(--gold,#c9a227) 45%,transparent);background:rgba(0,0,0,.22);color:inherit;font:600 14px/1 system-ui;-moz-appearance:textfield}
+.r1300N::-webkit-inner-spin-button,.r1300N::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.r1300Kez{color:var(--mut,#aaa);font-size:11.5px;margin-right:auto}
+.r1300Sw{flex:none}
+.r1300Hint{font-size:10.5px;color:var(--dim,#999);margin-top:-2px}
+.r1300State{font-size:11px;color:var(--goldh,#e6c34a);min-height:0}
+.r1300State:empty{display:none}
+#r1300VoiceCard{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483000;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:16px;border:1px solid var(--gold,#c9a227);background:rgba(14,12,8,.96);color:#f3ead5;box-shadow:0 10px 34px rgba(0,0,0,.55);font-size:12.5px;line-height:1.5}
+#r1300VoiceCard b{display:block;color:var(--goldh,#e6c34a);margin-bottom:4px;font-size:13.5px}
+#r1300VoiceCard p{margin:0 0 10px}
+.r1300VoiceBtns{display:flex;gap:8px;flex-wrap:wrap}
+.r1300VoiceBtns .btn{flex:1 1 auto;min-height:40px}
+@layer sukun-r1280-priority{html[data-r1074-theme="berhet"] body .r1300Rep:not(#r1300x):not(#r1300y){border:0!important;border-image:url('./assets/berhetiyye-premium/panel-emerald-r932.webp') 250 / 18px / 0 stretch!important;padding:16px 16px 18px!important;background:rgba(6,14,10,.55)!important}
+html[data-r1074-theme="berhet"] body .r1300Rep .r1300Step:not(#r1300x):not(#r1300y),html[data-r1074-theme="berhet"] body .r1300Rep .r1300N:not(#r1300x):not(#r1300y){border-color:rgba(230,195,74,.6)!important;box-shadow:0 0 6px rgba(230,195,74,.25)!important}}
+</style>
+<script id="sukun-r1300-tekrar">
+/* r1300: okumalar için "Tekrarla" (N kez) ve "Sıradaki bölüme geç" anahtarları.
+   Her okuyucu kendi anahtarıyla saklanır. Motorlar yalnız iki kanca çağırır:
+   start(key, yeniden) — kullanıcının başlattığı okuma; finish(key) — doğal bitiş.
+   Kullanıcı durdurursa ya da başka bir şey başlatırsa bekleyen tekrar iptal olur. */
+(()=>{
+ 'use strict';
+ if(window.SukunOkumaTekrar)return;
+ const D=document,STORE='sukun.okumaTekrar.r1300';
+ const SECTIONED=new Set(['vikaye','tovbe','salavat','feraset','ayetelkursi','fatiha','yasin','abese','tarik']);
+ const NAMES={vikaye:'Hizbü’l-Vikâye',tovbe:'Nasuh Tövbesi',salavat:'Salavât',seyyid:'Seyyidü’l-İstiğfar',feraset:'Feraset Duası',ayetelkursi:'Âyetü’l-Kürsî',fatiha:'Fâtiha',yasin:'Yâsîn',abese:'Abese',tarik:'Târık',niyet:'Niyet Zikri'};
+ let all={};try{all=JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch(_){all={}}
+ const clamp=n=>Math.max(2,Math.min(999,Math.round(+n)||5));
+ function cfg(key){const c=all[key]||{};return{on:c.on===true,n:clamp(c.n||5),next:c.next!==false}}
+ function save(key,patch){all[key]={...cfg(key),...patch};try{localStorage.setItem(STORE,JSON.stringify(all))}catch(_){}paint();}
+ const VERSE=new Set(['yasin','abese','tarik']);
+ const hint=(key,on)=>VERSE.has(key)?(on?'Seçili âyetten sûrenin sonuna kadar okur (cihaz sesiyle).':'Yalnız seçili âyeti okur (cihaz sesiyle). Gömülü kıraat tam sûredir.'):(on?'Bir bölümün ▶ düğmesi o bölümden sona kadar okur.':'Bir bölümün ▶ düğmesi yalnız o bölümü okur.');
+ const stem=id=>String(id||'').replace(/^reading:/,'').replace(/:\d+$/,'');
+ let run=null,timer=0,marker=null,status={};
+
+ function say(key,text){status[key]=text||'';for(const el of D.querySelectorAll('.r1300Rep[data-key="'+key+'"] .r1300State')){if(el.textContent!==status[key])el.textContent=status[key];}}
+ function clearTimer(){if(timer){clearTimeout(timer);timer=0;if(run)say(run.key,'');}}
+ function start(key,replay,opt={}){
+  if(!key||typeof replay!=='function')return;
+  const m=marker&&marker.key===key&&Date.now()<marker.until?marker:null;
+  if(m){marker=null;if(m.kind==='cont')return;if(run&&run.key===key){run.played++;say(key,cfg(key).on?'🔁 '+run.played+'/'+cfg(key).n:'');return;}}
+  clearTimer();
+  run={key,replay,played:1,opt};
+  const c=cfg(key);say(key,c.on?'🔁 1/'+c.n:'');
+ }
+ function arm(key,kind,fn,delay){
+  clearTimer();
+  timer=setTimeout(()=>{timer=0;marker={key,kind,until:Date.now()+6000};try{fn()}catch(_){marker=null}},delay);
+ }
+ function finish(key){
+  if(!run||run.key!==key)return false;
+  const c=cfg(key);
+  if(!c.on||run.played>=c.n){if(c.on)say(key,'✦ '+run.played+'/'+c.n+' tamam');run=null;return false;}
+  say(key,'🔁 '+(run.played+1)+'/'+c.n+' birazdan…');
+  const r=run;arm(key,'repeat',()=>r.replay(),1400);
+  return true;
+ }
+ /* Bölüm zinciri devam ederken (sayaç değişmeden) bir sonraki bölümü başlatır. */
+ function cont(key,fn,delay=350){arm(key,'cont',fn,delay);}
+ /* Durdurma: bekleyen tekrar iptal. Doğal bitişte durdurucu da çağrılır; finish aynı
+    adımda zamanlayıcı kurduğu için koşu korunur, kullanıcı durdurduysa bir sonraki adımda düşer. */
+ function cancel(){clearTimer();const r=run;if(r)setTimeout(()=>{if(run===r&&!timer&&!(marker&&marker.key===r.key&&Date.now()<marker.until)){run=null;say(r.key,'');}},0);}
+ function next(key){return cfg(key).next;}
+
+ /* r1064 okuma motoru: Yâsîn, Abese, Târık, Fâtiha, Âyetü'l-Kürsî ve yönlendirilen okumalar. */
+ function r1064Begin(opt,entry,play){
+  const key=stem(opt?.id||entry?.id);if(!key)return opt;
+  let o={...opt};
+  if(SECTIONED.has(key)&&!cfg(key).next&&Number(o.startVerse)>=1&&!((o.source||'auto')==='auto'&&o.content==='arabic')&&(Array.isArray(entry?.verses)||String(entry?.id)==='reading:yasin'))o.onlyVerse=true;
+  start(key,()=>play(o),{r1064:true,section:/:\d+$/.test(String(o.id||entry?.id||''))});
+  return o;
+ }
+ function r1064Ended(id,opt,play){
+  const key=stem(id);if(!run||run.key!==key)return false;
+  const m=/^(reading:[a-z0-9-]+):(\d+)$/.exec(String(id||''));
+  if(m&&run.opt?.section&&next(key)){
+   const nid=m[1]+':'+(Number(m[2])+1);
+   if(window.SukunReadingSourcesR1064?.get?.(nid)){cont(key,()=>play({...opt,id:nid,startVerse:undefined,onlyVerse:undefined}));return true;}
+  }
+  return finish(key);
+ }
+
+ /* Arayüz: her okuyucuya küçük bir satır. */
+ function rowHtml(key){
+  const c=cfg(key),sec=SECTIONED.has(key);
+  return '<div class="r1300Line"><span class="r1300Lbl">🔁 Tekrarla</span>'+
+   '<button type="button" class="sw r1300Sw'+(c.on?' on':'')+'" data-r1300="on" role="switch" aria-checked="'+c.on+'" aria-label="'+(NAMES[key]||'Okuma')+' tekrarla"></button></div>'+
+   '<div class="r1300Count"'+(c.on?'':' hidden')+'><span class="r1300Kez">Kaç kez:</span><button type="button" class="r1300Step" data-r1300="dec" aria-label="Tekrar sayısını azalt">−</button>'+
+   '<input type="number" inputmode="numeric" min="2" max="999" step="1" class="r1300N" aria-label="'+(NAMES[key]||'Okuma')+' tekrar sayısı" value="'+c.n+'">'+
+   '<button type="button" class="r1300Step" data-r1300="inc" aria-label="Tekrar sayısını artır">+</button></div>'+
+   (sec?'<div class="r1300Line"><span class="r1300Lbl">'+(VERSE.has(key)?'⏭ Sonraki âyete otomatik geç':'⏭ Sıradaki bölüme otomatik geç')+'</span><button type="button" class="sw r1300Sw'+(c.next?' on':'')+'" data-r1300="next" role="switch" aria-checked="'+c.next+'" aria-label="Sıradaki bölüme otomatik geç"></button></div>'+
+    '<div class="r1300Hint">'+hint(key,c.next)+'</div>':'')+
+   '<div class="r1300State" aria-live="polite">'+(status[key]||'')+'</div>';
+ }
+ function paintRow(el){
+  const key=el.dataset.key,c=cfg(key),sw=el.querySelector('[data-r1300="on"]');
+  if(!sw){el.innerHTML=rowHtml(key);return;}
+  const set=(b,v)=>{if(!b)return;if(b.classList.contains('on')!==v)b.classList.toggle('on',v);if(b.getAttribute('aria-checked')!==String(v))b.setAttribute('aria-checked',String(v));};
+  set(sw,c.on);set(el.querySelector('[data-r1300="next"]'),c.next);
+  const cnt=el.querySelector('.r1300Count');if(cnt&&cnt.hidden===c.on)cnt.hidden=!c.on;
+  const n=el.querySelector('.r1300N');if(n&&D.activeElement!==n&&n.value!==String(c.n))n.value=String(c.n);
+  const h=el.querySelector('.r1300Hint'),ht=hint(key,c.next);if(h&&h.textContent!==ht)h.textContent=ht;
+ }
+ function paint(){for(const el of D.querySelectorAll('.r1300Rep'))paintRow(el);}
+ const PLACES=[
+  ['vikaye','#hzvProg','after'],['tovbe','#tvProg','afterParent'],['salavat','#dhProg','afterParent'],['seyyid','#seyProg','after'],
+  ['ayetelkursi','#akProg','afterParent'],['feraset','#ferasetSections > progress','after'],
+  ['abese','#surah-abese .r1064-content > .r1064-actions','after'],['tarik','#surah-tarik .r1064-content > .r1064-actions','after'],
+  ['yasin','#r1064YasinBox .r1064-content > .r1064-actions','after'],['@explorer','#r1064ReadingExplorer .r1064-content > .r1064-actions','after']
+ ];
+ function explorerKey(){return stem(D.getElementById('r1064ReadingSelect')?.value||'reading:ayetelkursi');}
+ function mount(){
+  for(const [k,sel,how] of PLACES){
+   const a=D.querySelector(sel);if(!a)continue;
+   const anchor=how==='afterParent'?a.parentElement:a;if(!anchor||!anchor.parentElement)continue;
+   const key=k==='@explorer'?explorerKey():k;
+   let row=anchor.parentElement.querySelector(':scope > .r1300Rep[data-slot="'+k+'"]');
+   if(!row){row=D.createElement('div');row.className='r1300Rep';row.dataset.slot=k;row.dataset.key=key;anchor.after(row);row.innerHTML=rowHtml(key);continue;}
+   if(row.dataset.key!==key){row.dataset.key=key;row.innerHTML=rowHtml(key);continue;}
+   if(row.previousElementSibling!==anchor)anchor.after(row);
+  }
+ }
+ D.addEventListener('click',e=>{
+  const b=e.target.closest?.('.r1300Rep [data-r1300]');if(!b)return;
+  const row=b.closest('.r1300Rep'),key=row.dataset.key,c=cfg(key),a=b.dataset.r1300;
+  if(a==='on')save(key,{on:!c.on});else if(a==='next')save(key,{next:!c.next});
+  else if(a==='inc')save(key,{n:c.n+1});else if(a==='dec')save(key,{n:c.n-1});
+  if(a==='on'&&run&&run.key===key)say(key,!c.on?'🔁 '+run.played+'/'+cfg(key).n:'');
+  try{navigator.vibrate?.(8)}catch(_){}
+ },true);
+ D.addEventListener('change',e=>{
+  const n=e.target.closest?.('.r1300Rep .r1300N');
+  if(n){save(n.closest('.r1300Rep').dataset.key,{n:clamp(n.value)});return;}
+  if(e.target.id==='r1064ReadingSelect')setTimeout(mount,0);
+ },true);
+ /* Isınmayı önlemek için gövde gözlemcisi yok: kutu açılınca ve açılışta yerleştirilir. */
+ D.addEventListener('toggle',e=>{if(e.target?.open&&e.target.closest?.('#zmgOkumalar,#r1100ReadingDialog,.r1064-reading')){mount();setTimeout(mount,350);}},true);
+ const start0=()=>{mount();setTimeout(mount,1500);setTimeout(mount,5000);};
+ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start0,{once:true});else start0();
+ window.SukunOkumaTekrar=Object.freeze({version:'r1300',cfg,set:save,next,start,finish,cont,cancel,r1064Begin,r1064Ended,mount,snapshot:()=>({run:run?{key:run.key,played:run.played}:null,pending:!!timer})});
+})();
+/* r1300: telefonda Türkçe/Arapça okuma sesi yoksa kurulum yolunu göster.
+   Android uygulamasında doğrudan telefonun metin okuma ayarlarını açar; tarayıcıda yolu tarif eder. */
+(()=>{
+ 'use strict';
+ if(window.SukunDeviceVoice)return;
+ const D=document;let card=null,last=0;
+ const native=()=>window.SukunPhoneVoice||null;
+ const name=l=>l==='ar'?'Arapça':'Türkçe';
+ function has(lang){try{return (speechSynthesis.getVoices()||[]).some(v=>String(v.lang||'').toLowerCase().replace('_','-').startsWith(lang))}catch(_){return false}}
+ function close(){if(card){card.remove();card=null;}}
+ function offer(lang='ar',force=false){
+  if(!force&&Date.now()-last<20000)return;last=Date.now();
+  close();card=D.createElement('div');card.id='r1300VoiceCard';card.setAttribute('role','dialog');card.setAttribute('aria-label',name(lang)+' okuma sesi');
+  const nat=native();
+  card.innerHTML='<b>'+name(lang)+' okuma sesi bulunamadı</b><p>'+(nat
+   ?'Telefonun metin okuma ayarı açılacak. Orada <i>Google Konuşma Hizmetleri → Ses verilerini yükle → '+name(lang)+'</i> seçip indir; sonra «Sesleri yenile»ye dokun. İndirilen ses internetsiz de çalışır.'
+   :'Telefonun Ayarlar → Dil ve giriş → Metin okuma (TTS) → Google Konuşma Hizmetleri → Ses verilerini yükle → <b>'+name(lang)+'</b> yolundan sesi indir; sonra «Sesleri yenile»ye dokun. İndirilen ses internetsiz de çalışır; tarayıcı bağlıyken çevrimiçi sesleri de kullanabilir.')+'</p>'+
+   '<div class="r1300VoiceBtns">'+(nat?'<button type="button" class="btn" data-v="open">Ses paketini aç</button>':'')+'<button type="button" class="btn" data-v="refresh">Sesleri yenile</button><button type="button" class="btn" data-v="close">Kapat</button></div>';
+  card.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;
+   if(b.dataset.v==='open'){try{native()?.install?.(lang)}catch(_){}}
+   else if(b.dataset.v==='refresh'){try{window.SukunVoiceCatalog?.refresh?.()}catch(_){}setTimeout(()=>{if(has(lang)){close();if(typeof toast==='function')toast(name(lang)+' ses hazır ✦');}else if(typeof toast==='function')toast(name(lang)+' ses henüz görünmüyor');},700);}
+   else close();});
+  D.body.append(card);
+ }
+ window.SukunDeviceVoice=Object.freeze({version:'r1300',offer,has,close,open:lang=>offer(lang,true)});
+})();
+</script>
 <script id="sukun-r1299-select-fit">
 (()=>{'use strict';
 // r1299: Berhetiyye taş açılır listeleri — seçili yazı ortada, işlemeli uçların altına girmez;
@@ -6033,7 +6208,7 @@ window.SukunJewelFit=Object.freeze({version:'r1288',scan,explain:el=>last.get(el
 <span>Yalnız virdi oku — açıklama ve giriş bölümünü atla</span>
 <button aria-label="Açıklamayı atla" class="sw on" id="hzvAtla"></button>
 </div>
-<div class="hzvKayitYardim">Her bölümde ▶ yalnız o bölümü okur; 🎙 kendi sesini kaydeder, ⏹ kaydı bitirir. 📖 ile o bölümün okunuşunu ve anlamını açabilirsin; 🗑 kendi kaydını siler. Kayıtlar bu cihazda saklanır.</div>
+<div class="hzvKayitYardim">Her bölümde ▶ o bölümü okur («Sıradaki bölüme otomatik geç» açıksa sona kadar sürer); 🎙 kendi sesini kaydeder, ⏹ kaydı bitirir. 📖 ile o bölümün okunuşunu ve anlamını açabilirsin; 🗑 kendi kaydını siler. Kayıtlar bu cihazda saklanır.</div>
 <div id="hzvKayitOnizleme" hidden style="margin:10px 0;padding:12px;border:1px solid var(--gold);border-radius:12px" role="region" aria-label="Yeni kayıt önizlemesi"></div>
 <div class="tvKisim hzvKisim" id="hzvKisim" style="margin-top:9px"></div>
 <!-- r138: görünüm kulakçığı — okunuş / anlam / ikisi.
@@ -15750,6 +15925,7 @@ function sukunCaptureGlobalStopR1263(code){
 
 let _sukDurduruluyor=false;
 function hardStopAll(){
+  try{window.SukunOkumaTekrar?.cancel()}catch(e){}
   /* ═══ r563 — KESİN DURDURMA KENDİNİ BESLİYORDU ══════════════════════
      İz zinciri şunu gösterdi:
        belge tık dinleyicisi → stopAll → sağlayıcı süpürmesi
@@ -18922,6 +19098,7 @@ function hzvDugmeler(){
   if(s)s.hidden=!HZV.playing;
 }
 function hzvDurdur(){
+  try{window.SukunOkumaTekrar?.cancel()}catch(e){}
   ++HZV_REQUEST;
   try{window.SukunTabOwner?.cancelPending?.('hizb-stop')}catch(e){}
   if(window.SukunReadingAudioR1064?.handles?.('vikaye'))return window.SukunReadingAudioR1064.stop();
@@ -18967,10 +19144,18 @@ function hzvTtsOku(metin,token){
     if(!HZV.zincir||token!==HZV.seq){res(false);return;}
     try{
       if(!('speechSynthesis'in window)||!metin){res(false);return;}
+      /* r1300: sesler Android'de geç yüklenebilir; boş listeyle hemen hata verme. */
+      if(!hzvTtsOku.beklendi&&!(speechSynthesis.getVoices()||[]).length){
+        hzvTtsOku.beklendi=true;
+        let bitti=false;const devam=()=>{if(bitti)return;bitti=true;try{speechSynthesis.removeEventListener?.('voiceschanged',devam)}catch(e){}try{window.SukunVoiceCatalog?.refresh?.()}catch(e){}hzvTtsOku(metin,token).then(res);};
+        try{speechSynthesis.addEventListener?.('voiceschanged',devam)}catch(e){}
+        setTimeout(devam,1500);return;
+      }
       const u=new SpeechSynthesisUtterance(metin);
       try{
         u.lang='tr-TR';
-        if(typeof SPK!=='undefined'&&SPK.voice)u.voice=SPK.voice;
+        const tv=window.SukunVoiceCatalog?.resolve?.('tr')||(typeof SPK!=='undefined'?SPK.voice:null);
+        if(tv&&/^tr(?:[-_]|$)/i.test(tv.lang||''))u.voice=tv;
         if(typeof SPK!=='undefined')u.rate=(SPK.rate||1)*(window.OKUMA_HIZ||1);
         if(typeof spkPitch==='function')u.pitch=spkPitch(.9);
         u.volume=Math.min(1,Math.max(0,((typeof ZVOL==='number'&&isFinite(ZVOL))?ZVOL:1)*(window.okumaSeviyesi?window.okumaSeviyesi():1)));
@@ -18995,6 +19180,7 @@ function hzvGit(hedef,tek=false){
   // Its included recording still has a direct key and can be played in generic mode.
   if(mode!=='auto'&&mode!=='personal'&&!(mode==='generic'&&hedef===0))return r1065LegacyReadingRoute('vikaye',{section:hedef});
   HZV.tek=!!tek;
+  try{window.SukunOkumaTekrar?.start('vikaye',()=>hzvIstek(()=>{hzvGit(hedef,tek);return true;}))}catch(e){}
   const token=(HZV.seq=(HZV.seq||0)+1);
   hzvBekleyenleriCoz(false);
   try{ if(typeof window.sukunTtsCancel==='function')window.sukunTtsCancel('hzv-nav');else speechSynthesis.cancel(); }catch(e){}
@@ -19019,6 +19205,7 @@ async function hzvAdim(token=HZV.seq){
     try{ zikirSonuSes(); }catch(e){}
     try{ zikirTamam('Hizbü’l-Vikâye tamam','koruma virdi bitti ✦'); }catch(e){}
     try{ LOG.touch('hizb','🛡 Hizbü’l-Vikâye'); }catch(e){}
+    try{ window.SukunOkumaTekrar?.finish('vikaye'); }catch(e){}
     return;
   }
   const k=HZV_KISIM[HZV.i];
@@ -19096,7 +19283,7 @@ async function hzvAdim(token=HZV.seq){
         // recording; it must not skip the chapter or fall back to speech.
         if(!completed)continue;
       }
-      if(completed){if(HZV.tek){hzvDurdur();return;}setTimeout(()=>hzvAdim(token),320);return;}
+      if(completed){if(HZV.tek){hzvDurdur();try{window.SukunOkumaTekrar?.finish('vikaye')}catch(e){}return;}setTimeout(()=>hzvAdim(token),320);return;}
       // Kayıt varsa TTS ile gizlice değiştirme; sorunu görünür kıl ve kaydı koru.
       hzvKayitHatasi(generic?'Hazır ses çalınamadı veya kaynak değişti. Lütfen tekrar dene.':'Kendi ses kaydın çalınamadı. Kayıt korunuyor; lütfen tekrar dene.');
       return;
@@ -19114,14 +19301,15 @@ async function hzvAdim(token=HZV.seq){
     if(ok)break;
     if(HZV.paused){while(HZV.paused){if(!await hzvDevamBekle(token))return;}continue;}
     if(++failures>=2){
-      hzvKayitHatasi('Cihaz sesi başlatılamadı. Tekrar denemek için bölümün ▶ düğmesine dokun.');
+      hzvKayitHatasi('Cihaz sesi başlatılamadı. Telefonda Türkçe ses paketi kurulu olmayabilir; aşağıdaki «Ses paketini aç» ile kurup ▶ ile yeniden dene.');
+      try{window.SukunDeviceVoice?.offer?.('tr')}catch(e){}
       return;
     }
     await new Promise(r=>setTimeout(r,180));
   }
   while(HZV.paused){if(!await hzvDevamBekle(token))return;}
   if(!HZV.zincir||token!==HZV.seq)return;
-  if(HZV.zincir&&token===HZV.seq){if(HZV.tek){hzvDurdur();return;}setTimeout(()=>hzvAdim(token),320);}
+  if(HZV.zincir&&token===HZV.seq){if(HZV.tek){hzvDurdur();try{window.SukunOkumaTekrar?.finish('vikaye')}catch(e){}return;}setTimeout(()=>hzvAdim(token),320);}
 }
 function hzvKayitHatasi(message){
   hzvDurdur();
@@ -19153,6 +19341,7 @@ function hzvBasla(){
   return hzvIstek(()=>{
   const token=(HZV.seq=(HZV.seq||0)+1);
   HZV.playing=true; HZV.zincir=true; HZV.paused=false; HZV.i=-1; HZV.tek=false;
+  try{window.SukunOkumaTekrar?.start('vikaye',()=>hzvBasla())}catch(e){}
   window.__hzvPlaying=true;
   hzvDugmeler();
   try{ window.PlaybackController?.sync?.(); }catch(e){}
@@ -19312,7 +19501,7 @@ function hzvKayitDinle(i){
   if(kl)kl.addEventListener('click',e=>{
     const b=e.target.closest('[data-hzv-action]');if(!b||!kl.contains(b))return;
     const i=Number(b.dataset.index);if(!Number.isInteger(i)||i<0||i>=HZV_KISIM.length)return;
-    if(b.dataset.hzvAction==='git'){if(HZV_REC||HZV_REC_BUSY){if(typeof toast==='function')toast('Önce kaydı bitir.');return;}HZV_ACIK_METINLER.add(i);hzvKisimYaz();hzvIstek(()=>{hzvGit(i,true);return true;});}
+    if(b.dataset.hzvAction==='git'){if(HZV_REC||HZV_REC_BUSY){if(typeof toast==='function')toast('Önce kaydı bitir.');return;}HZV_ACIK_METINLER.add(i);hzvKisimYaz();hzvIstek(()=>{hzvGit(i,!(window.SukunOkumaTekrar?.next?.('vikaye')??true));return true;});}
     else if(b.dataset.hzvAction==='kayit'){HZV_ACIK_METINLER.add(i);hzvKisimYaz();hzvKayitCevir(i);}
     else if(b.dataset.hzvAction==='iptal'){HZV_REC_CANCEL?.();}
     else if(b.dataset.hzvAction==='metin'){if(HZV_ACIK_METINLER.has(i))HZV_ACIK_METINLER.delete(i);else HZV_ACIK_METINLER.add(i);hzvKisimYaz();}
@@ -19450,6 +19639,7 @@ window.SukunReadingPolicy=(()=>{
    'tts-failed':['Okuma tamamlanmadı. Aynı parçayı yeniden dene; sonraki bölüm atlanmadı.','Reading did not complete. Retry the same part; the next section was not skipped.']
   };
   const text=(messages[reason]||messages['tts-failed'])[en?1:0];
+  if(reason==='arabic-voice-unavailable'||reason==='turkish-voice-unavailable')try{window.SukunDeviceVoice?.offer?.(reason==='arabic-voice-unavailable'?'ar':'tr')}catch(_){}
   window.SukunVoiceSettings?.notify?.(text);try{window.SukunVoiceSource?.set?.('error',en?'READING UNAVAILABLE':'OKUMA KULLANILAMIYOR',text)}catch(_){}
   return{ok:false,source:'none',blocked:true,reason,message:text};
  }
@@ -19961,6 +20151,7 @@ function arStatusUI(){
     :content==='legacy'?copy('Eski otomatik davranış korunur: önce kendi kaydın, sonra etkin jenerik kayıt. Kayıt yoksa önce uygun Arapça metin ve ses, yoksa önceki Latin okunuş ve Türkçe ses kullanılır.','Legacy automatic behavior is preserved: personal recordings first, then the enabled general archive. If recordings are absent, suitable Arabic text and voice are preferred; otherwise the previous Latin transliteration and Turkish voice are used.')
     :copy('Otomatik kaynak seçiminde yalnız açıkça seçilen özgün metin veya anlamla eşleşen kayıt ve uygun dilde TTS kullanılır. Yanlış dilde geri dönüş yapılmaz.','Automatic source selection uses only recordings matching the explicitly chosen original or meaning, and TTS in the appropriate language. It does not fall back to another language.');
   if(!SPK.arVoice)note+=copy(' Arapça okumak için bir Arapça ses paketi yükle, ardından “Sesleri yenile”ye dokun.',' Install an Arabic voice package, then select Refresh voices.');
+  if(st){let b=document.getElementById('r1300ArInstall');if(!SPK.arVoice&&!b){b=document.createElement('button');b.type='button';b.id='r1300ArInstall';b.className='btn';b.textContent=copy('Arapça ses paketini kur','Install Arabic voice');b.onclick=()=>window.SukunDeviceVoice?.open?.('ar');st.after(b);}else if(SPK.arVoice&&b)b.remove();}
   if(mode==='turkish'&&!SPK.voice)note+=copy(' Cihaz Türkçe ses sunmuyor; Türkçe ses paketi yüklemen gerekiyor.',' No Turkish voice is available; install a Turkish voice package.');
   if(SPK_GENDER){const list=mode==='turkish'?SPK.list:SPK.arList;if(list.length&&!list.some(v=>voiceGender(v)===SPK_GENDER))note+=copy(' Bu dilde seçtiğin cinsiyette olduğu adından tanınan ses yok; mevcut ses korunur. Perde cinsiyet için değiştirilmez.',' No voice of the selected gender is identifiable by name in this language; the current voice is kept. Pitch is not changed to imply gender.');}
   if(nt)nt.textContent=note;
@@ -21279,6 +21470,7 @@ function r1008ZikirReaderHandoff(haric){
   return true;
 }
 function okuyucularDurdur(haric){
+  try{window.SukunOkumaTekrar?.cancel()}catch(e){}
   r1008ZikirReaderHandoff(haric);
   const list=[['feraset',()=>window.SukunFerasetSections?.stop()],['ak',()=>akStop(false)],['tovbe',()=>tovbeStop(false)],['dh',()=>dhStop(false)],
               ['fs',()=>fsStop(false)],['tvk',()=>tvkSeyirStop()],['delail',()=>{ try{dlStop()}catch(e){ DL.playing=false; DL.zincir=false; } }],
@@ -23254,7 +23446,7 @@ async function seyPlayRec(mode='ar'){
   if(!attempt.current())return false;
   attempt.cancelled=true;
   window.__seyPlaying=false; SEY.playing=false; SEY.paused=false; SEY.mode=null;
-  if(ok){ $('#seyProg').textContent='Tamamlandı ✦'; LOG.push({t:Date.now(),dur:60,detail:'🌟 Seyyidü\u2019l-İstiğfar (sesli okuma) ✦'}); }
+  if(ok){ $('#seyProg').textContent='Tamamlandı ✦'; LOG.push({t:Date.now(),dur:60,detail:'🌟 Seyyidü\u2019l-İstiğfar (sesli okuma) ✦'}); try{window.SukunOkumaTekrar?.finish('seyyid')}catch(e){} }
   if(!ok)$('#seyProg').textContent=duaRecFailure('seyyid');
   return ok;
 }
@@ -23271,6 +23463,7 @@ function seyStop(finished){
   const ba=$('#seyArPlay'); if(ba){ba.textContent='🕋 Arapça oku';ba.classList.remove('playing');}
   const bm=$('#seyMeanPlay'); if(bm){bm.textContent='📖 Manasını dinle';bm.classList.remove('playing');}
   const pr=$('#seyProg'); if(pr)pr.textContent=finished?'Tamam ✦':'';
+  try{finished?window.SukunOkumaTekrar?.finish('seyyid'):window.SukunOkumaTekrar?.cancel()}catch(e){}
 }
 function seyPause(){
   if(window.SukunReadingAudioR1064?.handles?.('seyyid'))return window.SukunReadingAudioR1064.pause();
@@ -23308,6 +23501,7 @@ function seyPlay(mode){
   if(SEY.playing && SEY.mode===mode){seyStop();return;}
   /* başka bir mod çalıyorsa önce onu durdur, yenisine geç */
   if(SEY.playing)seyStop();
+  try{window.SukunOkumaTekrar?.start('seyyid',()=>seyPlay(mode))}catch(e){}
   if((mode==='tr'||mode==='ar')&&(DUAREC.has.seyyid||DUAREC.readError?.seyyid))return duaRecStartRequest('seyyid',()=>seyPlayRec(mode));
   if(!('speechSynthesis' in window)){$('#seyProg').textContent='Cihazda seslendirme yok';return;}
   /* Tövbe/Salavât çalıyorsa durdur (tek seslendirme) */
@@ -23513,6 +23707,7 @@ async function tvkSil(i){
 }
 /* ── Uçtan uca okuma: kaydı olan kısım kendi sesinle, olmayan TTS ile ── */
 function tvkSeyirStop(){
+  try{window.SukunOkumaTekrar?.cancel()}catch(e){}
   TVK.startRequest=(TVK.startRequest||0)+1;
   duaRecCancel('tovbe');
   TVK.playing=false;
@@ -23538,7 +23733,8 @@ function tvkSeyirNext(){
     tvkSeyirStop();
     /* r123: tövbeden sonra ne yapılacağı boşta kalıyordu. Berhetiyye'nin
        arınma zikri tam bu ana denk düşüyor — öneriliyor, dayatılmıyor. */
-    try{ tovbeSonrasiOner(); }catch(e){ if(typeof toast==='function')toast('Tövbe tamam ✦'); }
+    let tekrar=false;try{tekrar=window.SukunOkumaTekrar?.finish('tovbe')===true}catch(e){}
+    if(!tekrar)try{ tovbeSonrasiOner(); }catch(e){ if(typeof toast==='function')toast('Tövbe tamam ✦'); }
     return;
   }
   const i=TVK.i; tvkVurgula(i);
@@ -23646,6 +23842,7 @@ function tvkSeyirPlay(admitted=false){
   }
   if(admitted!==true&&window.SukunTabOwner?.run)return tvkStartRequest(()=>tvkSeyirPlay(true));
   okuyucularDurdur('tvk');   /* aynı anda tek okuyucu */
+  try{window.SukunOkumaTekrar?.start('tovbe',()=>tvkSeyirPlay())}catch(e){}
   // Preserve the older whole-prayer recording behind the visible main button.
   if(DUAREC.has.tovbe||DUAREC.readError?.tovbe)return tovbePlayRec();
   const attempt=duaRecBegin('tovbe',()=>{
@@ -23890,7 +24087,7 @@ async function tovbePlayRec(){
   attempt.cancelled=true;
   TV.playing=false;TV.paused=false;TV.recorded=false;tvkBtnTazele();
   window.__tvPlaying=false; $('#tvPlay').textContent='▶ Oku';
-  if(ok){ $('#tvProg').textContent='Tamamlandı ✦'; LOG.push({t:Date.now(),dur:60,detail:'🤲 Nasuh Tövbesi (sesli okuma) ✦'}); }
+  if(ok){ $('#tvProg').textContent='Tamamlandı ✦'; LOG.push({t:Date.now(),dur:60,detail:'🤲 Nasuh Tövbesi (sesli okuma) ✦'}); try{window.SukunOkumaTekrar?.finish('tovbe')}catch(e){} }
   if(!ok)$('#tvProg').textContent=duaRecFailure('tovbe');
   return ok;
 }
@@ -23963,7 +24160,7 @@ async function tvKisimlariCal(){
   $$('#tvText .kisimBlok').forEach(b=>b.classList.remove('okunuyor'));
   attempt.cancelled=true;
   if(bitti){ $('#tvProg').textContent='Tamamlandı ✦';
-    LOG.push({t:Date.now(),dur:90,detail:'🤲 Nasuh Tövbesi (sesli okuma) ✦'}); }
+    LOG.push({t:Date.now(),dur:90,detail:'🤲 Nasuh Tövbesi (sesli okuma) ✦'}); try{window.SukunOkumaTekrar?.finish('tovbe')}catch(e){} }
 }
 function tovbePlay(admitted=false){
   if(admitted!==true&&!TV.playing&&!TV.paused&&window.SukunTabOwner?.run)return tvkStartRequest(()=>tovbePlay(true));
@@ -23981,6 +24178,7 @@ function tovbePlay(admitted=false){
     return;
   }
   TV.kisimMod=false;
+  try{window.SukunOkumaTekrar?.start('tovbe',()=>tovbePlay())}catch(e){}
   if(!ZIKIR_BIRLIKTE)okuyucularDurdur('tovbe');
   else {
     /* Sayaç sürsün: okuyucular durdurulurken zikir otomatiğini koru.
@@ -24032,7 +24230,9 @@ function tovbeStop(finished){
     try{navigator.vibrate&&navigator.vibrate([90,60,90,60,180])}catch(e){}
     TV.qi=0;
     $$('#tvText .tvP').forEach(el=>el.classList.remove('on'));
+    try{window.SukunOkumaTekrar?.finish('tovbe')}catch(e){}
   }else{
+    try{window.SukunOkumaTekrar?.cancel()}catch(e){}
     $('#tvProg').textContent='Bölüm '+(TV.queue.length?Math.min(TV.qi+1,TOVBE_P.length):0)+'/'+TOVBE_P.length;
   }
 }
@@ -24250,7 +24450,7 @@ function akArm(text,ar){
 }
 function akNext(){
   if(!AK.playing||AK.paused)return;
-  if(AK.qi>=AK.queue.length){akClearWatch();akStop(true);return;}
+  if(AK.qi>=AK.queue.length||(AK.tekPi!=null&&AK.queue[AK.qi]&&AK.queue[AK.qi].pi!==AK.tekPi)){akClearWatch();akStop(true);return;}
   const it=AK.queue[AK.qi];
   akHi(it.pi);
   try{speechSynthesis.cancel()}catch(e){}
@@ -24295,7 +24495,7 @@ async function akPlayRec(){
   if(!attempt.current())return false;
   attempt.cancelled=true;
   window.__akPlaying=false; $('#akPlay').textContent='▶ Oku';
-  if(ok){ $('#akProg').textContent='Tamamlandı ✦'; LOG.push({t:Date.now(),dur:60,detail:'🛡 Âyetü\u2019l-Kürsî (sesli okuma) ✦'}); }
+  if(ok){ $('#akProg').textContent='Tamamlandı ✦'; LOG.push({t:Date.now(),dur:60,detail:'🛡 Âyetü\u2019l-Kürsî (sesli okuma) ✦'}); try{window.SukunOkumaTekrar?.finish('ayetelkursi')}catch(e){} }
   if(!ok)$('#akProg').textContent=duaRecFailure('ak');
   return ok;
 }
@@ -24305,6 +24505,7 @@ function akPlay(){
   /* Duraklatılmış kendi okumamıza devam ediyorsak kuyruğu iptal etme;
      yalnız baştan başlarken diğer okuyucuları sustur. */
   if(!AK.paused) okuyucularDurdur('ak');
+  if(!AK.playing&&!AK.paused){const q0=AK.qi||0,t0=AK.tekPi??null;try{window.SukunOkumaTekrar?.start('ayetelkursi',()=>{AK.qi=q0;AK.tekPi=t0;akPlay();})}catch(e){}}
   if(duaRecAvailable('ak')&&!AK.playing){ akPlayRec(); return; }
   if(!('speechSynthesis' in window)){$('#akProg').textContent='Cihazda seslendirme yok';return;}
   if(!SPK.list.length&&!SPK.arList.length){$('#akProg').textContent='Cihazda ses bulunamadı';return;}
@@ -24348,9 +24549,12 @@ function akStop(finished){
     $('#akProg').textContent='Tamamlandı ✦';
     LOG.push({t:Date.now(),dur:Math.max(60,AK.qi*6),detail:'🛡 Âyetü\u2019l-Kürsî okundu ✦'});
     try{navigator.vibrate&&navigator.vibrate([90,60,90,60,180])}catch(e){}
-    AK.qi=0;
+    AK.qi=0; AK.tekPi=null;
     $$('#akText .fsStep').forEach(el=>el.classList.remove('on'));
+    try{window.SukunOkumaTekrar?.finish('ayetelkursi')}catch(e){}
   }else{
+    try{window.SukunOkumaTekrar?.cancel()}catch(e){}
+    AK.tekPi=null;
     const cur=(AK.queue.length&&AK.queue[Math.min(AK.qi,AK.queue.length-1)])?AK.queue[Math.min(AK.qi,AK.queue.length-1)].pi+1:0;
     $('#akProg').textContent='Bölüm '+cur+'/'+AYETULKURSI.length;
   }
@@ -24365,6 +24569,7 @@ function akInit(){
     if(!AK.queue.length)akQueue();
     const qi=AK.queue.findIndex(x=>x.pi===pi);
     AK.qi=qi<0?0:qi;
+    AK.tekPi=(window.SukunOkumaTekrar?.next?.('ayetelkursi')??true)?null:pi;
     AK.paused=false;
     if(AK.playing)akNext(); else akPlay();
   });
@@ -24986,6 +25191,7 @@ function svkGostergeKapat(kapsayici){
   if(typeof tvkBtnTazele==='function')tvkBtnTazele();
 }
 function svkKisimDurdur(){
+  try{window.SukunOkumaTekrar?.cancel()}catch(e){}
   TVK.startRequest=(TVK.startRequest||0)+1;
   SVK.zincir=false;                      /* r105: sıralı devamı kes */
   const o=SVK.okunan; SVK.okunan=null;
@@ -25009,7 +25215,9 @@ async function svkKisimOku(ki,dizi,keyFn,hasObj,kapsayici,devam,admitted=false){
        kurulmalı; önce kurulursa kendi zincirimizi ilk adımda silmiş
        oluruz. */
     if(okuyucularDurdur)okuyucularDurdur();
-    SVK.zincir=true;
+    const svkAnahtar=kapsayici==='#dhText'?'salavat':'tovbe';
+    SVK.zincir=(window.SukunOkumaTekrar?.next?.(svkAnahtar)??true);
+    try{window.SukunOkumaTekrar?.start(svkAnahtar,()=>svkKisimOku(ki,dizi,keyFn,hasObj,kapsayici))}catch(e){}
     /* ⚠ r114: ANDROID'DE ZİNCİRİN SÜRMESİ İÇİN ŞART.
        Çubuktaki «Oku» yolu (tovbePlay/tvkSeyirPlay) SesCapa.start()
        çağırıyordu, METİN yolu çağırmıyordu. SesCapa sessiz ve döngüsel
@@ -25051,6 +25259,7 @@ async function svkKisimOku(ki,dizi,keyFn,hasObj,kapsayici,devam,admitted=false){
     SVK.zincir=false;
     svkDugmeTazele(kapsayici);
     svkGostergeKapat(kapsayici);
+    try{window.SukunOkumaTekrar?.finish(kapsayici==='#dhText'?'salavat':'tovbe')}catch(e){}
   };
   if(hasObj[ki]||recordingState.readError?.[ki]||duaGenericKnown(keyFn(ki))){
     const read=await duaReadSource(recordingState,ki,keyFn(ki),current);
@@ -25345,7 +25554,7 @@ async function dhKisimlariCal(){
   $('#dhPlay').textContent='▶ Oku';
   attempt.cancelled=true;
   if(bitti){ $('#dhProg').textContent='Tamamlandı ✦';
-    LOG.push({t:Date.now(),dur:90,detail:'🕌 Salavât-ı Şerife (sesli okuma) ✦'}); }
+    LOG.push({t:Date.now(),dur:90,detail:'🕌 Salavât-ı Şerife (sesli okuma) ✦'}); try{window.SukunOkumaTekrar?.finish('salavat')}catch(e){} }
   return caldi;
 }
 async function dhPlayRec(){
@@ -25358,7 +25567,7 @@ async function dhPlayRec(){
   attempt.cancelled=true;
   DH.playing=false;DH.paused=false;DH.recorded=false;
   window.__dhPlaying=false; $('#dhPlay').textContent='▶ Oku';
-  if(ok){ $('#dhProg').textContent='Tamamlandı ✦'; LOG.push({t:Date.now(),dur:60,detail:'🕌 Salavât-ı Şerife (sesli okuma) ✦'}); }
+  if(ok){ $('#dhProg').textContent='Tamamlandı ✦'; LOG.push({t:Date.now(),dur:60,detail:'🕌 Salavât-ı Şerife (sesli okuma) ✦'}); try{window.SukunOkumaTekrar?.finish('salavat')}catch(e){} }
   if(!ok)$('#dhProg').textContent=duaRecFailure('salavat');
   return ok;
 }
@@ -25379,6 +25588,7 @@ function dhPlay(admitted=false){
     return;
   }
   DH.kisimMod=false;
+  try{window.SukunOkumaTekrar?.start('salavat',()=>dhPlay())}catch(e){}
   if(!ZIKIR_BIRLIKTE)okuyucularDurdur('dh');
   else {
     /* Sayaç sürsün: okuyucular durdurulurken zikir otomatiğini koru.
@@ -25434,7 +25644,9 @@ function dhStop(finished){
     try{navigator.vibrate&&navigator.vibrate([90,60,90,60,180])}catch(e){}
     DH.qi=0;
     $$('#dhText .tvP').forEach(el=>el.classList.remove('on'));
+    try{window.SukunOkumaTekrar?.finish('salavat')}catch(e){}
   }else{
+    try{window.SukunOkumaTekrar?.cancel()}catch(e){}
     $('#dhProg').textContent='Bölüm '+(DH.queue.length?Math.min(DH.qi+1,SALAVAT_P.length):0)+'/'+SALAVAT_P.length;
   }
 }
@@ -29659,7 +29871,7 @@ async function fsPlayRec(){
   if(!attempt.current())return false;
   attempt.cancelled=true;
   window.__fsPlaying=false; $('#fsPlay').textContent='▶ Sesli oku';
-  if(ok){ LOG.push({t:Date.now(),dur:90,detail:'📖 Fâtiha Seyri (sesli okuma) ✦'}); }
+  if(ok){ LOG.push({t:Date.now(),dur:90,detail:'📖 Fâtiha Seyri (sesli okuma) ✦'}); try{window.SukunOkumaTekrar?.finish('fatiha')}catch(e){} }
   if(!ok&&typeof toast==='function')toast(duaRecFailure('fatiha'));
   return ok;
 }
@@ -29669,6 +29881,7 @@ function fsPlay(){
   /* Duraklatılmış kendi okumamıza devam ediyorsak kuyruğu iptal etme;
      yalnız baştan başlarken diğer okuyucuları sustur. */
   if(!FS.paused) okuyucularDurdur('fs');
+  if(!FS.playing&&!FS.paused){try{window.SukunOkumaTekrar?.start('fatiha',()=>fsPlay())}catch(e){}}
   if(duaRecAvailable('fatiha')&&!FS.playing){ fsPlayRec(); return; }
   if(!('speechSynthesis' in window)){$('#fsPlay').textContent='Cihazda seslendirme yok';return;}
   try{tovbeStop()}catch(e){} try{dhStop()}catch(e){} try{if(window.__akPlaying)akStop()}catch(e){} try{if(window.__seyPlaying)seyStop()}catch(e){}
@@ -29692,6 +29905,7 @@ function fsStop(finished){
   try{speechSynthesis.cancel()}catch(e){}
   const b=$('#fsPlay'); if(b)b.textContent='▶ Sesli oku';
   $$('#fsList .fsStep').forEach(el=>el.classList.remove('on'));
+  try{finished?setTimeout(()=>window.SukunOkumaTekrar?.finish('fatiha'),0):window.SukunOkumaTekrar?.cancel()}catch(e){}
   if(finished){ FS.qi=0; try{LOG.push({t:Date.now(),dur:Math.max(60,FS.queue.length*4),detail:'📖 Fâtiha Seyri sesli okundu ✦'})}catch(e){} try{navigator.vibrate&&navigator.vibrate([80,50,80,50,160])}catch(e){} }
 }
 /* ── Vird Defteri — kullanıcı tertibi ── */
@@ -84618,7 +84832,7 @@ discoveryTimer=setTimeout(()=>{discovery?.disconnect();discovery=null;},15000);q
 <script src="./assets/runtime/reading-sources-r1064.js?v=r1299" integrity="sha256-y5BnttJA1heirUMoej9qyiGgzRk8F7oCvdzgh+6BHi4=" crossorigin="anonymous"></script>
 <script src="./assets/runtime/bundled-arabic-r1065.js?v=r1299" crossorigin="anonymous" integrity="sha256-eMDQ9c/b6rLNNLgYoKoupbOuLe6+rTUL0JiDfJE9bHg="></script>
 <script src="./assets/runtime/yasin-timing-r1067.js?v=r1299" crossorigin="anonymous" integrity="sha256-bQLBHxDz+uOwqT4/8HEQPR8ChCy2UcqAWZy7tTAp6Y4="></script>
-<script src="./assets/runtime/reading-audio-r1064.js?v=r1299" integrity="sha256-AHKE3MQUiQVAVZigoEiTi08huDrEAbi6iCX9l/Wl2/0=" crossorigin="anonymous"></script>
+<script src="./assets/runtime/reading-audio-r1064.js?v=r1299" integrity="sha256-IFLGpgxPShQ+mVXJW9DLKhxerYydk/NqK+cMmHSyd4w=" crossorigin="anonymous"></script>
 <script src="./assets/runtime/navigation-r1066.js?v=r1299" crossorigin="anonymous" integrity="sha256-/O4bKZRdWilLlmAEfYA8YV9uMJpbvp3agN8uPygPWsY="></script>
 <script src="./assets/runtime/reading-ui-r1064.js?v=r1299" integrity="sha256-8Zj1P+SBBXFogAYUf8nRY8ld0JC71ww4MvkrnztSR9g=" crossorigin="anonymous"></script>
 <script src="./assets/runtime/delail-recorded-r1128.js?v=r1299" crossorigin="anonymous" integrity="sha256-yQHHwRb5x+UIPn3bCge2uPM9aH2NNXHPFHsBkkUuTwo="></script>
@@ -85562,4 +85776,4 @@ html[data-r853-berhet="1"] body #berhetSeyir>summary.r168Head>b{
 <script src="./assets/runtime/current-timing-r1227.js?v=r1299" integrity="sha256-mr2WKay9ZKHA2iWOm12wPfyEQNlcMjOm9UYjq0JKKhI="></script>
 
 <link rel="stylesheet" href="./css/feraset-sections-r1258.css?v=r1299" integrity="sha256-6hdTzwHeNizyZgg0CiIg1X89l6HI0zaXEjEIF/eUlNc=">
-<script src="./assets/runtime/feraset-sections-r1258.js?v=r1299" integrity="sha256-gxmtDHxC/ipR9Xpt+fVrcUFa56ZZm+hL5LZAbFgdiOo="></script>
+<script src="./assets/runtime/feraset-sections-r1258.js?v=r1299" integrity="sha256-J6bC5raVjlTYkjgoJaZgjckVuiIGLzAmkTybX/YW0R8="></script>

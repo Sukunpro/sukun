@@ -90,6 +90,12 @@ final class NoticeChannel {
             case "calls-settings":
                 CallQuiet.openSettings(activity);
                 break;
+            case "tts-settings":
+                DeviceVoice.open(activity, false);
+                break;
+            case "tts-install":
+                DeviceVoice.open(activity, true);
+                break;
             case "post":
                 Notices.postNow(activity, message.optJSONObject("item"));
                 break;
