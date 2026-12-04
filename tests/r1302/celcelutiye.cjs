@@ -1,0 +1,33 @@
+'use strict';
+// r1302: Celcelûtiye — Arapça, okunuş ve meal katmanları; cihaz sesiyle okuma.
+const path=require('path'),fs=require('fs'),assert=require('assert/strict');
+const {fixture}=require('../r1064/browser-fixture.cjs');
+const root=path.resolve(process.argv[2]||'.'),out=path.resolve(process.argv[3]||'/tmp/r1302/report.json');
+fs.mkdirSync(path.dirname(out),{recursive:true});
+const report={checks:[],limitations:['Disposable Chromium; controlled device speech. No physical Android audio.']};
+const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
+(async()=>{try{
+ f=await fixture(root,{width:390,height:900,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});const p=f.page;
+ await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();window.SukunDiscoveryR1158?.open?.('okumalar',document.querySelector('[data-discovery=okumalar]'));});
+ await p.waitForTimeout(500);await p.evaluate(()=>{document.getElementById('celBox').open=true});await p.waitForTimeout(500);
+ const ui=await p.evaluate(()=>{const b=document.getElementById('celBox');return{inOkumalar:!!b.closest('#zmgOkumalar'),beyit:b.querySelectorAll('.celBeyit').length,ar:b.querySelectorAll('.celAr[dir=rtl]').length,ok:b.querySelectorAll('.celOk').length,meal:b.querySelectorAll('.celMeal').length,rep:!!b.querySelector('.r1300Rep[data-key="celcelutiye"]'),first:b.querySelector('.celAr').textContent.slice(0,20),last:b.querySelectorAll('.celOk')[100].textContent.slice(0,20)}});
+ assert(ui.inOkumalar);assert.equal(ui.beyit,101);assert.equal(ui.ar,101);assert.equal(ui.ok,101);assert.equal(ui.meal,101);assert(ui.rep);assert(/^Makâlu/.test(ui.last));
+ ok('101 beyit, her beyitte Arapça + okunuş + meal; tekrar satırı',ui);
+ await p.evaluate(()=>{SukunOkumaTekrar.set('celcelutiye',{on:false,next:false});window.__r1064SpeechFixture.reset();window.__r1064SpeechFixture.setAuto(true);const s=document.getElementById('celMode');s.value='arMeal';s.dispatchEvent(new Event('change'));});
+ await p.locator('#celList [data-cel="3"]').click();
+ await p.waitForFunction(()=>window.__r1064SpeechFixture.log.length>=2&&!SukunCelcelutiye.snapshot().playing,null,{timeout:15000});await p.waitForTimeout(600);
+ const one=await p.evaluate(()=>window.__r1064SpeechFixture.log.map(x=>({lang:x.lang,t:x.text.slice(0,24)})));
+ assert.equal(one.length,2);assert(/^ar/i.test(one[0].lang));assert(/^tr/i.test(one[1].lang));
+ ok('Arapça + meal: bir beyitte önce Arapça ses, sonra Türkçe meal; geçiş kapalı tek beyit',one);
+ await p.evaluate(()=>{SukunOkumaTekrar.set('celcelutiye',{on:true,n:2,next:true});window.__r1064SpeechFixture.reset();const s=document.getElementById('celMode');s.value='ok';s.dispatchEvent(new Event('change'));});
+ await p.locator('#celList [data-cel="99"]').click();
+ await p.waitForFunction(()=>window.__r1064SpeechFixture.log.length>=4&&!SukunCelcelutiye.snapshot().playing&&!SukunOkumaTekrar.snapshot().pending,null,{timeout:20000});await p.waitForTimeout(1800);
+ const two=await p.evaluate(()=>window.__r1064SpeechFixture.log.map(x=>({lang:x.lang,t:x.text.slice(0,20)})));
+ assert.equal(two.length,4,JSON.stringify(two));assert(two.every(x=>/^tr/i.test(x.lang)));
+ ok('Okunuş + geçiş açık + 2 tekrar: son iki beyit iki kez Türkçe sesle',two);
+ await p.evaluate(()=>{const c=document.querySelector('[data-cel-show="ok"]');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))});
+ const hidden=await p.evaluate(()=>getComputedStyle(document.querySelector('.celOk')).display);assert.equal(hidden,'none');
+ ok('Katman göster/gizle',{okDisplay:hidden});
+ await p.locator('#celList .celBeyit').first().scrollIntoViewIfNeeded();await p.screenshot({path:path.join(path.dirname(out),'cel.png')});
+ assert.deepEqual(f.errors,[]);
+}catch(e){report.fatal=e.stack;process.exitCode=1}finally{if(f)await f.close();report.total=report.checks.length;report.allPassed=!report.fatal;fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({total:report.total,allPassed:report.allPassed,fatal:report.fatal?.slice(0,800)}))}})();
