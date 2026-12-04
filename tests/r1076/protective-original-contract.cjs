@@ -160,6 +160,15 @@ if(require.main===module)(async()=>{
   const h=fixture();assert.equal(await h.begin(),true);await h.advance(3600000);assert.equal(h.c.r838EarnedRepeats(h.c._r476Hidden),0);
   assert.equal(h.a.plays,1);assert.deepEqual([h.c.Z.count,h.c.Z.total],[11,47]);
  });
+ // r1299: Namaz Sonrası Tesbihatı → Âyetü'l-Kürsî gibi uzun okumalar kilitte asıl kayıtla sürer;
+ // kısa kayıtlar ve isim zikirleri engelli kalır.
+ await test('r1299 long tesbih recitation (Âyetü’l-Kürsî) admits hidden original',async()=>{
+  const h=fixture({cat:'tesbih',index:4,duration:60,hidden:true});assert.equal(await h.begin(),true);
+  assert.equal(h.c._r476Hidden.nativeOriginal,true);assert.equal(h.c._r476Hidden.cycleMs,60000);assert.equal(h.holds.length,0);
+ });
+ for(const options of [{cat:'tesbih',index:0,duration:4},{cat:'esma',duration:60},{cat:'berhet',duration:60},{cat:'terkip',duration:60}])await test('r1299 short or name dhikr stays blocked when hidden: '+describe(options),async()=>{
+  const h=fixture({...options,hidden:true});assert.equal(await h.begin(),false);assert.equal(h.holds[0]?.code,'native-format-unavailable');
+ });
  const report={suite:'r1076 protective original admission, preparation deadline and exact native media ledger',source:path.join(root,'index.html'),scope:'Production functions with controlled metadata, storage/FX readiness, timers and native-media leaves. No physical Android lock or audibility claim.',passed:results.filter(x=>x.passed).length,total:results.length,results};
  console.log(JSON.stringify(report,null,2));if(report.passed!==report.total)process.exitCode=1;
 })().catch(error=>{console.error(error);process.exitCode=1;});
