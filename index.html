@@ -5302,7 +5302,7 @@ window.SukunQuiet=Object.freeze({version:'r1295',active:()=>quiet,openNotices,as
  function build(){
   const host=$('hzvDevrulAlaSources');if(!host||$('hzaPanel'))return;
   const note=host.querySelector(':scope > div');if(note)note.textContent='Asıl Arapça metin aşağıda; telefonun Arapça sesiyle okunur. Aşağıdaki 13 bentlik derleme bu metinle eşleşmez.';
-  const p=D.createElement('div');p.id='hzaPanel';
+  const p=D.createElement('div');p.id='hzaPanel';p.setAttribute('data-noi18n','');
   p.innerHTML='<div class="zBtns"><button class="btn" id="hzaOku" type="button">▶ Arapça oku</button><button class="btn" id="hzaDurakla" type="button" hidden>⏸ Duraklat</button><button class="btn" id="hzaDur" type="button" hidden>■ Durdur</button></div>'+
    '<div id="hzaProg" class="hzaProg">Hazır</div>'+
    '<div class="hzaNot">Telefonun Arapça sesi okur; ses paketi indirildiyse internetsiz çalışır. 33 bent ve kapanış duası. Harekeli metin Tarîkatü’l-Arûsiyye (taqwa.sg) nüshasından aktarıldı; Naqshbandi nüshasıyla karşılaştırıldı.</div>'+
@@ -5399,7 +5399,7 @@ window.SukunQuiet=Object.freeze({version:'r1295',active:()=>quiet,openNotices,as
  function build(){
   if($('celBox'))return;
   const body=$('zmgOkumalar')?.querySelector(':scope > .zMegaBody');if(!body)return;
-  const box=D.createElement('details');box.id='celBox';box.className='jEd r747-surface';box.style.marginTop='10px';
+  const box=D.createElement('details');box.id='celBox';box.className='jEd r747-surface';box.setAttribute('data-noi18n','');box.style.marginTop='10px';
   box.innerHTML='<summary><span class="ico" data-ico="book"></span> Celcelûtiye Kasîdesi — Arapça, okunuş, meal</summary>'+
    '<div class="zYonerge">Hz. Ali\'ye nispet edilen kasîde: '+B.length+' beyit. Her beyitte Arapça metin, Latin okunuş ve Türkçe meal var. Okuma telefonun sesiyle yapılır; ses paketi indirildiyse internetsiz çalışır.</div>'+
    '<label class="celMode">Dinlenecek: <select id="celMode" aria-label="Celcelûtiye dinlenecek içerik">'+Object.entries(MODES).map(([k,v])=>'<option value="'+k+'"'+(k===mode?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
