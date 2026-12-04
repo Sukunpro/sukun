@@ -27,10 +27,12 @@ def android_shell(source: bytes) -> bytes:
     script = Path(__file__).with_name('export-android.js').read_text('utf-8')
     playback = Path(__file__).with_name('playback-android.js').read_text('utf-8')
     notices = Path(__file__).with_name('notices-android.js').read_text('utf-8')
-    if any('</script' in part.lower() for part in (script, playback, notices)):
+    speech = Path(__file__).with_name('speech-android.js').read_text('utf-8')
+    if any('</script' in part.lower() for part in (script, playback, notices, speech)):
         raise ValueError('Unexpected closing tag inside Android script')
     header = (f'<head>\n<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{POLICY}">'
               f'\n<script id="sukun-android-export">{script}</script>\n'
+              f'<script id="sukun-android-speech">{speech}</script>\n'
               f'<script id="sukun-android-playback">{playback}</script>\n'
               f'<script id="sukun-android-notices">{notices}</script>\n'
               '<style>#r1095ImagePack,#r1213AudioPack,#r1165FooterUpdate{display:none!important}</style>')

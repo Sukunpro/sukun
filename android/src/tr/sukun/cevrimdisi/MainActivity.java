@@ -46,6 +46,7 @@ public final class MainActivity extends Activity {
     private ExportChannel exports;
     private PlaybackChannel playback;
     private NoticeChannel notices;
+    private SpeechChannel speech;
     private boolean askingNotices;
     private ServiceWorkerController workerController;
     private View fullScreen;
@@ -121,6 +122,7 @@ public final class MainActivity extends Activity {
         exports = new ExportChannel(this);
         playback = new PlaybackChannel(this);
         notices = new NoticeChannel(this);
+        speech = new SpeechChannel(this);
         // Keep the page's renderer as important as the app while the screen is off, so a
         // session that keeps the app in the foreground does not lose its renderer first.
         page.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
@@ -174,6 +176,7 @@ public final class MainActivity extends Activity {
             exports.disconnected();
             playback.disconnected();
             notices.disconnected();
+            speech.disconnected();
         }
         @Override public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
             super.doUpdateVisitedHistory(view, url, isReload);
@@ -186,6 +189,7 @@ public final class MainActivity extends Activity {
                 exports.connect(view);
                 playback.connect(view);
                 notices.connect(view);
+                speech.connect(view);
             }
         }
         @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
@@ -340,6 +344,7 @@ public final class MainActivity extends Activity {
         if (playback != null) playback.disconnected();
         if (exports != null) exports.disconnected();
         if (notices != null) notices.disconnected();
+        if (speech != null) speech.disconnected();
         if (fullScreen != null) exitFullscreen();
         if (page != null) {
             if (page.getParent() instanceof ViewGroup) ((ViewGroup) page.getParent()).removeView(page);
@@ -424,6 +429,7 @@ public final class MainActivity extends Activity {
         if (exports != null) exports.close();
         if (playback != null) playback.close();
         if (notices != null) notices.close();
+        if (speech != null) speech.close();
         if (page != null) {
             if (workerController != null) workerController.setServiceWorkerClient(null);
             if (page.getParent() instanceof ViewGroup) ((ViewGroup) page.getParent()).removeView(page);
