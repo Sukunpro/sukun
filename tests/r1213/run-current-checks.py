@@ -128,6 +128,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1301-hizb-arapca-native', 'tests/r1301/hizb-arapca.cjs'),
     ('r1302-celcelutiye-native', 'tests/r1302/celcelutiye.cjs'),
     ('r1303-phone-speech-native', 'tests/r1303/phone-speech.cjs'),
+    ('r1306-mezcelin-recording-native', 'tests/r1306/mezcelin-recording.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
