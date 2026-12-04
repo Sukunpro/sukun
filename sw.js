@@ -6,7 +6,7 @@
 
 const SURUM = 'r1299';
 const ART_CACHE = 'sukun-art-persistent-v1';
-const CACHE = 'sukun-r1299-bildirim-kisayol-20261204-v1';
+const CACHE = 'sukun-r1299-kilit-kursi-20261204-v1';
 const CACHE_META = './sukun-cache-meta-r1299.json';
 const BUILD_MARKER = './sukun-build-r1299.json';
 const LATEST_MARKER = './sukun-latest.json';
