@@ -4531,7 +4531,8 @@ html[data-r1074-theme="berhet"] body #vakitBox #vkBody .vkRow i:not(#r1297x):not
 @layer sukun-r1280-priority{html[data-r1074-theme="berhet"] body[data-r1290-tef] #r920Practice #r1290Chips > :is(span,button):not([hidden]):not(#r1297x):not(#r1297y):not(#r1297z){border:1.5px solid #f6d77a!important;border-image:none!important;border-radius:999px!important;background:linear-gradient(180deg,#1c1607e6,#0b0a05eb)!important;color:#fff1c2!important;box-shadow:0 0 6px #ffd84d,0 0 14px #ffcf3a99,inset 0 0 6px #ffd84d55!important;text-shadow:0 0 6px #ffd84d88,0 1px 2px #000c!important;font-weight:600!important}
 html[data-r1074-theme="berhet"] body[data-r1290-tef] #r920Practice #r1290Chips > :is(span,button):not([hidden]):not(#r1297x):not(#r1297y):not(#r1297z):focus-visible{outline:3px solid #fff3b0!important;outline-offset:2px!important}
 html[data-r1074-theme="berhet"] body #r1290Bar > #r1290Exit:not(#r1297x):not(#r1297y):not(#r1297z){border-image-source:url('./assets/berhetiyye-premium/r1133/gem-ruby.webp')!important;--r1133-gem:url('./assets/berhetiyye-premium/r1133/gem-ruby.webp')!important;color:#fff1ec!important}}
-@layer sukun-r1280-priority{html[data-r1074-theme="berhet"] body summary[data-r1288-jewel]:not(#r1299x):not(#r1299y){white-space:nowrap!important;text-align:center!important;overflow:hidden!important}
+@layer sukun-r1280-priority{html[data-r1074-theme="berhet"] body #zmgOkumalar summary[data-r1288-jewel]:not(#r1299x):not(#r1299y){text-align:center!important}
+html[data-r1074-theme="berhet"] body #zmgOkumalar summary[data-r1288-jewel] > .r1299T:not(#r1299x){white-space:nowrap!important}
 html[data-r1074-theme="berhet"] body summary[data-r1288-jewel] > .r1299Sub:not(#r1299x){display:block!important;margin-top:2px!important;font-size:.74em!important;font-weight:500!important;line-height:1.25!important;opacity:.88!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}
 @layer sukun-r1280-priority{html[data-r1074-theme="berhet"] body[data-r1290-tef] #r1290Dock:not(#r1297x):not(#r1297y):not(#r1297z){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 10px!important;width:min(100%,520px)!important}
 html[data-r1074-theme="berhet"] body[data-r1290-tef] #r1290Dock > button:not([hidden]):not(#r1297x):not(#r1297y):not(#r1297z){flex-direction:row!important;gap:6px!important;min-height:56px!important;height:56px!important;padding:2px 34px!important;border-image-width:29% 30px!important;font-size:clamp(13px,3.8vw,15px)!important;white-space:normal!important}
@@ -5048,9 +5049,10 @@ function fit(sel){
 // r1299: Taş başlıklar (açılır bölüm başlıkları) alt satıra kaymaz: " — " sonrası ince bir
 // alt satır olur, başlık tek satırda kalır; sığmazsa taş çerçeve değil yazı küçülür.
 const SUB=/\s+[—–]\s+/;
-function splitTitles(root){if(!berhet())return;for(const s of (root||D).querySelectorAll('summary[data-r1288-jewel]')){if(s.querySelector(':scope > .r1299Sub'))continue;
- for(const n of [...s.childNodes]){if(n.nodeType!==3)continue;const m=SUB.exec(n.data);if(!m)continue;const head=n.data.slice(0,m.index),tail=n.data.slice(m.index+m[0].length);
-  const t=D.createElement('span');t.className='r1299T';t.textContent=head;const sub=D.createElement('small');sub.className='r1299Sub';sub.textContent=tail;n.replaceWith(t,sub);break}}}
+function splitTitles(root){if(!berhet())return;for(const s of (root||D).querySelectorAll('#zmgOkumalar summary[data-r1288-jewel]')){if(s.querySelector(':scope > .r1299T'))continue;
+ for(const n of [...s.childNodes]){if(n.nodeType!==3||!n.data.trim())continue;const m=SUB.exec(n.data);const t=D.createElement('span');t.className='r1299T';
+  if(!m){t.textContent=n.data.trim();n.replaceWith(t);break}
+  t.textContent=n.data.slice(0,m.index).trim();const sub=D.createElement('small');sub.className='r1299Sub';sub.textContent=n.data.slice(m.index+m[0].length).trim();n.replaceWith(t,sub);break}}}
 function run(){raf=0;const list=q.size?[...q]:[...D.querySelectorAll('select')];q.clear();for(const s of list)try{fit(s)}catch(_){}try{splitTitles()}catch(_){}}
 const later=s=>{if(s)q.add(s);if(!raf)raf=requestAnimationFrame(run)};
 const ro='ResizeObserver' in window?new ResizeObserver(es=>{for(const e of es)later(e.target)}):null;
@@ -14256,7 +14258,7 @@ async function r476BeginHidden(allowVisible=false){
   preparedCurrent=()=>prepared.lookupSignature===r1010RecordingLookupSignature(expected)&&(!prepared.recordingKey||prepared.recordingRevision===(typeof REC_DB!=='undefined'?REC_DB.revision?.(prepared.recordingKey)||0:0));
   if(!sourceUrl&&!document.hidden)return false;
   if(prepared.blob&&!prepared.fxReady&&!prepared.cadenceReady){
-   if(r1299LockOriginal(prepared)){
+   if(r1076ProtectiveOriginal(prepared)||document.hidden&&r1299LockOriginal(prepared)){
     prepared.nativeOriginal=true;prepared.unitMediaSec=prepared.durationMs/1000;
     prepared.cycleMs=prepared.durationMs/Math.max(.5,Math.min(2,Number(prepared.playRate)||1));prepared.repeatCycles=1;
    }else{
