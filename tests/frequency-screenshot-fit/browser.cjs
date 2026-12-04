@@ -27,7 +27,7 @@ async function selectFits(selector){const rows=await p.locator(selector).evaluat
    await p.evaluate(l=>I18N.set(l),lang);
    for(const width of [320,393,720,1280]){
     tag=forcedColors+'-'+lang+'-'+width;await p.setViewportSize({width,height:1000});await open('breath');
-    await check('breathing text fits inside carved setting',async()=>{const rows=await geometry('#breathModeGrid .breath-mode-card');assert.equal(rows.length,7);fits(rows,width,34);assert(rows.every(r=>forcedColors==='active'?r.gem==='none':/gem-(sapphire|emerald)/.test(r.gem)));return rows});
+    await check('breathing text fits inside carved setting',async()=>{await p.waitForFunction(()=>[...document.querySelectorAll('#breathModeGrid .breath-mode-card')].filter(n=>n.getClientRects().length).length===7,null,{timeout:4000}).catch(()=>{});const rows=await geometry('#breathModeGrid .breath-mode-card');assert.equal(rows.length,7);fits(rows,width,34);assert(rows.every(r=>forcedColors==='active'?r.gem==='none':/gem-(sapphire|emerald)/.test(r.gem)));return rows});
     await check('breathing keyboard preserves selection and pressed state',async()=>{const b=p.locator('#breathModeGrid .breath-mode-card').nth(1);await b.focus();await b.press('Enter');assert.equal(await b.getAttribute('aria-pressed'),'true');await p.locator('#breathModeGrid .breath-mode-card').first().press('Space');assert.equal(await b.getAttribute('aria-pressed'),'false')});
     await open('guided');
     await check('guided cards fit and match the active material',async()=>{const rows=await geometry('#medScriptGrid .med-script-card');fits(rows,width,34);assert(rows.every(r=>forcedColors==='active'?r.gem==='none':r.gem.includes('gem-sapphire')));return rows});
