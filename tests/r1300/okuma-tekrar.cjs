@@ -35,7 +35,7 @@ let f;
  assert(!rows.find(r=>r.key==='seyyid').next,'bölümsüz okumada geçiş anahtarı olmamalı');
  ok('her okuyucuda tekrar satırı görünür',rows);
  // Arayüz: anahtar ve sayı
- const row=p.locator('#hzvBox .r1300Rep');
+ const row=p.locator('#hzvBox .r1300Rep[data-key="vikaye"]');
  await row.locator('[data-r1300=on]').click();
  await row.locator('.r1300N').fill('2');await row.locator('.r1300N').dispatchEvent('change');
  await row.locator('[data-r1300=next]').click();
