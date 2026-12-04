@@ -179,6 +179,8 @@
  }
  function play(opt={}){
   const entry=w.SukunReadingSourcesR1064?.get?.(opt.id);if(!entry)return Promise.resolve(w.SukunReadingPolicy.unavailable('text-unavailable'));
+  // r1300: tekrar ve sıradaki bölüme geçme anahtarları; yalnız seçenekleri şekillendirir.
+  try{opt=w.SukunOkumaTekrar?.r1064Begin?.(opt,entry,play)||opt}catch(_){}
   const choice=contentOptions(opt);if(choice.content==='original')choice.content='arabic';
   if(choice.content==='legacy'&&choice.source==='arabic')choice.content='arabic';
   // Persist precisely what the user asked this button to read, before capture.
@@ -211,7 +213,7 @@
     // cleared, forced or reclaimed from another tab by this wait.
     return owner.run('listen',foreground,{isCurrent:()=>token===sequence,keepSelection:true,releaseAfter:true});
   })():foreground();}catch(error){task=Promise.reject(error);}
-  ownerPromise=Promise.resolve(task).then(result=>{if(result===false)result={ok:false,cancelled:true,source:'tab-held',reason:'cross-tab-held'};if(token===sequence&&active()){change({phase:result?.ok?'ended':'error',reason:result?.reason||''},'settled');}return result;},()=>{
+  ownerPromise=Promise.resolve(task).then(result=>{if(result===false)result={ok:false,cancelled:true,source:'tab-held',reason:'cross-tab-held'};if(token===sequence&&active()){change({phase:result?.ok?'ended':'error',reason:result?.reason||''},'settled');}if(token===sequence&&result?.ok&&result.reason==='ended')try{w.SukunOkumaTekrar?.r1064Ended?.(entry.id,opt,play)}catch(_){}return result;},()=>{
    // A late rejection from an old lease/arbiter must not stop a newer reader.
    if(token!==sequence)return{ok:false,cancelled:true,reason:'stale-sequence'};
    return failure('tts-failed');
@@ -240,6 +242,7 @@
   return wasActive;
  }
  function stop(reason='stopped'){
+  if(reason!=='superseded')try{w.SukunOkumaTekrar?.cancel?.()}catch(_){}
   const wasActive=retireAttempt(reason);
   change({phase:'idle',reason,sourceKind:'none',verse:0,verseSync:'none',currentTime:null,duration:null},'stop');return wasActive;
  }

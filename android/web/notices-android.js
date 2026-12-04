@@ -501,6 +501,11 @@
     },
     openSettings: () => send('calls-settings')
   })});
+  // r1300: telefonun metin okuma (TTS) ekranları — Türkçe/Arapça çevrimdışı ses paketi kurulumu.
+  Object.defineProperty(window, 'SukunPhoneVoice', {value: Object.freeze({
+    open: () => send('tts-settings'),
+    install: () => send('tts-install')
+  })});
 
   const start = () => { render(); if (document.documentElement.hasAttribute('data-sukun-quiet')) hold(true); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});

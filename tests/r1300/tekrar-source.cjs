@@ -1,0 +1,21 @@
+'use strict';
+// r1300 kaynak sözleşmesi: tekrar/sıradakine geç kancaları ve telefon ses paketi kısayolu.
+const fs=require('fs'),path=require('path'),assert=require('assert/strict');
+const root=path.resolve(__dirname,'../..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const html=read('nero.html'),audio=read('assets/runtime/reading-audio-r1064.js'),feraset=read('assets/runtime/feraset-sections-r1258.js');
+const checks=[];const ok=(name,cond)=>{assert(cond,name);checks.push(name)};
+ok('nero ve index aynı',html===read('index.html'));
+ok('tekrar modülü tek kez',html.split('<script id="sukun-r1300-tekrar">').length===2);
+for(const key of ['vikaye','tovbe','salavat','seyyid','ayetelkursi','fatiha'])ok('finish kancası: '+key,html.includes("SukunOkumaTekrar?.finish('"+key+"')"));
+ok('HZV bölüm ▶ geçiş anahtarına uyar',html.includes("hzvGit(i,!(window.SukunOkumaTekrar?.next?.('vikaye')??true))"));
+ok('svk zinciri anahtara bağlı',html.includes("SVK.zincir=(window.SukunOkumaTekrar?.next?.(svkAnahtar)??true);"));
+ok('genel durdurucular bekleyen tekrarı iptal eder',/function okuyucularDurdur\(haric\)\{\n  try\{window\.SukunOkumaTekrar\?\.cancel\(\)\}/.test(html)&&/function hardStopAll\(\)\{\n  try\{window\.SukunOkumaTekrar\?\.cancel\(\)\}/.test(html));
+ok('HZV sesleri bekler, ses paketi önerir',html.includes('hzvTtsOku.beklendi')&&html.includes("window.SukunDeviceVoice?.offer?.('tr')"));
+ok('r1064 motoru başlangıç/bitiş kancası',audio.includes('r1064Begin?.(opt,entry,play)')&&audio.includes('r1064Ended?.(entry.id,opt,play)')&&audio.includes("if(reason!=='superseded')"));
+ok('Feraset yalnız-bölüm ve kancalar',feraset.includes('async function start(i=0,only=false)')&&feraset.includes('if(only)break;')&&feraset.includes("finish?.('feraset')"));
+const java=read('android/src/tr/sukun/cevrimdisi/DeviceVoice.java'),channel=read('android/src/tr/sukun/cevrimdisi/NoticeChannel.java'),web=read('android/web/notices-android.js');
+ok('Android TTS ekranı',java.includes('ACTION_INSTALL_TTS_DATA')&&java.includes('com.android.settings.TTS_SETTINGS'));
+ok('Kanal tts mesajları',channel.includes('case "tts-settings":')&&channel.includes('case "tts-install":'));
+ok('Sayfa köprüsü',web.includes("'SukunPhoneVoice'")&&web.includes("send('tts-install')"));
+ok('Ses yok uyarısı karta bağlı',html.includes("window.SukunDeviceVoice?.offer?.(reason==='arabic-voice-unavailable'?'ar':'tr')"));
+console.log(JSON.stringify({total:checks.length,passed:checks.length}));
