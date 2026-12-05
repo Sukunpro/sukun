@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');const {fixture,wav}=require('../r1064
  await p.waitForFunction(()=>[...SES.ler].some(a=>a._sukunRecordingKey==='dua:feraset:v2:p25'&&!a.paused&&a.currentTime>.2));
  await p.locator('#ferasetSections > .feraset-controls').getByRole('button',{name:/Duraklat/}).click();
  assert.equal(await p.evaluate(()=>SukunFerasetSections.snapshot().paused),true);
- await p.locator('#ferasetSections > .feraset-controls').getByRole('button',{name:/Sürdür/}).click();
+ await p.locator('#ferasetSections > .feraset-controls').getByRole('button',{name:/Devam ettir/}).click();
  await p.waitForFunction(()=>[...SES.ler].some(a=>a._sukunRecordingKey==='dua:feraset:v2:p26'&&!a.paused),null,{timeout:12000});
  await p.waitForFunction(()=>document.getElementById('ferasetProgress').textContent==='Dua tamamlandı.',null,{timeout:12000});
  assert.equal(await p.evaluate(async()=>skBackupHash(await REC_DB.get('dua:tovbe'))),before);

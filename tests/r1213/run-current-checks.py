@@ -131,6 +131,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1306-mezcelin-recording-native', 'tests/r1306/mezcelin-recording.cjs'),
     ('r1307-mezcelin-cark-native', 'tests/r1307/mezcelin-cark.cjs'),
     ('r1307-celcelutiye-pause-native', 'tests/r1307/celcelutiye-pause.cjs'),
+    ('r1307-evrensel-kontrol-native', 'tests/r1307/evrensel-kontrol.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),

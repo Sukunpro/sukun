@@ -30,12 +30,12 @@ function render(){
  progress.max=parts.length;progress.value=state.playing?state.index:0;
  playButton.disabled=state.active!==null||state.saving||state.playing;
  pauseButton.disabled=!state.playing;
- pauseButton.textContent=state.paused?tr('▶ Sürdür','▶ Resume'):tr('⏸ Duraklat','⏸ Pause');
+ pauseButton.textContent=state.paused?tr('▶ Devam ettir','▶ Resume'):tr('❚❚ Duraklat','❚❚ Pause');
  stopButton.disabled=!state.playing;
  rows.forEach((r,i)=>{
   const active=state.active===i,busy=state.checking||state.active!==null||state.saving;
   r.el.classList.toggle('feraset-active',state.playing&&state.index===i);
-  r.rec.textContent=active?tr('⏹ Durdur ve kaydet','⏹ Stop and save'):state.has[i]?tr('🎙 Yeniden kaydet','🎙 Record again'):tr('🎙 Kaydet','🎙 Record');
+  r.rec.textContent=active?tr('■ Durdur ve kaydet','■ Stop and save'):state.has[i]?tr('🎙 Yeniden kaydet','🎙 Record again'):tr('🎙 Kaydet','🎙 Record');
   r.rec.disabled=state.checking||state.saving||(!active&&state.active!==null);
   r.play.disabled=busy;
   if(r.edit)r.edit.disabled=busy||state.playing;
@@ -142,7 +142,7 @@ function mount(){
  try{parts=REVIEWED_PARTS.map(p=>({...p}));for(const p of parts){try{const saved=w.localStorage.getItem(TEXT_KEY+p.id);if(saved&&saved.trim()&&saved.length<=30000)p.text=saved;}catch(_){}}syncText();}catch(_){return;}
  const panel=d.createElement('div');panel.id='ferasetSections';
  const controls=d.createElement('div');controls.className='feraset-controls';
- playButton=button(tr('▶ Baştan dinle','▶ Play from start'),()=>start(0));pauseButton=button(tr('⏸ Duraklat','⏸ Pause'),pause);stopButton=button(tr('■ Durdur','■ Stop'),()=>stop());
+ playButton=button(tr('▶ Baştan dinle','▶ Play from start'),()=>start(0));pauseButton=button(tr('❚❚ Duraklat','❚❚ Pause'),pause);stopButton=button(tr('■ Durdur','■ Stop'),()=>stop());
  controls.append(playButton,pauseButton,stopButton);panel.append(controls);
  const hint=d.createElement('p');hint.className='zYonerge';hint.textContent=tr('Güncel dua 26 kayıt bölümüne ayrıldı. Metin düzenlemeleri bu cihazda saklanır; sesleri değiştirmez. Önceki 35 bölümün kayıtları ayrı olarak korunur. Bölümler sırayla çalar; eksik kayıtta durur.','Record the text under each heading. Sections play in order using your recordings and stop at a missing section. Other recordings are unchanged.');panel.append(hint);
  status=d.createElement('p');status.id='ferasetProgress';status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
