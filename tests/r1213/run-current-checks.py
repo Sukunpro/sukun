@@ -133,6 +133,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1307-celcelutiye-pause-native', 'tests/r1307/celcelutiye-pause.cjs'),
     ('r1307-evrensel-kontrol-native', 'tests/r1307/evrensel-kontrol.cjs'),
     ('r1308-mezcelin-cark-ekran-native', 'tests/r1308/mezcelin-cark-ekran.cjs'),
+    ('r1309-secim-ortala-native', 'tests/r1309/secim-ortala.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
