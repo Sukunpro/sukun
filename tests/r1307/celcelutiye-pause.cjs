@@ -1,0 +1,37 @@
+'use strict';
+// r1307: Celcelûtiye — çalan beytin düğmesi ⏸/▶ olur; aşağı kaydırınca yüzen Duraklat/Durdur çubuğu.
+const path=require('path'),fs=require('fs'),assert=require('assert/strict');
+const {fixture}=require('../r1064/browser-fixture.cjs');
+const root=path.resolve(process.argv[2]||'.'),out=path.resolve(process.argv[3]||'/tmp/r1307/cel-pause.json');
+fs.mkdirSync(path.dirname(out),{recursive:true});
+const report={checks:[],limitations:['Disposable Chromium; controlled device speech (manual finish).']};
+const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
+(async()=>{try{
+ f=await fixture(root,{width:390,height:900,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});const p=f.page;
+ await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();window.SukunDiscoveryR1158?.open?.('okumalar',document.querySelector('[data-discovery=okumalar]'));});
+ await p.waitForTimeout(500);await p.evaluate(()=>{document.getElementById('celBox').open=true;SukunOkumaTekrar.set('celcelutiye',{on:false,next:true});window.__r1064SpeechFixture.setAuto(false);window.__r1064SpeechFixture.reset();});
+ await p.waitForTimeout(300);
+ await p.locator('#celList [data-cel="40"]').scrollIntoViewIfNeeded();
+ await p.locator('#celList [data-cel="40"]').click();
+ await p.waitForFunction(()=>SukunCelcelutiye.snapshot().playing,null,{timeout:8000});await p.waitForTimeout(500);
+ const playing=await p.evaluate(()=>({btn:document.querySelector('#celList [data-cel="40"]').textContent,aria:document.querySelector('#celList [data-cel="40"]').getAttribute('aria-label'),other:document.querySelector('#celList [data-cel="41"]').textContent,yuzer:!document.getElementById('celYuzer').hidden}));
+ assert.equal(playing.btn,'❚❚');assert.equal(playing.other,'▶');assert.equal(playing.yuzer,true);
+ ok('Çalan beytin düğmesi ⏸; üst düğmeler görünmezken yüzen Duraklat/Durdur çubuğu çıkar',playing);
+ await p.locator('#celList [data-cel="40"]').click();
+ const paused=await p.evaluate(()=>({snap:SukunCelcelutiye.snapshot(),btn:document.querySelector('#celList [data-cel="40"]').textContent,y:document.getElementById('celYDurakla').textContent}));
+ assert.equal(paused.snap.paused,true);assert.equal(paused.snap.playing,true);assert.equal(paused.btn,'▶');assert(/Devam/.test(paused.y));
+ ok('Aynı düğmeye dokununca duraklar (durmaz), düğme ▶ olur',paused);
+ await p.evaluate(()=>window.__r1064SpeechFixture.reset());
+ await p.locator('#celYDurakla').click();
+ await p.waitForFunction(()=>window.__r1064SpeechFixture.log.length>=1,null,{timeout:5000});
+ const resumed=await p.evaluate(()=>({snap:SukunCelcelutiye.snapshot(),btn:document.querySelector('#celList [data-cel="40"]').textContent}));
+ assert.equal(resumed.snap.paused,false);assert.equal(resumed.snap.i,40);assert.equal(resumed.btn,'❚❚');
+ ok('Yüzen çubuktan devam: aynı beyitten sürer',resumed);
+ await p.screenshot({path:path.join(path.dirname(out),'cel-pause.png')});
+ await p.locator('#celYDur').click();
+ const stopped=await p.evaluate(()=>({snap:SukunCelcelutiye.snapshot(),yuzer:document.getElementById('celYuzer').hidden}));
+ assert.equal(stopped.snap.playing,false);assert.equal(stopped.yuzer,true);
+ ok('Durdur: okuma biter, yüzen çubuk gizlenir',stopped);
+ await p.evaluate(()=>window.scrollTo(0,0));
+ assert.deepEqual(f.errors,[]);
+}catch(e){report.fatal=e.stack;process.exitCode=1}finally{if(f)await f.close();report.total=report.checks.length;report.allPassed=!report.fatal;fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({total:report.total,allPassed:report.allPassed,fatal:report.fatal?.slice(0,800)}))}})();

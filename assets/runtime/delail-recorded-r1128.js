@@ -130,9 +130,9 @@
   node('r1128DelailPlay').textContent=copy('Seçili bölümü dinle','Listen to selected section');
   node('r1150DelailAutoNext').checked=autoNext;
   node('r1150DelailAutoLabelText').textContent=copy('Bölüm bitince sıradakine otomatik geç','Automatically continue to the next section');
-  node('r1128DelailPause').textContent=copy('Duraklat','Pause');
-  node('r1128DelailResume').textContent=copy('Sürdür','Resume');
-  node('r1128DelailStop').textContent=copy('Bitir','Finish');
+  node('r1128DelailPause').textContent=copy('❚❚ Duraklat','❚❚ Pause');
+  node('r1128DelailResume').textContent=copy('▶ Devam ettir','▶ Resume');
+  node('r1128DelailStop').textContent=copy('■ Durdur','■ Stop');
   node('r1128DelailScope').textContent=copy('Açılış ve sekiz hizib. Ayrı kapanış kaydı yok; metinle eşzamanlı takip sunulmaz.','Opening and eight hizbs. No separate closing recording; synchronized text following is not provided.');
   const selected=ownDescriptor(select.value),quality=node('r1128DelailSourceWarning');
   quality.textContent=copy(selected?.sourceWarningTr||'',selected?.sourceWarningEn||'');quality.hidden=!quality.textContent;
