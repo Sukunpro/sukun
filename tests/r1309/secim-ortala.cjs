@@ -20,6 +20,11 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
   await p.evaluate(()=>{const b=document.getElementById('r1064ReadingSelect').getBoundingClientRect();window.scrollBy(0,b.top-330)});await p.waitForTimeout(300);
   await p.screenshot({path:path.join(path.dirname(out),`secim-${w}.png`),clip:{x:0,y:280,width:w,height:300}});
   ok(`${w}px: üç seçim kutusu ortalı, metin ve ▼ taşların içinde, taşma yok`,r);
+  /* r1311: dolgu yüksekliğe bağlıyken iki seçim saniyede ~34 kez stil yazıyordu (ısınma). Hepsi açıkken sakin kalmalı. */
+  await p.evaluate(()=>{for(const d of document.querySelectorAll('#tab-zkr details'))d.open=true});await p.waitForTimeout(1500);
+  const mut=await p.evaluate(()=>new Promise(res=>{let n=0;const mo=new MutationObserver(ms=>{for(const m of ms)if(m.target.tagName==='SELECT')n++});mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['style']});setTimeout(()=>{mo.disconnect();res(n)},2500)}));
+  assert(mut<=8,'seçim stilleri durmadan yazılıyor: '+mut);
+  ok(`${w}px: bütün bölümler açıkken seçim kutuları sakin (2,5 sn'de ${mut} stil yazımı)`,{mut});
   assert.deepEqual(f.errors,[]);await f.close();f=null;
  }
 }catch(e){report.fatal=e.stack;process.exitCode=1}finally{if(f)await f.close();report.total=report.checks.length;report.allPassed=!report.fatal;fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({total:report.total,allPassed:report.allPassed,fatal:report.fatal?.slice(0,800)}))}})();
