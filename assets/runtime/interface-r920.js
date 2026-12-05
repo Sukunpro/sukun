@@ -561,7 +561,7 @@ function render(){raf=0;if(document.hidden)return;if(!make())return;const s=view
  const smartActive=!!smartSession,nonReading=smartActive&&!smartSession.reading;
  attr(root,'data-smart-step',smartSession?.stepType||'');
  text($('r920Eyebrow'),mode==='berhet'?(journey?'BERHETİYYE SEYRİ':'BERHETİYYE ZİKRİ'):(mode==='esma'?(journey?'99 ESMÂ SEYRİ':'ESMÂÜ’L-HÜSNÂ'):safe(()=>ZIKIR[mode].n||ZIKIR[mode].t,mode==='terkip'?'ESMÂ TERKİBİ':'ZİKİR')));
- text($('r920ActiveName'),nonReading||mode!=='esma'||/^y[aâ]/i.test(name)?name:'Yâ '+name);text($('r920Arabic'),nonReading?'':it.a||it.ar||'');text($('r920SceneTitle'),nonReading?'':scene?.title||it.m||'');prop($('r920SceneTitle'),'hidden',nonReading||!safe(()=>Z.mean,true));
+ text($('r920ActiveName'),nonReading||mode!=='esma'||/^y[aâ]/i.test(name)?name:'Yâ '+name);safe(()=>window.SukunTerkipAdlari?.bagla?.($('r920ActiveName'),nonReading?'esma':mode,$('r920NameInfo')));text($('r920Arabic'),nonReading?'':it.a||it.ar||'');text($('r920SceneTitle'),nonReading?'':scene?.title||it.m||'');prop($('r920SceneTitle'),'hidden',nonReading||!safe(()=>Z.mean,true));
  const source=window.SukunAudioSourceText;
  text($('r920VoiceSource'),source?.label?.(s)||s.sourceLabel||'Ses kaynağı hazır olduğunda gösterilir');
  attr($('r920VoiceSource'),'title',source?.explanation?.(s)||'');readingSummary(s);
