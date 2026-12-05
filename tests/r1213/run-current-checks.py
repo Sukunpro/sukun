@@ -135,6 +135,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1308-mezcelin-cark-ekran-native', 'tests/r1308/mezcelin-cark-ekran.cjs'),
     ('r1309-secim-ortala-native', 'tests/r1309/secim-ortala.cjs'),
     ('r1310-seriu-duzen-native', 'tests/r1310/seriu-duzen.cjs'),
+    ('r1311-seriu-ebced-native', 'tests/r1311/seriu-ebced.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
