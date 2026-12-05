@@ -26542,7 +26542,8 @@ function sayacaGit(gecikme){
       const tb=document.querySelector('.tabs');let ust=0;
       try{if(tb&&getComputedStyle(tb).position==='sticky')ust=tb.offsetHeight+(parseFloat(getComputedStyle(tb).top)||0);}catch(e){}
       const y=hedef.getBoundingClientRect().top+(window.scrollY||0)-Math.max(0,Math.min(ust,window.innerHeight*.45))-8;
-      window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+      if(hedef===s){s.scrollIntoView({behavior:'smooth',block:'start'});}
+      else{try{s.scrollIntoView({block:'nearest'})}catch(e){} window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}
       s.classList.remove('zVurgu'); void s.offsetWidth; s.classList.add('zVurgu');
       _sgBitir=setTimeout(()=>{ _sgBitir=null; s.classList.remove('zVurgu'); },2600);
     }catch(e){}
