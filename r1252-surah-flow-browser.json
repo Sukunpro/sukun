@@ -1,0 +1,84 @@
+{
+  "checks": [
+    {
+      "name": "Both full surahs selectable in the Vird/Terkip source dropdown",
+      "passed": true,
+      "evidence": [
+        {
+          "value": "sure:0",
+          "text": "Abese Sûresi"
+        },
+        {
+          "value": "sure:1",
+          "text": "Târık Sûresi"
+        }
+      ]
+    },
+    {
+      "name": "abese chosen full-surah step is added by the existing visible Akış button",
+      "passed": true,
+      "evidence": {
+        "type": "zikir",
+        "cat": "sure",
+        "idx": 0,
+        "reps": 2,
+        "gap": 300,
+        "_r1082Id": "smx9yzj39_1",
+        "vol": 1,
+        "advance": "auto",
+        "repeatMode": "fixed",
+        "repeatForMs": 60000
+      }
+    },
+    {
+      "name": "abese native bundled source starts without a credited repetition",
+      "passed": true,
+      "evidence": {
+        "duration": 246.75265,
+        "completed": 0,
+        "source": "bundled:r1065:abese",
+        "time": 0.568378
+      }
+    },
+    {
+      "name": "abese pause keeps the smart owner and credits no partial surah",
+      "passed": true,
+      "evidence": {
+        "completed": 0,
+        "ended": 0,
+        "paused": true
+      }
+    },
+    {
+      "name": "abese resume retains the same step with no partial credit",
+      "passed": true,
+      "evidence": {
+        "cat": "sure",
+        "idx": 0,
+        "completed": 0,
+        "playing": true
+      }
+    },
+    {
+      "name": "abese stop cancels the owner; no stale next-repeat start",
+      "passed": true,
+      "evidence": {
+        "token": 9,
+        "plays": 2,
+        "playing": false,
+        "completed": 0,
+        "activeSurahs": 0
+      }
+    },
+    {
+      "name": "surah flow acceptance",
+      "passed": false,
+      "error": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#r170StartSession')\u001b[22m\n\u001b[2m    - locator resolved to <button data-r252=\"1\" class=\"r170Btn\" id=\"r170StartSession\" data-sukun-action=\"start\" title=\"Akıllı Seansı başlat\" data-pause-contract-bound=\"1\" data-playback-controller=\"r270\" aria-label=\"Akıllı Seansı başlat\">▶ Başlat</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - performing click action\u001b[22m\n\u001b[2m    - click action done\u001b[22m\n\u001b[2m    - waiting for scheduled navigations to finish\u001b[22m\n\n    at start (/home/claude/sukun/tests/r1252/surah-flow-browser.cjs:24:78)\n    at async /home/claude/sukun/tests/r1252/surah-flow-browser.cjs:63:23"
+    }
+  ],
+  "limitations": [
+    "Disposable Chromium; controlled device TTS from the shared fixture. Actual full bundled MP3s run at normal speed. No audible/physical-phone guarantee. This suite can take about 15 minutes."
+  ],
+  "total": 7,
+  "passed": 6
+}

@@ -33,13 +33,13 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
  ok('∞ Sonsuz seçilebilir',{hedef:0});
  // 3) kilit kapalı → Mevlevî çarkı, tek zikir
  await p.evaluate(()=>document.querySelector('#mzbzDongu [data-mzh="99"]').click());
- await p.evaluate(()=>{document.getElementById('mzbzBicim').value='tek';document.getElementById('mzbzBicim').dispatchEvent(new Event('change'))});
+ await p.evaluate(()=>document.querySelector('#mzbzBicim [data-mzb="tek"]').click());
  assert.equal(await p.evaluate(()=>SukunMezcelin.gonder()),true);
  const tek=await p.evaluate(()=>({kat:zKat(),tr:ZIKIR[zKat()].items[zIdx()].tr,target:Z.target,theme:document.documentElement.dataset.r1074Theme,key:zikirKey(),hint:document.getElementById('mzbzCarkHint').textContent}));
  assert.equal(tek.kat,'arinma');assert.equal(tek.target,99);assert.notEqual(tek.theme,'berhet');assert.equal(tek.key,'mzbz:berhetiyye');
  ok('Kilit kapalı: tek zikir Mevlevî çarkına 99 hedefle gider, kendi kayıt anahtarı ortak',tek);
  // 4) terkip
- await p.evaluate(()=>{document.getElementById('mzbzBicim').value='terkip';document.getElementById('mzbzBicim').dispatchEvent(new Event('change'))});
+ await p.evaluate(()=>document.querySelector('#mzbzBicim [data-mzb="terkip"]').click());
  await p.evaluate(()=>SukunMezcelin.gonder());await p.evaluate(()=>SukunMezcelin.gonder());
  const trk=await p.evaluate(()=>({kat:zKat(),it:ZIKIR.terkip.items[zIdx()],count:ZIKIR.terkip.items.filter(x=>x.mzbzTerkip).length,key:zikirKey(),target:Z.target,theme:document.documentElement.dataset.r1074Theme}));
  assert.equal(trk.kat,'terkip');assert.equal(trk.it.mzbzTerkip,true);assert.equal(trk.count,1);assert.notEqual(trk.key,'mzbz:berhetiyye');assert.notEqual(trk.theme,'berhet');
@@ -54,7 +54,7 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
  ok('Çark kayıt yokken terkibi Arapça TTS ile okur',wheelSpeech);
  // 5) kilit açık → Berhetiyye çarkı
  await p.evaluate(()=>KLT_AC('LABELLED-r1307'));
- await p.evaluate(()=>{document.getElementById('mzbzBicim').value='tek';document.getElementById('mzbzBicim').dispatchEvent(new Event('change'))});
+ await p.evaluate(()=>document.querySelector('#mzbzBicim [data-mzb="tek"]').click());
  await p.evaluate(()=>SukunMezcelin.gonder());
  await p.waitForFunction(()=>document.documentElement.dataset.r1074Theme==='berhet',null,{timeout:5000});
  const acik=await p.evaluate(()=>({kat:zKat(),theme:document.documentElement.dataset.r1074Theme,hint:document.getElementById('mzbzCarkHint').textContent,toast:window.__T.slice(-1)[0]}));
