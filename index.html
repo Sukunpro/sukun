@@ -23783,7 +23783,7 @@ function seyStop(finished){
   if(SEY.watch){clearTimeout(SEY.watch);SEY.watch=null;}
   SEY.watchEnd=0;SEY.watchRemain=0;
   try{speechSynthesis.cancel()}catch(e){}
-  for(const id of ['#seyTrPlay','#seyArPlay','#seyMeanPlay']){const b=$(id);if(b&&b.classList.contains('playing'))b.classList.remove('playing');}
+  for(const id of ['#seyTrPlay','#seyArPlay','#seyMeanPlay']){const b=$(id);try{if(b&&b.classList.contains?.('playing')!==false)b.classList.remove('playing');}catch(_){}}
   const pr=$('#seyProg'); if(pr)pr.textContent=finished?'Tamam ✦':'';
   try{finished?window.SukunOkumaTekrar?.finish('seyyid'):window.SukunOkumaTekrar?.cancel()}catch(e){}
   try{window.SukunPauseContract?.sync?.()}catch(_){}
