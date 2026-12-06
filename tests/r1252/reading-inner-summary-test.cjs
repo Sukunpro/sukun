@@ -4,7 +4,8 @@ const assert=require('node:assert/strict');
 module.exports=async function checkReadingInnerSummaries(page){
  await page.locator('#surah-abese,#surah-tarik').evaluateAll(ns=>ns.forEach(n=>n.open=true));
  await page.waitForTimeout(150);
- const selector='#surah-abese .r1064-content details>summary,#surah-tarik .r1064-content details>summary';
+ // r1315: ayar özeti (.r1315Ayar) bilerek sade bir satırdır; taş başlık sözleşmesi kaynak alt panellerine uygulanır.
+ const selector='#surah-abese .r1064-content details:not(.r1315Ayar)>summary,#surah-tarik .r1064-content details:not(.r1315Ayar)>summary';
  const results=await page.locator(selector).evaluateAll(ns=>ns.map(n=>{
   const b=n.getBoundingClientRect(),s=getComputedStyle(n),r=document.createRange();r.selectNodeContents(n);
   return{text:n.textContent,box:b.toJSON(),rects:[...r.getClientRects()].map(x=>x.toJSON()),align:s.textAlign,font:parseFloat(s.fontSize),left:parseFloat(s.paddingLeft),right:parseFloat(s.paddingRight),scroll:n.scrollWidth,client:n.clientWidth,viewport:innerWidth};

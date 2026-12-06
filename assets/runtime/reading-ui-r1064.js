@@ -91,7 +91,7 @@
   const state=safe(()=>audio()?.snapshot?.(),{})||{};const phase=String(state.phase||state.status||'').toLowerCase();
   val($('r1064ReadingContent'),settings()?.getContent?.()||'legacy');val($('r1064ReadingSource'),settings()?.getMode?.()||'auto');
   const paused=!!state.paused||phase==='paused',playing=!!state.playing||['playing','preparing'].includes(phase);
-  for(const prefix of ['r1064Reading','r1064Yasin']){if($(prefix+'Pause'))$(prefix+'Pause').disabled=!playing||paused;if($(prefix+'Resume'))$(prefix+'Resume').disabled=!paused;if($(prefix+'Stop'))$(prefix+'Stop').disabled=!playing&&!paused;}
+  for(const prefix of ['r1064Reading','r1064Yasin']){paintToggle($(prefix+'Pause'),$(prefix+'Resume'),playing||paused,paused);if($(prefix+'Resume'))$(prefix+'Resume').disabled=!paused;if($(prefix+'Stop'))$(prefix+'Stop').disabled=!playing&&!paused;}
   const error=notice||(phase==='error'?state.reason:'');let status=error?message(error):paused?label('paused'):phase==='preparing'?label('preparing'):playing?label('playing'):['finished','completed','ended'].includes(phase)?label('finished'):label('ready');if((playing||paused)&&state.title)status+=' · '+state.title;if(state.sourceKind==='bundled')status+=' · '+copy('Gömülü Arapça kıraat','Bundled Arabic recitation');
   text($('r1064ReadingStatus'),status);text($('r1064YasinStatus'),status);
   // r1068: the manual text/start selection belongs to the user. Playback paints
@@ -155,13 +155,24 @@
     $('r1064ReadingSource').onchange=e=>{requestSequence++;notice='';Promise.resolve(settings()?.setMode?.(e.target.value)).then(render,render)};
     $('r1065AutoListen').onclick=async()=>{await settings()?.setMode?.('auto');void play(selected,'legacy',{source:'auto'})};
   $('r1064ArabicListen').onclick=()=>void play(selected,'arabic');$('r1064MeaningListen').onclick=()=>void play(selected,'meaning');
-    for(const [suffix,action] of [['Pause','pause'],['Resume','resume'],['Stop','stop']])$('r1064Reading'+suffix).onclick=()=>transport(action);
+    for(const [suffix,action] of [['Pause','pause'],['Resume','resume'],['Stop','stop']])$('r1064Reading'+suffix).onclick=()=>transport(action);$('r1064ReadingPause').onclick=()=>toggle();
    }}
   if(!readerDialog?.open&&host.parentElement!==body)body.prepend(host);
   mountYasin(body);mountExtraSurahs(body);mountShortcuts();readerState();subscribe();render();return true;
  }
 
  const extraSurahs=new Map();
+ // r1314: Duraklat ve Devam ettir tek düğmede; ■ Durdur ayrı. Ayrı Devam düğmesi gizli kalır (eski kimlikler korunur).
+ function pausedNow(id){let st={};try{st=audio()?.snapshot?.()||{}}catch(_){}if(id&&st.id!==id)return false;return !!st.paused||String(st.phase||st.status||'').toLowerCase()==='paused'}
+ function toggle(id){transport(pausedNow(id)?'resume':'pause')}
+ function paintToggle(b,resume,on,paused){
+  if(!b)return;b.disabled=!on;const k=paused?'resume':'pause',t=label(k);
+  if(b.dataset&&b.dataset.r1064Label!==undefined&&b.dataset.r1064Label!==k)b.dataset.r1064Label=k;
+  if(b.textContent!==t)b.textContent=t;
+  const a=paused?copy('Okumaya devam et','Resume reading'):copy('Okumayı duraklat','Pause reading');if(b.getAttribute?.('aria-label')!==a)b.setAttribute('aria-label',a);
+  if(resume){if(!resume.hidden)resume.hidden=true;if(resume.style&&resume.style.display!=='none')resume.style.display='none';}
+ }
+
  function mountExtraSurahs(body){
   for(const key of ['abese','tarik']){
    if(extraSurahs.get(key)?.isConnected)continue;
@@ -176,7 +187,7 @@
    const button=(key,fn)=>{const b=document.createElement('button');b.type='button';b.onclick=fn;controls[key]=b;actions.append(b);return b};
    button('arabicListen',()=>void play(record.id,'arabic',{startVerse:settings()?.getMode?.()==='auto'?1:Number(select.value)||1}));
    button('meaningListen',()=>void play(record.id,'meaning',{startVerse:Number(select.value)||1}));
-   for(const action of ['pause','resume','stop'])button(action,()=>{if(audio()?.snapshot?.().id===record.id)transport(action)});
+   for(const action of ['pause','resume','stop'])button(action,()=>{if(audio()?.snapshot?.().id===record.id)transport(action)});controls.pause.onclick=()=>{if(audio()?.snapshot?.().id===record.id)toggle(record.id)};
    const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');content.append(status);
    const basmala=document.createElement('div');basmala.className='r1064-arabic';basmala.lang='ar';basmala.dir='rtl';basmala.textContent=record.basmala||'';content.append(basmala);
    const visibility=document.createElement('div');visibility.className='r1064-verse-options';content.append(visibility);
@@ -204,8 +215,8 @@
    x.toggles.meaning.caption.textContent=label('allMeaning');x.toggles.latin.caption.textContent=copy('Latin harfli okunuşu göster','Show Latin transliteration');
    for(const row of x.rows.values()){const meaning=row.querySelector('.r1064-verse-meaning'),latin=row.querySelector('.r1064-latin');if(meaning)meaning.hidden=!x.toggles.meaning.input.checked;if(latin)latin.hidden=!x.toggles.latin.input.checked}
    x.choices.textContent=label('listeningChoices');x.caption.textContent=label('verse');x.select.setAttribute('aria-label',label('verse')+' · '+copy(r.title,r.titleEn));
-   for(const [key,b] of Object.entries(x.controls))b.textContent=label(key);
-   x.controls.pause.disabled=!active||phase!=='playing';x.controls.resume.disabled=!active||phase!=='paused';x.controls.stop.disabled=!active||!['preparing','playing','paused'].includes(phase);
+   for(const [key,b] of Object.entries(x.controls))if(key!=='pause')b.textContent=label(key);
+   paintToggle(x.controls.pause,x.controls.resume,active&&['playing','paused'].includes(phase),active&&phase==='paused');x.controls.resume.disabled=!active||phase!=='paused';x.controls.stop.disabled=!active||!['preparing','playing','paused'].includes(phase);
    x.controls.meaningListen.disabled=!canMeaning(r);x.status.textContent=active?(notice?message(notice):label(phase==='ended'?'finished':phase==='idle'?'ready':phase)):label('ready');
    for(const [number,row] of x.rows){const current=active&&state.sourceKind==='tts'&&state.verseSync==='tts'&&state.verse===number;row.classList.toggle('r1067-current-verse',current);if(current)row.setAttribute('aria-current','true');else row.removeAttribute('aria-current')}
    x.sourceTitle.textContent=label('sources');sources(r,x.sourceBody);
@@ -218,7 +229,7 @@
   yasin=document.createElement('details');yasin.id='r1064YasinBox';yasin.className='jEd r1064-reading';yasin.setAttribute('data-noi18n','');yasin.innerHTML='<summary data-r1064-label="yasinTitle"></summary><div class="r1064-content"><p class="r1064-note" data-r1064-label="complete"></p><button id="r1064YasinChoices" type="button" data-r1064-label="listeningChoices"></button><p id="r1064YasinSourceSummary" class="r1064-note"></p><label class="r1064-field"><span data-r1064-label="verse"></span><select id="r1064YasinVerse"></select></label><div class="r1064-actions"><button id="r1064YasinArabicListen" type="button" data-r1064-label="arabicListen"></button><button id="r1064YasinMeaningListen" type="button" data-r1064-label="meaningListen"></button></div>'+buttons('r1064Yasin')+'<div class="r1064-actions"><button id="r1064YasinPrevious" type="button" data-r1064-label="previous"></button><button id="r1064YasinRepeat" type="button" data-r1064-label="repeat"></button><button id="r1064YasinNext" type="button" data-r1064-label="next"></button></div><p id="r1064YasinStatus" role="status" aria-live="polite" aria-atomic="true"></p><p id="r1067YasinTrackingStatus" role="status" aria-live="polite" aria-atomic="true"></p><div class="r1064-actions"><button id="r1067YasinCurrentVerse" type="button" data-r1064-label="goCurrentVerse" disabled></button></div><label class="r1064-check"><input id="r1064YasinShowMeaning" type="checkbox" checked><span data-r1064-label="allMeaning"></span></label><div id="r1064YasinBasmala" class="r1064-arabic" lang="ar" dir="rtl"></div><div id="r1064YasinVerses"></div><button id="r1064YasinSourceOpen" type="button" data-r1064-label="sources"></button></div>';if(host.parentElement===body)host.after(yasin);else body.prepend(yasin);verseSignature='';
   const select=$('r1064YasinVerse');for(let i=1;i<=83;i++){const option=document.createElement('option');option.value=String(i);option.textContent=String(i);select.append(option)}
   $('r1064YasinArabicListen').onclick=()=>void play('reading:yasin','arabic',{startVerse:settings()?.getMode?.()==='auto'?1:Number(select.value)||1});$('r1064YasinMeaningListen').onclick=()=>void play('reading:yasin','meaning',{startVerse:Number(select.value)||1});
-  for(const [suffix,action] of [['Pause','pause'],['Resume','resume'],['Stop','stop']])$('r1064Yasin'+suffix).onclick=()=>transport(action);
+  for(const [suffix,action] of [['Pause','pause'],['Resume','resume'],['Stop','stop']])$('r1064Yasin'+suffix).onclick=()=>transport(action);$('r1064YasinPause').onclick=()=>toggle();
   const move=delta=>{const state=safe(()=>audio()?.snapshot?.(),{})||{};if(state.id==='reading:yasin'&&(state.playing||state.paused||['PLAYING','PAUSED','PREPARING','playing','paused','preparing'].includes(state.phase||state.status)))transport(delta<0?'previous':'next');else{select.value=String(Math.max(1,Math.min(83,(Number(select.value)||1)+delta)));scrollVerse(Number(select.value));}};
   $('r1064YasinPrevious').onclick=()=>move(-1);$('r1064YasinNext').onclick=()=>move(1);
   $('r1064YasinRepeat').onclick=()=>{const state=safe(()=>audio()?.snapshot?.(),{})||{};if(state.id==='reading:yasin'&&(state.playing||state.paused||['playing','paused','preparing'].includes(String(state.phase||state.status).toLowerCase())))transport('repeat');else void play('reading:yasin',settings()?.getContent?.()==='meaning'?'meaning':'arabic',{startVerse:Number(select.value)||1,onlyVerse:true})};
