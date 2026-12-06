@@ -130,7 +130,6 @@
   node('r1128DelailPlay').textContent=copy('Seçili bölümü dinle','Listen to selected section');
   node('r1150DelailAutoNext').checked=autoNext;
   node('r1150DelailAutoLabelText').textContent=copy('Bölüm bitince sıradakine otomatik geç','Automatically continue to the next section');
-  node('r1128DelailPause').textContent=copy('❚❚ Duraklat','❚❚ Pause');
   node('r1128DelailResume').textContent=copy('▶ Devam ettir','▶ Resume');
   node('r1128DelailStop').textContent=copy('■ Durdur','■ Stop');
   node('r1128DelailScope').textContent=copy('Açılış ve sekiz hizib. Ayrı kapanış kaydı yok; metinle eşzamanlı takip sunulmaz.','Opening and eight hizbs. No separate closing recording; synchronized text following is not provided.');
@@ -140,7 +139,9 @@
   node('r1128DelailRights').textContent=copy('Kârî Muhammed İsmail Giles · Al Adaab. Yayıncı, ücret alınmaması ve dosyaların değiştirilmemesi şartıyla dağıtım izni verildiğini belirtir. Özgün MP3 dosyaları korunur.','Qari Muhammad Ismail Giles · Al Adaab. The publisher reports permission to redistribute without payment and without altering the files. Original MP3 files are preserved.');
   node('r1128DelailPermission').textContent=copy('Yayıncının izin açıklaması','Publisher’s permission statement');
   const state=audio()?.snapshot?.()||{},mine=owns(state),paused=mine&&state.phase==='paused';
-  node('r1128DelailPause').disabled=!mine||paused;
+  // r1314: Duraklat ↔ Devam ettir tek düğme; ayrı Devam düğmesi gizli.
+  {const b=node('r1128DelailPause'),t=paused?copy('▶ Devam ettir','▶ Resume'):copy('❚❚ Duraklat','❚❚ Pause');if(b.textContent!==t)b.textContent=t;b.disabled=!mine;const a=paused?copy('Kayda devam et','Resume recording'):copy('Kaydı duraklat','Pause recording');if(b.getAttribute('aria-label')!==a)b.setAttribute('aria-label',a);
+   const rb=node('r1128DelailResume');if(!rb.hidden)rb.hidden=true;if(rb.style.display!=='none')rb.style.display='none';}
   node('r1128DelailResume').disabled=!paused;
   node('r1128DelailStop').disabled=!mine;
   let status=notice?copy('Kayıt açılamadı. Bağlantıyı kontrol edip yeniden dene.','The recording could not be opened. Check the connection and retry.'):copy('Arapça kayıt hazır.','Arabic recording ready.');
@@ -184,7 +185,7 @@
     node('r1150DelailAutoNext').addEventListener('change',event=>setAutoNext(event.target.checked));
     node('r1128DelailPermission').href=rows[0].licenseUrl;
     node('r1128DelailPlay').addEventListener('click',()=>{void play(select.value)});
-    node('r1128DelailPause').addEventListener('click',()=>transport('pause'));
+    node('r1128DelailPause').addEventListener('click',()=>{const st=audio()?.snapshot?.()||{};transport(owns(st)&&st.phase==='paused'?'resume':'pause')});
     node('r1128DelailResume').addEventListener('click',()=>transport('resume'));
     node('r1128DelailStop').addEventListener('click',()=>transport('stop'));
    }

@@ -138,6 +138,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1311-seriu-ebced-native', 'tests/r1311/seriu-ebced.cjs'),
     ('r1312-titreme-native', 'tests/r1312/titreme.cjs'),
     ('r1313-devrulala-kayit-native', 'tests/r1313/devrulala-kayit.cjs'),
+    ('r1314-tek-dugme-native', 'tests/r1314/tek-dugme.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
