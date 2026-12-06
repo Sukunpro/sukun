@@ -125,10 +125,6 @@
   try{const result=await audio()?.play?.({id,content,source:settings()?.getMode?.()||'auto',...options});if(request!==requestSequence||result?.cancelled)return result;if(result===false||!result)notice='unavailable';else if(result.ok===false)notice=result.reason||'unavailable';render();return result;}
   catch{if(request===requestSequence){notice='unavailable';renderTransport()}return false;}
  }
- // r1314: Duraklat ve Devam ettir tek düğmede; ■ Durdur ayrı. Ayrı Devam düğmesi gizli kalır (eski kimlikler korunur).
- function pausedNow(id){const st=safe(()=>audio()?.snapshot?.(),{})||{};if(id&&st.id!==id)return false;return !!st.paused||String(st.phase||st.status||'').toLowerCase()==='paused'}
- function toggle(id){transport(pausedNow(id)?'resume':'pause')}
- function paintToggle(b,resume,on,paused){if(!b)return;b.disabled=!on;const k=paused?'resume':'pause';if(b.dataset.r1064Label!==undefined&&b.dataset.r1064Label!==k)b.dataset.r1064Label=k;text(b,label(k));const a=paused?copy('Okumaya devam et','Resume reading'):copy('Okumayı duraklat','Pause reading');if(b.getAttribute('aria-label')!==a)b.setAttribute('aria-label',a);if(resume){if(!resume.hidden)resume.hidden=true;if(resume.style.display!=='none')resume.style.display='none';}}
  function transport(action){const request=['stop','previous','next','repeat'].includes(action)?++requestSequence:requestSequence;notice='';try{Promise.resolve(audio()?.[action]?.()).then(result=>{if(request!==requestSequence||result?.cancelled)return;if(result?.ok===false)notice=result.reason||'unavailable';renderTransport()},()=>{if(request===requestSequence){notice='unavailable';renderTransport()}})}catch{notice='unavailable';renderTransport()}}
  function buttons(prefix){return '<div class="r1064-actions"><button id="'+prefix+'Pause" type="button" data-r1064-label="pause" disabled></button><button id="'+prefix+'Resume" type="button" data-r1064-label="resume" disabled></button><button id="'+prefix+'Stop" type="button" data-r1064-label="stop" disabled></button></div>'}
  // r1100: tefekkür hides the legacy reading group. Portal the one existing
@@ -166,6 +162,17 @@
  }
 
  const extraSurahs=new Map();
+ // r1314: Duraklat ve Devam ettir tek düğmede; ■ Durdur ayrı. Ayrı Devam düğmesi gizli kalır (eski kimlikler korunur).
+ function pausedNow(id){let st={};try{st=audio()?.snapshot?.()||{}}catch(_){}if(id&&st.id!==id)return false;return !!st.paused||String(st.phase||st.status||'').toLowerCase()==='paused'}
+ function toggle(id){transport(pausedNow(id)?'resume':'pause')}
+ function paintToggle(b,resume,on,paused){
+  if(!b)return;b.disabled=!on;const k=paused?'resume':'pause',t=label(k);
+  if(b.dataset&&b.dataset.r1064Label!==undefined&&b.dataset.r1064Label!==k)b.dataset.r1064Label=k;
+  if(b.textContent!==t)b.textContent=t;
+  const a=paused?copy('Okumaya devam et','Resume reading'):copy('Okumayı duraklat','Pause reading');if(b.getAttribute?.('aria-label')!==a)b.setAttribute('aria-label',a);
+  if(resume){if(!resume.hidden)resume.hidden=true;if(resume.style&&resume.style.display!=='none')resume.style.display='none';}
+ }
+
  function mountExtraSurahs(body){
   for(const key of ['abese','tarik']){
    if(extraSurahs.get(key)?.isConnected)continue;
