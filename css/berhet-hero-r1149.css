@@ -93,7 +93,8 @@
   content:''!important;display:block!important;position:absolute!important;inset:8% 16%!important;
   z-index:0!important;pointer-events:none!important;border:0!important;border-radius:50%!important;
   background:radial-gradient(ellipse,#ffaaa455 0%,transparent 70%)!important;
-  opacity:.18;animation:sukun-stop-glow 4.8s ease-in-out infinite!important;
+  /* r1312: sonsuz parıltı/ölçek animasyonu Android'de kumanda panelinin bu bölgesini titretiyordu; durağan parıltı. */
+  opacity:.4;animation:none!important;
  }
  html body #dock > #stopAll.dockItem.danger :is(.di,.dl) {position:relative!important;z-index:1!important}
  html body #dock > #stopAll.dockItem.danger .di.dStop {
@@ -104,7 +105,7 @@
  }
  html body #dock > #stopAll.dockItem.danger .stopHammer {
   display:block!important;width:100%!important;height:100%!important;overflow:visible!important;
-  transform-origin:50% 70%;animation:sukun-stop-hammer 4.5s ease-in-out infinite!important;
+  transform-origin:50% 70%;animation:none!important;
  }
  @keyframes sukun-stop-hammer {0%,78%,100%{transform:rotate(0)}84%{transform:rotate(-9deg)}90%{transform:rotate(3deg)}}
  html body #dock > #stopAll.dockItem.danger .dl {
