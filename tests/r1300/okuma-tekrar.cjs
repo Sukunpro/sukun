@@ -30,6 +30,8 @@ let f;
  await p.waitForTimeout(600);
  await p.evaluate(()=>{for(const id of ['hzvBox','tvBox','dhBox','seyBox','akBox','ferasetBox','surah-abese','surah-tarik']){const d=document.getElementById(id);if(d)d.open=true;}});
  await p.waitForTimeout(500);
+ // r1315: ayarlar kapalı özet satırının altında; açıp bakılır.
+ await p.waitForTimeout(500);await p.evaluate(()=>{window.SukunDuzen?.yenile?.();document.querySelectorAll('.r1315Ayar').forEach(d=>d.open=true)});await p.waitForTimeout(200);
  const rows=await p.evaluate(()=>[...document.querySelectorAll('.r1300Rep')].map(r=>({key:r.dataset.key,box:r.closest('details')?.id||'',next:!!r.querySelector('[data-r1300=next]'),visible:r.getClientRects().length>0})));
  for(const k of ['vikaye','tovbe','salavat','seyyid','ayetelkursi','abese','tarik'])assert(rows.some(r=>r.key===k&&r.visible),'satır yok: '+k+' '+JSON.stringify(rows));
  assert(!rows.find(r=>r.key==='seyyid').next,'bölümsüz okumada geçiş anahtarı olmamalı');

@@ -33,21 +33,21 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  ok('34 bentte Arapça, Latin okunuş ve meal; rivayet açıklaması; kipler; 34 kayıt düğmesi',ui);
 
  await p.evaluate(()=>{SukunOkumaTekrar.set('vikayeAr',{on:false,next:false});window.__r1064SpeechFixture.reset();window.__r1064SpeechFixture.setAuto(true);});
- await p.selectOption('#hzaMode','meal');
+ await p.locator('#hzaPanel .r1315CipSec [data-deger=\"meal\"]').click();
  await p.locator('#hzaList [data-hza="2"]').click();
  await p.waitForFunction(()=>window.__r1064SpeechFixture.log.length>=1&&!SukunHizbArapca.snapshot().playing,null,{timeout:15000});
  const meal=await p.evaluate(()=>window.__r1064SpeechFixture.log.map(x=>({lang:x.lang,t:x.text.slice(0,40)})));
  assert.equal(meal.length,1);assert(/^tr/i.test(meal[0].lang));assert(/Halîm/.test(meal[0].t));
  ok('Meal kipi: bent Türkçe sesle meal olarak okunur',meal);
  await p.evaluate(()=>window.__r1064SpeechFixture.reset());
- await p.selectOption('#hzaMode','arMeal');
+ await p.locator('#hzaPanel .r1315CipSec [data-deger=\"arMeal\"]').click();
  await p.locator('#hzaList [data-hza="0"]').click();
  await p.waitForFunction(()=>window.__r1064SpeechFixture.log.length>=2&&!SukunHizbArapca.snapshot().playing,null,{timeout:15000});
  const arm=await p.evaluate(()=>window.__r1064SpeechFixture.log.map(x=>x.lang));
  assert.equal(arm.length,2);assert(/^ar/i.test(arm[0])&&/^tr/i.test(arm[1]));
  ok('Arapça + meal kipi: önce Arapça, sonra Türkçe meal',arm);
  await p.evaluate(()=>window.__r1064SpeechFixture.reset());
- await p.selectOption('#hzaMode','ok');
+ await p.locator('#hzaPanel .r1315CipSec [data-deger=\"ok\"]').click();
  await p.locator('#hzaList [data-hza="1"]').click();
  await p.waitForFunction(()=>window.__r1064SpeechFixture.log.length>=1&&!SukunHizbArapca.snapshot().playing,null,{timeout:15000});
  const okn=await p.evaluate(()=>window.__r1064SpeechFixture.log.map(x=>({lang:x.lang,t:x.text.slice(0,30)})));
@@ -70,7 +70,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
 
  // Kendi kaydım kipi: 3. bent kaydı çalar, 4. bentte kayıt yok → Arapça ses
  await p.evaluate(()=>{window.__r1064SpeechFixture.reset();window.__mediaPlays=0;const o=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...a){if(/^blob:/.test(this.src||''))window.__mediaPlays++;return o.apply(this,a)};SukunOkumaTekrar.set('vikayeAr',{on:false,next:true});});
- await p.selectOption('#hzaMode','kendi');
+ await p.locator('#hzaPanel .r1315CipSec [data-deger=\"kendi\"]').click();
  await p.locator('#hzaList [data-hza="3"]').click();
  await p.waitForFunction(()=>window.__r1064SpeechFixture.log.length>=1,null,{timeout:20000});
  const ken=await p.evaluate(()=>({plays:window.__mediaPlays,first:window.__r1064SpeechFixture.log[0]?.lang,i:SukunHizbArapca.snapshot().i,text:window.__r1064SpeechFixture.log[0]?.text.slice(0,20)}));

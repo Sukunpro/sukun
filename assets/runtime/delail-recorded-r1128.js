@@ -141,7 +141,10 @@
   const state=audio()?.snapshot?.()||{},mine=owns(state),paused=mine&&state.phase==='paused';
   // r1314: Duraklat ↔ Devam ettir tek düğme; ayrı Devam düğmesi gizli.
   {const b=node('r1128DelailPause'),t=paused?copy('▶ Devam ettir','▶ Resume'):copy('❚❚ Duraklat','❚❚ Pause');if(b.textContent!==t)b.textContent=t;b.disabled=!mine;const a=paused?copy('Kayda devam et','Resume recording'):copy('Kaydı duraklat','Pause recording');if(b.getAttribute('aria-label')!==a)b.setAttribute('aria-label',a);
-   const rb=node('r1128DelailResume');if(!rb.hidden)rb.hidden=true;if(rb.style.display!=='none')rb.style.display='none';}
+   const rb=node('r1128DelailResume');if(!rb.hidden)rb.hidden=true;if(rb.style.display!=='none')rb.style.display='none';
+   // r1315: boştayken yalnız «Seçili bölümü dinle»; çalarken ❚❚ ve ■.
+   const show=(n,v)=>{const want=v?'':'none';if(n.style.display!==want)n.style.display=want;};
+   show(node('r1128DelailPlay'),!mine);show(b,mine);show(node('r1128DelailStop'),mine);}
   node('r1128DelailResume').disabled=!paused;
   node('r1128DelailStop').disabled=!mine;
   let status=notice?copy('Kayıt açılamadı. Bağlantıyı kontrol edip yeniden dene.','The recording could not be opened. Check the connection and retry.'):copy('Arapça kayıt hazır.','Arabic recording ready.');

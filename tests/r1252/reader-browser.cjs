@@ -32,7 +32,7 @@ const report={checks:[],limitations:['Synthetic disposable Chromium profile. No 
   for(const lang of ['tr','en']){
    await p.evaluate(l=>I18N.set(l),lang);
    const evidence=await require('./reading-inner-summary-test.cjs')(p);
-   for(const key of ['abese','tarik']){const caption=p.locator('#surah-'+key+' .r1064-content details>summary');await caption.scrollIntoViewIfNeeded();await caption.screenshot({path:path.join(path.dirname(out),`${width}-${lang}-${key}-sources.png`)})}
+   for(const key of ['abese','tarik']){const caption=p.locator('#surah-'+key+' .r1064-content details:not(.r1315Ayar)>summary');await caption.scrollIntoViewIfNeeded();await caption.screenshot({path:path.join(path.dirname(out),`${width}-${lang}-${key}-sources.png`)})}
    report.checks.push({name:`${width} ${lang} source captions fit jewel frame`,passed:true,evidence});
   }
   assert.deepEqual(f.errors,[]);assert(!f.consoleErrors.some(x=>/integrity|syntaxerror|referenceerror|typeerror/i.test(x)),f.consoleErrors.join('\n'));await f.close();f=null;

@@ -23,22 +23,24 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  // Târık: tek düğme
  await p.evaluate(()=>{const d=document.getElementById('surah-tarik');d.open=true;d.scrollIntoView();window.__r1064SpeechFixture.reset();window.__r1064SpeechFixture.setAuto(false);});
  await p.waitForTimeout(300);
- const box=p.locator('#surah-tarik .r1064-content > .r1064-actions').first();
- const btns=box.locator('button');
- const resumeHidden=await btns.nth(3).evaluate(b=>b.hidden&&getComputedStyle(b).display==='none');assert(resumeHidden,'ayrı Devam düğmesi gizli');
- await btns.nth(1).click();
+ // r1315: eski düğme satırı gizli; okuma kartı tek «▶ Oku» → ⏮ ❚❚ ⏭ ■
+ await p.waitForTimeout(500);await p.evaluate(()=>window.SukunDuzen?.yenile?.());
+ const kart=p.locator('#surah-tarik .r1315Kart');
+ const resumeHidden=await p.evaluate(()=>{const a=document.querySelector('#surah-tarik .r1064-content > .r1064-actions');return getComputedStyle(a).display==='none'&&[...a.querySelectorAll('button')][3].hidden});assert(resumeHidden,'eski satır ve ayrı Devam düğmesi gizli');
+ const idle=await kart.evaluate(k=>({oku:!k.querySelector('.r1315Oku').hidden,kum:!k.querySelector('.r1315Kum').hidden}));assert.deepEqual(idle,{oku:true,kum:false});
+ await kart.locator('[data-cip="meaning"]').click();await kart.locator('.r1315Oku').click();
  await p.waitForFunction(()=>SukunReadingAudioR1064.snapshot().phase==='playing',null,{timeout:10000});
  await p.waitForTimeout(200);
- const pause=btns.nth(2),stop=btns.nth(4);
- const s1={t:await pause.textContent(),d:await pause.isDisabled(),stop:await stop.isDisabled()};
- assert(/Duraklat/.test(s1.t)&&!s1.d&&!s1.stop,JSON.stringify(s1));
+ const pause=kart.locator('[data-kum="toggle"]'),stop=kart.locator('[data-kum="stop"]');
+ const s1={t:await pause.textContent(),oku:await kart.locator('.r1315Oku').isVisible(),stop:await stop.isVisible(),lang:await p.evaluate(()=>window.__r1064SpeechFixture.log.at(-1)?.lang)};
+ assert(/Duraklat/.test(s1.t)&&!s1.oku&&s1.stop&&/^tr/i.test(s1.lang),JSON.stringify(s1));
  await pause.click();await p.waitForFunction(()=>SukunReadingAudioR1064.snapshot().phase==='paused',null,{timeout:5000});await p.waitForTimeout(150);
- const s2={t:await pause.textContent(),d:await pause.isDisabled()};assert(/Devam ettir/.test(s2.t)&&!s2.d,JSON.stringify(s2));
+ const s2={t:await pause.textContent()};assert(/Devam ettir/.test(s2.t),JSON.stringify(s2));
  await pause.click();await p.waitForFunction(()=>SukunReadingAudioR1064.snapshot().phase==='playing',null,{timeout:5000});await p.waitForTimeout(150);
  const s3=await pause.textContent();assert(/Duraklat/.test(s3),s3);
  await stop.click();await p.waitForFunction(()=>!['playing','paused'].includes(SukunReadingAudioR1064.snapshot().phase),null,{timeout:5000});await p.waitForTimeout(150);
- const s4={t:await pause.textContent(),d:await pause.isDisabled()};assert(s4.d,JSON.stringify(s4));
- ok('Târık: ❚❚ Duraklat → ▶ Devam ettir → ❚❚ Duraklat aynı düğmede; ■ Durdur ayrı',{s1,s2,s3,s4});
+ const s4={oku:await kart.locator('.r1315Oku').isVisible(),kum:await kart.locator('.r1315Kum').isVisible()};assert(s4.oku&&!s4.kum,JSON.stringify(s4));
+ ok('Târık okuma kartı: ▶ Oku → ❚❚ Duraklat ⇄ ▶ Devam ettir → ■ Durdur → yeniden ▶ Oku',{s1,s2,s3,s4});
 
  const yz=await p.evaluate(()=>({yasin:document.getElementById('r1064YasinResume')?.hidden??null,reader:document.getElementById('r1064ReadingResume')?.hidden??null}));
  assert(yz.yasin!==false&&yz.reader!==false,JSON.stringify(yz));
