@@ -49,6 +49,7 @@
       knock:'Kapıyı çal', knockingButton:'Kapı çalınıyor…', reknock:'Kapıyı yeniden çal', wait:'Avlu sessiz…', verified:'GEÇİŞ DOĞRULANDI', enter:'Saraya gir', entering:'Saray hazırlanıyor…', lockExit:'Kapıyı kilitle ve çık', replay:'Davet sahnesini yeniden göster', skip:'Animasyonu geç', voice:'Türkçe daveti dinle', speech:'Gel, gel. Hoş geldin. Sarayın kapısı sana açık.', voiceUnavailable:'Sesli davet bu tarayıcıda kullanılamıyor.', voiceBusy:'Sesli okuma şu anda meşgul.',
       advice:'Her kapının bir vakti vardır. Acele etme; dilersen yeniden dene.', adviceLabel:'Muhafızın sözü', mismatch:'Şifre eşleşmedi.', network:'Geçiş doğrulanamadı. Bağlantını kontrol edip yeniden dene; bu bir şifre hatası değil.', unavailable:'Geçiş doğrulama hizmeti şu anda kullanılamıyor. Daha sonra yeniden dene.', enterError:'Saray bölümü açılamadı. Geçişin korunuyor; yeniden deneyebilirsin.', sessionError:'Bu ekrandaki geçiş kilitlendi. Oturumu kapatma işlemi doğrulanamadı; bağlantını kontrol et.',
       fxOn:'Efektleri aç', fxOff:'Efektleri kapat', fxPending:'Ses açılıyor…', volume:'Ses düzeyi', fxUnavailable:'Ses efektleri bu tarayıcıda kullanılamıyor.', fxBlocked:'Sesi başlatmak için yeniden dokun.', fxActive:'Ney tınısı · ahşap · mekanizma · yankı', fxInactive:'Kapı sesleri · dokunarak aç.', fxDucked:'Zikrin sürüyor · kapı efektleri kısık, sesli davet metin olarak gösterilir.', fxRecording:'Mikrofon kaydı hazırlanırken ve kaydedilirken kapı efektleri ve sesli davet sessiz kalır.',
+      k_lineChallenge:"“Hoş geldin. Girmeden önce şunu bilmeni isterim.”", k_verifying:"Beyanın alınıyor", k_lineVerifying:"Beyanın kaydediliyor…", k_verified:"BEYAN KABUL EDİLDİ", k_label:"Sorumluluk beyanı", k_p1:"Kasem-i Berhetiyye, tasavvuf ve havas geleneğinde ağır ve tesiri yüksek sayılan isimlerden oluşur. Gelenekte bu zikirler kâmil, ehil bir rehberin izni ve gözetiminde, yüksek bir farkındalıkla okunur.", k_p2:"Bu bölüme kendi isteğinle giriyorsun. Bu zikirleri kâmil bir bilen olmadan ve gereken farkındalık olmadan zikretmenin doğurabileceği bütün manevî ve kişisel sorumluluk sana aittir. SÜKÛN yalnız metni ve sayma aracını sunar; okuma izni, icazet ya da rehberlik vermez.", k_p3:"Bu metin Kur’ân veya hadis değildir; kaynağı ve aidiyeti gelenek içinde tartışmalıdır. Ruhen ya da bedenen zor bir dönemdeysen önce ehline danışmanı öneririz.", k_check:"Okudum ve anladım. Bu bölüme bilerek giriyorum; sorumluluğun tamamen bana ait olduğunu kabul ediyorum.", k_submit:"Kabul ediyorum, kapıyı aç", k_cancel:"Vazgeç", k_missing:"Girmek için beyanı okuyup kutuyu işaretle.", k_before:"Bu cihazda daha önce kabul ettin.", k_withdraw:"Beyanımı geri al", k_withdrawn:"Beyanın geri alındı.",
       doorAlt:'Altın işlemeli yeşil İstanbul kapısı; bekçiler, asa ayrıntıları ve büyük taşlı kilit çarkı', oldAlt:'Unutulmuş eski ahşap kapı; sönük taşlar, boş bekçi nişleri', guardianAlt:'Yüzü nurla örtülü sembolik melek muhafız', welcomeAlt:'Avucunu açarak içeri davet eden sembolik melek muhafız'
     },
     en: {
@@ -59,6 +60,7 @@
       knock:'Knock on the door', knockingButton:'Knocking…', reknock:'Knock again', wait:'The courtyard is quiet…', verified:'ACCESS VERIFIED', enter:'Enter the palace', entering:'Preparing the palace…', lockExit:'Lock the door and leave', replay:'Replay the invitation', skip:'Skip animation', voice:'Hear the Turkish invitation', speech:'Come, come. Welcome. The palace door is open to you.', voiceUnavailable:'The spoken invitation is unavailable in this browser.', voiceBusy:'Another spoken reading is currently playing.',
       advice:'Every door has its time. Take your time; you can try again when you wish.', adviceLabel:'The guardian’s words', mismatch:'The password did not match.', network:'Access could not be verified. Check your connection and try again; this is not a password error.', unavailable:'The access verification service is currently unavailable. Please try again later.', enterError:'The palace section could not be opened. Your access is preserved; you can try again.', sessionError:'Entry is locked on this screen. Session closure could not be confirmed; check your connection.',
       fxOn:'Enable effects', fxOff:'Mute effects', fxPending:'Starting audio…', volume:'Volume', fxUnavailable:'Audio effects are unavailable in this browser.', fxBlocked:'Tap again to start audio.', fxActive:'Ney-like tones · wood · mechanism · echo', fxInactive:'Door sounds · tap to enable.', fxDucked:'Your dhikr continues · quiet door effects; the invitation is shown as text.', fxRecording:'Door effects and the spoken invitation stay silent while the microphone recording is prepared and saved.',
+      k_lineChallenge:"“Welcome. Before you enter, I would like you to know this.”", k_verifying:"Recording your declaration", k_lineVerifying:"Your declaration is being recorded…", k_verified:"DECLARATION ACCEPTED", k_label:"Declaration of responsibility", k_p1:"The Qasam al-Barhatiyya consists of names regarded in the Sufi and esoteric tradition as weighty and highly potent. In that tradition these invocations are recited with the permission and under the supervision of a qualified, accomplished guide, and with heightened awareness.", k_p2:"You are entering this section of your own will. All spiritual and personal responsibility that may arise from reciting these invocations without an accomplished guide and without the necessary awareness is yours. SÜKÛN only provides the text and the counting tool; it grants no permission, ijaza or guidance to recite.", k_p3:"This text is not Qur’an or hadith; its source and attribution are debated within the tradition. If you are going through a difficult time in mind or body, we recommend consulting someone qualified first.", k_check:"I have read and understood this. I am entering knowingly and accept that the responsibility is entirely mine.", k_submit:"I accept, open the door", k_cancel:"Not now", k_missing:"Read the declaration and tick the box to enter.", k_before:"You accepted this on this device before.", k_withdraw:"Withdraw my declaration", k_withdrawn:"Your declaration was withdrawn.",
       doorAlt:'An ornate green Istanbul gate with guards, staff details and a large jewelled locking wheel', oldAlt:'A forgotten wooden gate with dull stones and empty guardian niches', guardianAlt:'A symbolic angel guardian with a face veiled in light', welcomeAlt:'A symbolic angel guardian welcoming you with an open palm'
     }
   };
@@ -69,7 +71,10 @@
     if (!value) value = document.documentElement.lang || 'tr';
     return String(value).toLowerCase().indexOf('en') === 0 ? 'en' : 'tr';
   }
-  function t(key) { return TEXT[language()][key] || key; }
+  // r1315: cihaz kipinde giriş şifreyle değil sorumluluk beyanıyla; bazı metinler beyan sürümüne döner.
+  function consent() { try { return !!(adapter && adapter.consentMode && adapter.consentMode()); } catch (_) { return false; } }
+  function consentBefore() { try { return !!(adapter && adapter.consentAccepted && adapter.consentAccepted()); } catch (_) { return false; } }
+  function t(key) { var L = TEXT[language()]; if (consent() && L['k_' + key]) return L['k_' + key]; return L[key] || key; }
   function escapeHTML(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function q(selector) { return host && host.querySelector(selector); }
   function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
@@ -298,7 +303,17 @@
       }
     } finally { if (aborter === controller) aborter = null; }
   }
+  function consentMarkup() {
+    var before = consentBefore();
+    return '<form id="sbgPasswordForm" class="sbg-form sbg-kabul" novalidate><span class="sbg-lock-label">' + t('k_label') + '</span>' +
+      '<div class="sbg-kabul-metin" id="sbgKabulMetin"><p>' + t('k_p1') + '</p><p><b>' + t('k_p2') + '</b></p><p>' + t('k_p3') + '</p></div>' +
+      '<label class="sbg-kabul-onay" for="sbgKabul"><input id="sbgKabul" type="checkbox" aria-describedby="sbgKabulMetin sbgPasswordError"' + (before ? ' checked' : '') + '><span>' + t('k_check') + '</span></label>' +
+      (before ? '<p class="sbg-kabul-once">' + t('k_before') + ' <button type="button" class="sbg-skip" data-act="kabul-geri">' + t('k_withdraw') + '</button></p>' : '') +
+      '<div class="sbg-error" id="sbgPasswordError" role="alert">' + escapeHTML(state.error) + '</div>' +
+      '<div class="sbg-actions"><button type="submit" class="sbg-button sbg-primary">' + t('k_submit') + '</button><button type="button" class="sbg-button" data-act="close">' + t('k_cancel') + '</button></div></form>';
+  }
   function formMarkup() {
+    if (consent()) return consentMarkup();
     var label = t('password');
     try { if (adapter && adapter.getAccessLabel) label = adapter.getAccessLabel() || label; } catch (_) {}
     return '<form id="sbgPasswordForm" class="sbg-form" novalidate><div class="sbg-time"><span>' + t('time') + '</span><time id="sbgCountdown" role="timer" aria-live="off">' + state.remaining + ' ' + t('seconds') + '</time></div><button type="button" data-act="extend" class="sbg-extend">' + t('extend') + '</button><label for="sbgPassword" style="margin-top:14px">' + escapeHTML(label) + '</label><div class="sbg-pw-wrap"><input id="sbgPassword" name="berhet-password" type="password" placeholder="' + t('passwordPlaceholder') + '" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="sbgPasswordError"><button type="button" class="sbg-show" data-act="show" aria-pressed="false" aria-label="' + t('showLabel') + '">' + t('show') + '</button></div><div class="sbg-error" id="sbgPasswordError" role="alert">' + escapeHTML(state.error) + '</div><button type="submit" class="sbg-button sbg-primary">' + t('verify') + '</button>' + '<p id="sbgExtended" class="sbg-form-note" role="status"></p></form>';
@@ -465,8 +480,11 @@
   }
   function challenge(errorMessage, seconds) {
     state.phase = 'challenge'; state.error = errorMessage || ''; state.remaining = Math.max(1, seconds || 45);
+    clearInterval(countdownTimer); countdownTimer = null;
+    // r1315: beyan okunurken süre işlemez; kapı kendiliğinden mühürlenmez.
+    if (consent()) { state.deadline = Date.now() + 864e5; render('#sbgKabul'); return; }
     state.deadline = Date.now() + state.remaining * 1000;
-    render('#sbgPassword'); clearInterval(countdownTimer); countdownTimer = setInterval(checkDeadline, 250);
+    render('#sbgPassword'); countdownTimer = setInterval(checkDeadline, 250);
   }
   function ready() {
     if (!state.open || !state.authenticated || locallyLocked) return;
@@ -483,7 +501,9 @@
   async function verify() {
     if (!state.open || state.phase !== 'challenge') return;
     if (Date.now() >= state.deadline) { seal('timeout'); return; }
-    var field = q('#sbgPassword'), password = field ? field.value : '';
+    var kabul = consent(), box = q('#sbgKabul');
+    if (kabul && !(box && box.checked)) { state.error = t('k_missing'); var err = q('#sbgPasswordError'); if (err) err.textContent = state.error; if (box) { box.setAttribute('aria-invalid', 'true'); box.focus(); } return; }
+    var field = q('#sbgPassword'), password = kabul ? 'kabul' : field ? field.value : '';
     if (!password.trim()) { state.error = t('missing'); var error = q('#sbgPasswordError'); if (error) error.textContent = state.error; if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); } return; }
     var seconds = Math.max(1, Math.ceil((state.deadline - Date.now()) / 1000));
     cancelPending(); aborter = new AbortController();
@@ -492,7 +512,7 @@
     verifyTimer = setTimeout(function () { timedOut = true; controller.abort(); }, 15000);
     try {
       if (!adapter || typeof adapter.verify !== 'function') { var absent = new Error('Unavailable'); absent.code = 'unavailable'; throw absent; }
-      var result = await abortable(adapter.verify(password, {signal:controller.signal}), controller.signal);
+      var result = await abortable(adapter.verify(password, {signal:controller.signal, kabul:kabul}), controller.signal);
       password = '';
       if (!state.open || intent !== epoch || controller.signal.aborted) {
         if (timedOut && state.open && intent === epoch) challenge(t('network'), Math.max(15, seconds));
@@ -560,6 +580,7 @@
     var button = event.target.closest('button[data-act]'); if (!button || !host.contains(button) || button.disabled) return;
     var action = button.dataset.act;
     if (action === 'close') close();
+    else if (action === 'kabul-geri' && state.phase === 'challenge') { try { if (adapter && adapter.withdrawConsent) adapter.withdrawConsent(); } catch (_) {} state.error = t('k_withdrawn'); render('#sbgKabul'); }
     else if (action === 'audio') toggleAudio();
     else if (action === 'reset-request') { cancelPending(); state.resetConfirm = true; state.settingsOpen = true; state.authenticated = usableGrant(); state.phase = state.authenticated ? 'ready' : 'closed'; render('[data-act="reset-confirm"]'); }
     else if (action === 'reset-cancel') { state.resetConfirm = false; render('[data-act="reset-request"]'); }

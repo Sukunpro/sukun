@@ -184,3 +184,11 @@
 #sukunBerhetGate .sbg-gate[data-phase="setup"] .sbg-scene,#sukunBerhetGate .sbg-gate[data-phase="resetting"] .sbg-scene{aspect-ratio:auto;height:220px}
 #sukunBerhetGate .sbg-gate[data-phase="setup"] .sbg-door-art{object-position:center 65%;opacity:.75}
 #sukunBerhetGate .sbg-gate[data-phase="setup"] .sbg-lock-wheel,#sukunBerhetGate .sbg-gate[data-phase="setup"] .sbg-lock-mount{display:none}
+/* r1315: sorumluluk beyanı (şifre formunun yerine) */
+#sukunBerhetGate .sbg-kabul-metin{max-height:42vh;overflow:auto;padding:10px 12px;border:1px solid #93ae8366;border-radius:11px;background:#0b2b29d9;font-size:13px;line-height:1.65;color:#f2ecd6;margin-top:6px}
+#sukunBerhetGate .sbg-kabul-metin p{margin:0 0 8px}
+#sukunBerhetGate .sbg-kabul-metin p:last-child{margin-bottom:0}
+#sukunBerhetGate .sbg-form .sbg-kabul-onay{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:13px;color:#fff1cd;cursor:pointer}
+#sukunBerhetGate .sbg-form .sbg-kabul-onay input{width:22px;min-width:22px;height:22px;min-height:22px;flex:none;margin:2px 0 0;padding:0;accent-color:#d9b65c}
+#sukunBerhetGate .sbg-kabul-once{font-size:12px;color:#cfd6bd;margin:4px 0}
+#sukunBerhetGate .sbg-kabul-once .sbg-skip{display:inline;margin:0 0 0 4px}
