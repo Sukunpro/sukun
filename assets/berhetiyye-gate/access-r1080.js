@@ -65,6 +65,13 @@
       retain({epoch:epoch,provider:p,receipt:result.receipt,signal:signal});
       return {ok:true};
     }
+    // r1315: şifresiz giriş — sorumluluk beyanı kabul edilince kapı açılır.
+    if (options.kabul === true) {
+      if (typeof window.KLT_KABUL !== 'function') return {ok:false,error:'unavailable'};
+      if (epoch !== generation || signal && signal.aborted) return {ok:false};
+      retain({epoch:epoch,provider:null,kabul:true,signal:signal});
+      return {ok:true};
+    }
     if (!configured()) return {ok:false,error:'unavailable',message:en() ? 'Set a device entry password first. This is a device privacy lock.' : 'Önce bu cihazın giriş şifresini ayarla. Bu, cihaz içi gizlilik kilididir.'};
     if (!read(function () { return typeof window.kltDogrula === 'function' && window.kltDogrula(code) === true; }, false)) return {ok:false};
     if (epoch !== generation || signal && signal.aborted) return {ok:false};
@@ -87,6 +94,9 @@
       check(signal);
       statusSuspended = false; watchedProvider = entry.provider; statusJob = null; lastStatusAt = Date.now();
       if (bridge.unlock() === false || !legacyOpen()) { clearPending(); throw unavailable(); }
+    } else if (entry.kabul) {
+      check(signal);
+      if (read(function () { return window.KLT_KABUL(); }, false) !== true || !legacyOpen()) { clearPending(); throw unavailable(); }
     } else {
       // A PIN may have changed between verification and the animation commit.
       if (!configured() || !read(function () { return window.kltDogrula(entry.password) === true; }, false)) { clearPending(); throw unavailable(); }
@@ -145,9 +155,13 @@
     var focus = counter && !counter.disabled ? counter : document.getElementById('r920NameInfo') || target;
     return !!read(function () { return window.SukunNavigationR1066.reveal(target, {reason:'berhet-gate-entry', block:'center', focus:focus, isCurrent:function () { return current() && (!tab || tab.classList.contains('act')); }}); }, false);
   }
-  function needsSetup() { return !provider() && !configured(); }
+  // r1315: cihaz kipinde şifre kurulumu yok; giriş sorumluluk beyanıyla.
+  function needsSetup() { return false; }
+  function consentMode() { return !provider(); }
+  function consentAccepted() { return read(function () { return window.KLT_KABUL_VAR() === true; }, false); }
+  function withdrawConsent() { return read(function () { return window.KLT_KABUL_GERI() === true; }, false); }
   function openSetup() { return read(function () { return window.SukunBerhetGateEntry.openSetup(); }, false); }
-  function canManageDevicePassword() { return !provider(); }
+  function canManageDevicePassword() { return false; }
   function setDevicePassword(password, options) {
     options = options || {}; check(options.signal);
     generation++; clearPending();
@@ -170,8 +184,8 @@
     if (!value) return '';
     return (en() ? 'Today’s traditional calendar match: ' : 'Bugünün geleneksel takvim eşlemesi: ') + value.mansion + ' · ' + value.name + (en() ? '. This does not calculate the Moon’s current position.' : '. Ay’ın anlık konumu hesaplanmaz.');
   }
-  function getAccessLabel() { return provider() ? (en() ? 'Server-verified access' : 'Sunucuda doğrulanan geçiş') : (en() ? 'This device’s privacy password' : 'Bu cihazın gizlilik şifresi'); }
-  function getHelpText() { return provider() ? (en() ? 'Access is verified by the configured service. Locking the door ends this session without deleting your access right.' : 'Geçiş, yapılandırılmış sunucuda doğrulanır. Kapıyı kilitlemek erişim hakkını silmeden bu oturumu kapatır.') : (en() ? 'This door uses this device’s privacy password. It is a local privacy curtain, not paid membership verification or an encrypted vault. Resetting the password preserves recordings and counters.' : 'Bu kapı, cihazının gizlilik şifresini kullanır. Bu bir yerel gizlilik perdesidir; ücretli üyelik doğrulaması veya şifreli kasa değildir. Şifreyi sıfırlamak kayıtlarını ve sayaçlarını silmez.'); }
+  function getAccessLabel() { return provider() ? (en() ? 'Server-verified access' : 'Sunucuda doğrulanan geçiş') : (en() ? 'Entry by declaration of responsibility' : 'Sorumluluk beyanıyla giriş'); }
+  function getHelpText() { return provider() ? (en() ? 'Access is verified by the configured service. Locking the door ends this session without deleting your access right.' : 'Geçiş, yapılandırılmış sunucuda doğrulanır. Kapıyı kilitlemek erişim hakkını silmeden bu oturumu kapatır.') : (en() ? 'Anyone may enter after accepting the declaration of responsibility. Locking the door hides the section again; your declaration stays on this device and you can withdraw it at the door.' : 'Sorumluluk beyanını kabul eden herkes girebilir. Kapıyı kilitlemek bölümü yeniden gizler; beyanın bu cihazda kalır, dilersen kapıda geri alabilirsin.'); }
   function getContextText() {
     var snapshot = read(function () { return window.SukunSessionState.snapshot(); }, null);
     if (!snapshot || !snapshot.playing && !snapshot.paused) return en() ? 'Your dhikr selection is preserved.' : 'Zikir seçimin korunur.';
@@ -198,7 +212,7 @@
     statusJob = null;
     if (!result || result.ok !== true || result.active !== true || !activeProvider(p)) { statusSuspended = true; await lockExpiredProvider(); }
   }
-  window.SukunBerhetGateAccess = Object.freeze({version:'r1080',verify:verify,sessionOpened:sessionOpened,isUnlocked:isUnlocked,enter:enter,revealEntry:revealEntry,endSession:endSession,
+  window.SukunBerhetGateAccess = Object.freeze({version:'r1080',verify:verify,sessionOpened:sessionOpened,isUnlocked:isUnlocked,consentMode:consentMode,consentAccepted:consentAccepted,withdrawConsent:withdrawConsent,enter:enter,revealEntry:revealEntry,endSession:endSession,
     needsSetup:needsSetup,openSetup:openSetup,canManageDevicePassword:canManageDevicePassword,setDevicePassword:setDevicePassword,resetDevicePassword:resetDevicePassword,getCalendarText:getCalendarText,getLanguage:language,getContextText:getContextText,getAccessLabel:getAccessLabel,getHelpText:getHelpText,refresh:refreshProvider,
     snapshot:function () { return {version:'r1080',mode:provider()?'provider':'device',unlocked:isUnlocked(),configured:!needsSetup(),pending:!!pending}; }});
   if (window.addEventListener) window.addEventListener('pageshow', refreshProvider);
