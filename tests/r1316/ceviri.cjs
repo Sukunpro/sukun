@@ -11,7 +11,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  f=await fixture(root,{width:390,height:852,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});const p=f.page;
  await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();I18N.set('en');});await p.waitForTimeout(500);
  await p.evaluate(()=>window.SukunDiscoveryR1158?.open?.('okumalar',document.querySelector('[data-discovery=okumalar]')));await p.waitForTimeout(500);
- await p.evaluate(()=>{for(const id of ['surah-tarik','hzvBox','celBox'])document.getElementById(id).open=true});await p.waitForTimeout(1000);
+ await p.evaluate(()=>{for(const id of ['surah-tarik','hzvBox','celBox'])document.getElementById(id).open=true});await p.waitForTimeout(1600);
  const en=await p.evaluate(()=>{const q=s=>document.querySelector(s);const tx=s=>q(s)?.textContent.trim().replace(/\s+/g,' ');return{
   cips:[...document.querySelectorAll('#surah-tarik .r1315Kart [data-cip]')].filter(b=>!b.hidden).map(b=>b.textContent),oku:tx('#surah-tarik .r1315Oku'),
   oz:tx('#surah-tarik .r1315AyarOz'),hzaCips:[...document.querySelectorAll('#hzaPanel .r1315CipSec [data-deger]')].map(b=>b.textContent),

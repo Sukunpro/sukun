@@ -11,7 +11,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  f=await fixture(root,{width:390,height:852,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});const p=f.page;
  await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();I18N.set('en');});await p.waitForTimeout(400);
  await p.evaluate(()=>window.SukunDiscoveryR1158?.open?.('okumalar',document.querySelector('[data-discovery=okumalar]')));await p.waitForTimeout(400);
- await p.evaluate(()=>{for(const id of ['hzvBox','celBox'])document.getElementById(id).open=true});await p.waitForTimeout(900);
+ await p.evaluate(()=>{for(const id of ['hzvBox','celBox'])document.getElementById(id).open=true});await p.waitForTimeout(1600);
  const en=await p.evaluate(()=>{const all=s=>[...document.querySelectorAll(s)];return{
   hza:all('#hzaList .hzaMeal').map(x=>x.textContent),cel:all('#celList .celMeal').map(x=>x.textContent),
   hzaOk:document.querySelector('#hzaList .hzaOk').textContent.slice(0,16),celOk:document.querySelector('#celList .celOk').textContent.slice(0,12),
@@ -33,9 +33,19 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  assert(/^tr/i.test(sp[0].lang)&&/Halîm/.test(sp[0].t),JSON.stringify(sp));
  await p.locator('#hzaPanel .r1315CipSec [data-deger="ar"]').click();
  ok('İngilizce ses yoksa meal kipi Türkçe meale düşer, okuma durmaz',sp);
- await p.evaluate(()=>I18N.set('tr'));await p.waitForTimeout(300);
+ await p.evaluate(()=>I18N.set('tr'));await p.waitForTimeout(1500);
  const tr=await p.evaluate(()=>({hza:document.querySelector('#hzaList .hzaMeal').textContent.slice(0,20),cel:document.querySelector('#celList .celMeal').textContent.slice(0,20),hzv:document.querySelector('#hzvKisim .hzvInlineAnlam')?.textContent.slice(0,15)}));
  assert(/^Rahmân ve Rahîm/.test(tr.hza)&&/^Her sırrın/.test(tr.cel)&&/^Ey Hayy/.test(tr.hzv),JSON.stringify(tr));
  ok('Türkçeye dönünce mealler geri gelir',tr);
+ // Sûre anlamları
+ await p.evaluate(()=>{I18N.set('en');for(const s of ['#surah-tarik','#surah-abese','#r1064YasinBox']){const d=document.querySelector(s);if(d)d.open=true}});await p.waitForTimeout(1600);
+ const su=await p.evaluate(()=>({t:[...document.querySelectorAll('#surah-tarik-verses .r1064-verse-meaning')].map(x=>x.textContent),a:[...document.querySelectorAll('#surah-abese-verses .r1064-verse-meaning')].length,y:[...document.querySelectorAll('#r1064YasinVerses .r1064-verse-meaning')].map(x=>x.textContent),note:document.querySelector('.r1317EnNot')?.textContent||''}));
+ assert.equal(su.t.length,17);assert.equal(su.a,42);assert.equal(su.y.length,83);
+ assert(/^By the sky and by the night-comer/.test(su.t[0])&&/^Yâ Sîn/.test(su.y[0])&&/not a published translation/.test(su.note),JSON.stringify({t0:su.t[0],y0:su.y[0]}));
+ await p.evaluate(()=>I18N.set('tr'));await p.waitForTimeout(1500);
+ const su2=await p.evaluate(()=>document.querySelector('#surah-tarik-verses .r1064-verse-meaning').textContent);
+ assert(!/night-comer/.test(su2),su2);
+ ok('Yâsîn, Abese ve Târık âyet anlamları İngilizcede İngilizce; Türkçede Elmalılı meali',{t0:su.t[0],tr:su2.slice(0,30)});
+
  assert.deepEqual(f.errors,[]);
 }catch(e){report.fatal=e.stack;process.exitCode=1}finally{if(f)await f.close();report.total=report.checks.length;report.allPassed=!report.fatal;fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({total:report.total,allPassed:report.allPassed,fatal:report.fatal?.slice(0,900)}))}})();
