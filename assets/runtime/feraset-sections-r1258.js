@@ -52,7 +52,24 @@ async function refresh(){
  }
  render();
 }
+// r1321: tek cümleyi Türkçe cihaz sesiyle okur; ortak TTS sarmalı duraklatmayı yönetir, gerçek iptal false döndürür.
+function soyle(text,valid){
+ return new Promise(res=>{
+  let done=false;const fin=ok=>{if(done)return;done=true;state.tts=null;res(!!ok)};
+  try{
+   text=String(text||'').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,'').replace(/\s{2,}/g,' ').trim();   // emojiler sesli okunmaz
+   if(!('speechSynthesis' in w)||!text||!valid()){fin(!text&&valid());return}
+   const v=w.SukunVoiceCatalog?.resolve?.('tr')||(typeof SPK!=='undefined'?SPK.voice:null);
+   if(!v||!/^tr(?:[-_]|$)/i.test(v.lang||'')){fin(false);return}
+   const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';u.voice=v;
+   try{if(typeof SPK!=='undefined')u.rate=(SPK.rate||1)*(w.OKUMA_HIZ||1);if(typeof spkPitch==='function')u.pitch=spkPitch(.9);u.volume=Math.min(1,Math.max(0,((typeof ZVOL==='number'&&isFinite(ZVOL))?ZVOL:1)*(w.okumaSeviyesi?w.okumaSeviyesi():1)))}catch(_){}
+   u.onend=()=>fin(valid());u.onerror=()=>fin(false);u.__sukunAwaitCancel=()=>fin(false);
+   state.tts=u;w.speechSynthesis.speak(u);
+  }catch(_){fin(false)}
+ });
+}
 function stop(message){
+ if(state.tts){try{w.speechSynthesis.cancel()}catch(_){}}
  try{w.SukunOkumaTekrar?.cancel?.()}catch(_){}
  state.request++;state.playing=false;state.paused=false;
  if(state.attempt)state.attempt.cancelled=true;
@@ -80,7 +97,19 @@ async function start(i=0,only=false){
    try{blob=await REC_DB.get(key(n),{isCurrent:valid});}catch(_){if(valid())stop(tr('Kayıt deposu okunamadı; mevcut sesler korunuyor.','Storage could not be read; recordings are preserved.'));return false;}
    if(!valid())return false;
    state.has[n]=!!blob;state.readError[n]=false;
-   if(!blob){stop(tr((n+1)+'. bölümün kaydı yok. Kaydedip bu bölümden sürdürebilirsin.', 'Section '+(n+1)+' has no recording. Record it, then resume from this section.'));return false;}
+   if(!blob){
+    // r1321: kaydı olmayan bölüm telefonun Türkçe sesiyle okunur (diğer okumalardaki gibi).
+    // Duraklatma/sürdürme uygulamanın ortak TTS sarmalından geçer: cümle duraklar, aynı yerden sürer.
+    const bol=typeof w.ttsBol==='function'?w.ttsBol(parts[n].text):[String(parts[n].text||'').trim()].filter(Boolean);
+    state.message=tr('Bölüm ','Section ')+(n+1)+'/'+parts.length+' · '+parts[n].title+' · '+tr('telefon sesi','phone voice');render();
+    try{w.sukunSourceSet?.('tts',tr('Kayıt yok; cihaz sesi kullanılıyor','No recording; using device voice'),'Feraset')}catch(_){}
+    for(const cumle of bol){
+     const said=await soyle(cumle,valid);
+     if(!valid())return false;
+     if(!said){stop(tr('Telefonun Türkçe sesi kullanılamadı. Bu bölümü kaydedip dinleyebilirsin.','The phone’s Turkish voice is unavailable. You can record this section and listen to it.'));return false}
+    }
+    state.index++;if(only)break;continue;
+   }
    state.message=tr('Bölüm ','Section ')+(n+1)+'/'+parts.length+' · '+parts[n].title;render();
    let ok=false;
    try{ok=await playRecording(blob,'feraset:'+parts[n].id,{recordingKey:key(n),generic:false,isCurrent:valid});}catch(_){}

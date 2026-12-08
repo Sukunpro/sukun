@@ -24,7 +24,8 @@ const assert=require('node:assert/strict');const {fixture,wav}=require('../r1064
  await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();KLT_AC('synthetic-test');SukunFriendlyUI.go('zikir');document.querySelector('.tab[data-t="zkr"]')?.click();zNavGo('ferasetBox');let el=document.getElementById('ferasetBox');while(el){if(el.tagName==='DETAILS')el.open=true;el=el.parentElement}});
  await p.locator('#ferasetSections').getByRole('button',{name:'Önceki 35 bölüm ve kayıtlarım',exact:true}).click();assert.equal(await p.locator('.feraset-section').count(),35);assert.equal(await p.evaluate(()=>SukunFerasetSections.key(0)),'dua:feraset:v1:h01');assert.equal(await p.locator('.feraset-section').first().getByRole('button',{name:'✏️ Metni düzenle',exact:true}).count(),0);
  await p.locator('#ferasetSections').getByRole('button',{name:'Güncel 26 bölüme dön',exact:true}).click();assert.equal(await p.locator('.feraset-section').count(),26);assert.equal(await p.locator('.feraset-section').first().locator('.feraset-part-text').textContent(),edited);
- // A missing recording stops at its exact heading, without synthesized substitution.
- await p.locator('[data-tek-kart="fer"] [data-tk="oku"]').click();await p.waitForFunction(()=>document.getElementById('ferasetProgress').textContent.includes('1. bölümün kaydı yok'));
+ // r1321: kaydı olmayan bölüm telefonun Türkçe sesiyle okunur (emojisiz); ■ ile durur.
+ await p.locator('[data-tek-kart="fer"] [data-tk="oku"]').click();await p.waitForFunction(()=>document.getElementById('ferasetProgress').textContent.includes('telefon sesi')&&__r1064SpeechFixture.log.some(x=>/Özel bölüm/.test(x.text)));
+ await p.locator('[data-tek-kart="fer"] [data-tk="stop"]').click();await p.waitForFunction(()=>document.getElementById('ferasetProgress').textContent==='Durduruldu');
  assert.deepEqual(f.errors,[]);console.log('PASS native Feraset sequence/pause/resume/missing/preservation/layout',width);await f.close();f=null;
  }}finally{if(f)await f.close();}})().catch(e=>{console.error(e);process.exit(1)});

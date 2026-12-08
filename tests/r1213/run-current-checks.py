@@ -146,6 +146,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1318-delail-kart-native', 'tests/r1318/delail-kart.cjs'),
     ('r1319-delail-arapca-native', 'tests/r1319/delail-arapca.cjs'),
     ('r1320-tek-kart-native', 'tests/r1320/tek-kart.cjs'),
+    ('r1321-duzeltme-native', 'tests/r1321/duzeltme.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),

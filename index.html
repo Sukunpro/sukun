@@ -5512,8 +5512,16 @@ window.SukunQuiet=Object.freeze({version:'r1295',active:()=>quiet,openNotices,as
   if(performance.now()<kilit||!jestVar())return;
   if(Math.sign(dy)!==Math.sign(birikim))birikim=0;birikim+=dy;
   const n=nav();if(!n)return;const ust=n.getBoundingClientRect().top<=1;
-  if(!ince&&birikim>36&&ust)inceYap(true);else if(ince&&birikim<-36)inceYap(false);
+  // r1321: okuma kutularının içindeyken yukarı kaydırmak menüyü açmaz (metin ve kumanda örtülmesin);
+  // menü sayfanın başında ya da menüye dokununca açılır.
+  if(!ince&&birikim>36&&ust)inceYap(true);else if(ince&&birikim<-36&&!okumada())inceYap(false);
  },{passive:true});
+ function okumada(){
+  try{const el=D.elementFromPoint(innerWidth/2,innerHeight/2);return !!el?.closest?.('#zmgOkumalar details[open],#r1064ReadingExplorer[open],.r1064-reading[open]')}catch(_){return false}
+ }
+ // r1321: bir okuma kutusu açılınca (sayfa başında değilsek) menü hemen ince şeride iner.
+ D.addEventListener('toggle',e=>{const t=e.target;if(!t?.open||!t.closest?.('#zmgOkumalar')||t.id==='zmgOkumalar')return;
+  setTimeout(()=>{if((W.scrollY||0)>=40&&!ince){const n=nav();if(n&&n.getBoundingClientRect().top<=1)inceYap(true)}},450)},true);
  D.addEventListener('click',e=>{if(ince&&e.target.closest?.('.wrap > nav.tabs'))setTimeout(()=>inceYap(false),0)},true);
  W.addEventListener('resize',()=>{if(ince)inceYap(false)},{passive:true});
 
@@ -21323,7 +21331,7 @@ window.zikirSesliAktifMi=zikirSesliAktifMi;
    not a permanent mute for a saved preference when that reader is absent. */
 function zikirMetinOkuyucuAktifMi(){
   return !!(window.__tvPlaying||window.__dhPlaying||window.__seyPlaying||
-    window.__akPlaying||window.__fsPlaying||window.__hzvPlaying);
+    window.__akPlaying||window.__fsPlaying||window.__hzvPlaying||window.__ferasetPlaying);
 }
 function zikirBirlikteOkuyucuAktifMi(){return !!(ZIKIR_BIRLIKTE&&zikirMetinOkuyucuAktifMi())}
 function zikirSesliTekrarMi(){return !!(zikirSesliAktifMi()&&!zikirBirlikteOkuyucuAktifMi())}
@@ -26128,7 +26136,7 @@ function dlStop(){
   setTimeout(()=>{ try{
     let baska=false;
     try{ baska=!!(window.__tvPlaying||window.__dhPlaying||window.__seyPlaying||
-                  window.__fsPlaying||window.__hzvPlaying||
+                  window.__fsPlaying||window.__hzvPlaying||window.__ferasetPlaying||
                   (typeof AK!=='undefined'&&AK.playing)||
                   (typeof SVK!=='undefined'&&SVK.zincir)||
                   ['preparing','playing','paused'].includes(window.SukunReadingAudioR1064?.snapshot?.()?.phase)); }catch(e2){}
@@ -86890,6 +86898,44 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="sukun-r1313-release-locale">if(window.I18N?.D)Object.assign(window.I18N.D,{"Devrü'l-A'lâ okunuş ve meal, kendi kaydın": "Devr al-A'la transliteration and meaning, your own recordings", "Devrü'l-A'lâ'nın 34 bendinin her birine Arapçanın altında Latin okunuş ve Türkçe anlam eklendi. Arapça, okunuş ve meal katmanlarını ayrı ayrı açıp kapatabilirsin.": "Each of the 34 sections of Devr al-A'la now shows a Latin transliteration and a Turkish meaning under the Arabic. You can show or hide the Arabic, transliteration and meaning layers separately.", "Dinleme kipleri: Arapça, Okunuş, Meal, Arapça + meal ve Kendi kaydım.": "Listening modes: Arabic, Transliteration, Meaning, Arabic + meaning and My recording.", "Devrü'l-A'lâ ile 13 bentlik derlemenin neden birebir örtüşmediği açıklandı: hizb farklı nüsha ve rivayetlerle aktarılmıştır.": "A note now explains why Devr al-A'la and the 13-section compilation do not match line by line: the hizb has come down through different manuscripts and narrations.", "Kendi kaydın: Devrü'l-A'lâ'nın her bendini ve Celcelûtiye'nin her beytini metne bakarak kendi sesinle kaydedebilirsin. «Kendi kaydım» kipi kaydı olan bölümü senin sesinle, olmayanı cihaz sesiyle okur.": "Your own recordings: record each Devr al-A'la section and each Jaljalutiya couplet in your own voice while reading the text. 'My recording' mode plays your voice where you have a recording and the device voice elsewhere.", "Yâsîn, Abese ve Târık sûrelerini baştan sona kendi sesinle kaydedebilirsin. Her kayıt önce önizlenir, «Kaydı kullan» ile saklanır; önceki kaydın ancak o zaman değişir.": "You can record Ya-Sin, Abasa and At-Tariq in full in your own voice. Each recording is previewed first and saved with 'Use recording'; your previous recording changes only then."});</script>
 <script id="sukun-r1314-release-locale">if(window.I18N?.D)Object.assign(window.I18N.D,{"Tek düğmeyle duraklat ve devam et": "Pause and resume on one button", "Okumalarda Duraklat ve Devam ettir artık tek düğme: çalarken ❚❚ Duraklat, duraklatınca ▶ Devam ettir olur. Okumayı bitirmek için yanında ■ Durdur var. Yâsîn, Târık, Abese ve diğer sûre kutuları, ana okuyucu ve Delâil Arapça kıraati bu düzene geçti.": "Pause and Resume are now one button in readings: it shows ❚❚ Pause while playing and ▶ Resume when paused. ■ Stop beside it ends the reading. Ya-Sin, At-Tariq, Abasa and the other surah boxes, the main reader and the Dala'il Arabic recitation now work this way.", "Berhetiyye taşlarındaki ▶, 🎙 ve ✎ gibi simgeler taşın tam ortasında duruyor; Delâil hizb listesinde sağa kayık görünmüyor.": "Icons such as ▶, 🎙 and ✎ on Berhetiyye gem buttons now sit in the centre; they no longer drift right in the Dala'il hizb list.", "Okuma kartı: sûre kutularında, Yâsîn'de ve ana okuyucuda önce dinlenecek içeriği seçersin (Arapça · Meal · Kaydım), sonra tek «▶ Oku». Okuma başlayınca aynı yerde ⏮ ❚❚ ⏭ ■ kumandası çıkar.": "Reading card: in the surah boxes, Ya-Sin and the main reader you pick what to hear (Arabic · Meaning · My recording) and press a single '▶ Read'. Once reading starts, the same spot becomes the ⏮ ❚❚ ⏭ ■ controls.", "Devrü'l-A'lâ ve Celcelûtiye'de «Dinlenecek» listesi tek dokunuşluk seçeneklere dönüştü.": "In Devr al-A'la and Jaljalutiya the 'Listen to' list became one-tap choices.", "Tekrarla, sonrakine geç ve âyet seçimi tek satırlık bir özette toplandı; dokununca açılır.": "Repeat, continue to next and verse choice are gathered under a one-line summary that opens on tap.", "Delâil hizb listesinde her satırda yalnız ▶ ve ⋯ var; kendi sesinle kaydetme ve metni düzenleme ⋯ altında.": "In the Dala'il hizb list each row shows only ▶ and ⋯; recording in your own voice and editing the text are under ⋯.", "Sükûn Merkezi parmakla aşağı kaydırınca ince bir simge şeridine iner, yukarı kaydırınca geri açılır; okuma alanı genişler.": "Sükûn Centre shrinks to a slim icon strip when you scroll down and opens again when you scroll up, leaving more room for reading.", "Çarktaki düğmeler olduğu gibi bırakıldı.": "The wheel buttons were left unchanged.", "Sade okuma kumandası ve yeni yerleşim": "Simpler reading controls and a new layout"});</script>
 <script id="sukun-r1315-release-locale">if(window.I18N?.D)Object.assign(window.I18N.D,{"Berhetiyye herkese açık: sorumluluk beyanıyla giriş": "Barhatiyya open to all: entry by declaration of responsibility", "Berhetiyye'ye girmek için artık şifre yok. Yeşil Kapı'yı çalınca muhafız bir sorumluluk beyanı gösterir: bu zikirlerin gelenekte kâmil bir rehberin izniyle ve yüksek farkındalıkla okunduğu, bunlar olmadan zikretmenin sorumluluğunun kişiye ait olduğu yazar.": "There is no longer a password for Barhatiyya. When you knock on the Green Door the guardian shows a declaration of responsibility: in the tradition these invocations are recited with an accomplished guide's permission and heightened awareness, and reciting them without that is the reciter's own responsibility.", "Beyanı okuyup kutuyu işaretleyen herkes şifresiz girer. Süre sayacı yok; acele etmeden okuyabilirsin.": "Anyone who reads the declaration and ticks the box enters without a password. There is no countdown, so you can read without hurry.", "Kapıyı kilitlemek bölümü yeniden gizler, beyanını silmez; sonraki girişte kutu hazır işaretli gelir. «Beyanımı geri al» ile beyanı silebilirsin.": "Locking the door hides the section again but keeps your declaration; next time the box is already ticked. 'Withdraw my declaration' deletes it."});</script>
+<script id="sukun-r1321-duzeltme">
+/* r1321: küçük düzeltmeler.
+   a) Okuma kutularının içindeyken alttaki «Oynatıcıyı göster» tutamağı sağda küçük bir hapa döner;
+      okuma listesinin sonu tutamağın altında kalmasın diye alt boşluk eklenir.
+   b) Bildirimler: ekranda 1,5 sn görünen okunmamış bildirim okundu sayılır; rozet böylece kendiliğinden azalır. */
+(()=>{
+ 'use strict';
+ if(window.SukunDuzeltmeR1321)return;
+ const D=document,W=window;
+ const st=D.createElement('style');st.id='r1321DuzeltmeStil';
+ st.textContent='html body.r1321-okumada #r433DockPeek#r433DockPeek{left:auto!important;right:12px!important;width:auto!important;min-width:0!important;max-width:60vw!important;height:40px!important;min-height:40px!important;padding:0 14px!important;border-radius:20px!important;margin:0!important}'+
+  'html body.r1321-okumada #r433DockPeek .r433Txt{font-size:12px!important;white-space:nowrap!important}#zmgOkumalar[open]{padding-bottom:72px}';
+ (D.head||D.documentElement).append(st);
+ let bek=0;
+ const okumada=()=>{try{const el=D.elementFromPoint(innerWidth/2,innerHeight/2);return !!el?.closest?.('#zmgOkumalar details[open],#r1064ReadingExplorer[open],.r1064-reading[open]')}catch(_){return false}};
+ const yokla=()=>{bek=0;const v=okumada();if(D.body&&D.body.classList.contains('r1321-okumada')!==v)D.body.classList.toggle('r1321-okumada',v)};
+ const sonra=()=>{if(!bek)bek=requestAnimationFrame(yokla)};
+ W.addEventListener('scroll',sonra,{passive:true});W.addEventListener('sukun:tabchange',()=>setTimeout(yokla,150));
+ D.addEventListener('toggle',()=>setTimeout(yokla,120),true);
+
+ // b) Görülen bildirim okundu sayılır.
+ const gorulen=new Map();let io=null;
+ const izle=()=>{
+  if(typeof IntersectionObserver!=='function')return;
+  if(!io)io=new IntersectionObserver(es=>{for(const e of es){const id=e.target.dataset.alertId;if(!id)continue;
+   if(e.isIntersecting&&e.intersectionRatio>=.6){if(!gorulen.has(id))gorulen.set(id,setTimeout(()=>{gorulen.delete(id);if(e.target.isConnected&&e.target.classList.contains('unread')&&!e.target.closest('[hidden]'))try{W.SukunAlertCenter?.markRead?.(id)}catch(_){}},1500))}
+   else if(gorulen.has(id)){clearTimeout(gorulen.get(id));gorulen.delete(id)}}},{threshold:[0,.6]});
+  for(const n of D.querySelectorAll('#r554CenterList article.unread[data-alert-id],#r554DrawerList article.unread[data-alert-id]'))io.observe(n);
+ };
+ const baglaListe=()=>{for(const id of ['r554CenterList','r554DrawerList']){const l=D.getElementById(id);if(l&&l.__r1321!==l){l.__r1321=l;new MutationObserver(()=>setTimeout(izle,0)).observe(l,{childList:true})}}izle()};
+ // Liste düğümleri sonradan kurulabilir; sekme değişince ve bildirim çekmecesi açılınca yeniden bağlanır.
+ W.addEventListener('sukun:tabchange',()=>{setTimeout(baglaListe,250);setTimeout(baglaListe,1200)});
+ D.addEventListener('click',e=>{if(e.target.closest?.('.tab[data-t="ntf"],#r554AlertDrawer,[data-r554-open],#r616Bell,.r554NotifyTab'))setTimeout(baglaListe,300)},true);
+ const boot=()=>{yokla();baglaListe();setTimeout(baglaListe,2500)};
+ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ W.SukunDuzeltmeR1321=Object.freeze({version:'r1321',okumada,yokla,izle});
+})();
+</script>
 <script id="sukun-r1320-tek-kart">
 /* r1320: tek tip okuma kartı — Devrü'l-A'lâ, Celcelûtiye, Hizbü'l-Vikâye, Salavât ve Feraset.
    Sûre/Yâsîn/Delâil kartıyla aynı dil: boşta tek «▶ Oku»; okurken aynı yerde ⏮ ❚❚ ⏭ ■ (olmayan düğme görünmez).
@@ -87450,4 +87496,4 @@ html[data-r853-berhet="1"] body #berhetSeyir>summary.r168Head>b{
 <script src="./assets/runtime/current-timing-r1227.js?v=r1320" integrity="sha256-mr2WKay9ZKHA2iWOm12wPfyEQNlcMjOm9UYjq0JKKhI="></script>
 
 <link rel="stylesheet" href="./css/feraset-sections-r1258.css?v=r1320" integrity="sha256-6hdTzwHeNizyZgg0CiIg1X89l6HI0zaXEjEIF/eUlNc=">
-<script src="./assets/runtime/feraset-sections-r1258.js?v=r1320" integrity="sha256-ZB0DzQHXfPEbNbgwOC/ru8i91vFs9gN11rHTj/qcAcQ="></script>
+<script src="./assets/runtime/feraset-sections-r1258.js?v=r1320" integrity="sha256-iHVsz0LBeKPvIjqnlCzPw2qIgbqyyUhuOfe07Oq6SAc="></script>
