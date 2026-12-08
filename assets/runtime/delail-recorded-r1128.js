@@ -120,18 +120,36 @@
   },0);
  }
  const node=id=>d?.getElementById(id);
+ // r1318: bölüm sırası Delâil hizb sırasıyla aynı (Açılış 0, hizbler 1-8, Kapanış 9 yalnız meal).
+ const KAPANIS='reading:delail:kapanis';
+ const trIndex=id=>id===KAPANIS?rows.length:rows.findIndex(row=>row.ids[0]===id);
+ const hizbAd=i=>{try{return typeof DELAIL_HIZB!=='undefined'?(DELAIL_HIZB[i]?.ad||''):''}catch(_){return''}};
+ const trDL=()=>{try{return typeof DL!=='undefined'?DL:null}catch(_){return null}};
+ const icerik=()=>{try{const v=w.localStorage?.getItem('sukun.r1318.delailIcerik');return v==='meaning'?'meaning':'arabic'}catch(_){return'arabic'}};
+ const icerikYaz=v=>{try{w.localStorage?.setItem('sukun.r1318.delailIcerik',v)}catch(_){}};
  function render(){
   if(!card?.isConnected)return;
   const select=node('r1128DelailSection'),prior=select.value||rows[0].ids[0];
-  node('r1128DelailHeading').textContent=copy('Arapça kıraat · Kârî Muhammed İsmail Giles','Arabic recitation · Qari Muhammad Ismail Giles');
-  node('r1128DelailLabel').textContent=copy('Dinlenecek bölüm','Section to listen to');
+  node('r1128DelailHeading').textContent=copy('🎧 Delâil\'i dinle','🎧 Listen to Dalail');
+  // r1318: diğer okumalarla aynı kart — bölüm seç, içerik seç (Arapça · Meal), tek «▶ Oku».
+  node('r1318DelailYon').textContent=copy('Bölümü seç, sonra ne dinleyeceğini seç: Arapça kayıtlı kıraat ya da Türkçe meal (telefonun sesi). «▶ Oku» ile başlar.','Choose a section, then what to hear: the recorded Arabic recitation or the Turkish meaning (phone voice). Start with “▶ Read”.');
+  node('r1128DelailLabel').textContent=copy('Bölüm','Section');
   for(let index=0;index<rows.length;index++)select.options[index].textContent=title(rows[index])+' · '+duration(rows[index].durationSeconds);
+  {const o=select.options[rows.length];if(o)o.textContent=copy('Kapanış — akabinde okunan duâ · yalnız meal','Closing — the prayer that follows · meaning only');}
   select.value=prior;
-  node('r1128DelailPlay').textContent=copy('Seçili bölümü dinle','Listen to selected section');
+  const idx=trIndex(select.value),arOk=idx>=0&&idx<rows.length,dl=trDL(),dlOn=!!dl&&!!(dl.playing||dl.kayitCaliyor);
+  let ic=icerik();if(!arOk)ic='meaning';
+  for(const b of card.querySelectorAll('[data-dlcip]')){const v=b.dataset.dlcip,on=v===ic;if(b.getAttribute('aria-checked')!==String(on))b.setAttribute('aria-checked',String(on));b.classList.toggle('on',on);b.disabled=v==='arabic'&&!arOk;}
+  {const t=copy('Arapça','Arabic'),m=copy('Meal','Meaning'),a=card.querySelector('[data-dlcip="arabic"]'),b=card.querySelector('[data-dlcip="meaning"]');if(a.textContent!==t)a.textContent=t;if(b.textContent!==m)b.textContent=m;
+   card.querySelector('.r1315Cip').setAttribute('aria-label',copy('Dinlenecek','To listen to'));}
+  {const b=node('r1128DelailPlay'),t=copy('▶ Oku','▶ Read');if(b.textContent!==t)b.textContent=t;
+   b.setAttribute('aria-label',ic==='arabic'?copy('Seçili bölümün Arapça kıraatini dinle','Listen to the Arabic recitation of the selected section'):copy('Seçili bölümün Türkçe mealini telefonun sesiyle dinle','Listen to the Turkish meaning of the selected section with the phone’s voice'));}
+  node('r1318DelailKari').textContent=copy('Arapça: Kârî Muhammed İsmail Giles kıraati (kayıtlı ses) · Meal: telefonun sesi','Arabic: recitation by Qari Muhammad Ismail Giles (recorded) · Meaning: phone voice');
+  for(const [k,tr,en] of [['prev','Önceki bölüm','Previous section'],['next','Sonraki bölüm','Next section']]){const b=card.querySelector('[data-dlkum="'+k+'"]');b.setAttribute('aria-label',copy(tr,en));b.title=copy(tr,en);}
   node('r1150DelailAutoNext').checked=autoNext;
-  node('r1150DelailAutoLabelText').textContent=copy('Bölüm bitince sıradakine otomatik geç','Automatically continue to the next section');
+  node('r1150DelailAutoLabelText').textContent=copy('Arapçada bölüm bitince sıradakine otomatik geç','In Arabic, continue to the next section automatically');
   node('r1128DelailResume').textContent=copy('▶ Devam ettir','▶ Resume');
-  node('r1128DelailStop').textContent=copy('■ Durdur','■ Stop');
+
   node('r1128DelailScope').textContent=copy('Açılış ve sekiz hizib. Ayrı kapanış kaydı yok; metinle eşzamanlı takip sunulmaz.','Opening and eight hizbs. No separate closing recording; synchronized text following is not provided.');
   const selected=ownDescriptor(select.value),quality=node('r1128DelailSourceWarning');
   quality.textContent=copy(selected?.sourceWarningTr||'',selected?.sourceWarningEn||'');quality.hidden=!quality.textContent;
@@ -144,14 +162,21 @@
    const rb=node('r1128DelailResume');if(!rb.hidden)rb.hidden=true;if(rb.style.display!=='none')rb.style.display='none';
    // r1315: boştayken yalnız «Seçili bölümü dinle»; çalarken ❚❚ ve ■.
    const show=(n,v)=>{const want=v?'':'none';if(n.style.display!==want)n.style.display=want;};
-   show(node('r1128DelailPlay'),!mine);show(b,mine);show(node('r1128DelailStop'),mine);}
+   // r1318: boşta yalnız «▶ Oku»; Arapça çalarken ⏮ ❚❚ ⏭ ■, meal okurken ⏭ ■.
+   const aktif=mine||dlOn,kum=card.querySelector('.r1318Kum');if(kum.hidden===aktif)kum.hidden=!aktif;
+   show(node('r1128DelailPlay'),!aktif);show(b,mine);show(node('r1128DelailStop'),aktif);
+   for(const x of card.querySelectorAll('[data-dlkum="prev"]'))show(x,mine);for(const x of card.querySelectorAll('[data-dlkum="next"]'))show(x,aktif);
+   b.classList.toggle('r1315Ana',mine);const sb=node('r1128DelailStop');sb.classList.toggle('r1315Ana',!mine);
+   {const t=mine?'■':copy('■ Durdur','■ Stop');if(sb.textContent!==t)sb.textContent=t;sb.setAttribute('aria-label',copy('Durdur','Stop'));sb.title=copy('Durdur','Stop');}}
   node('r1128DelailResume').disabled=!paused;
-  node('r1128DelailStop').disabled=!mine;
+  node('r1128DelailStop').disabled=!(mine||dlOn);
   let status=notice?copy('Kayıt açılamadı. Bağlantıyı kontrol edip yeniden dene.','The recording could not be opened. Check the connection and retry.'):copy('Arapça kayıt hazır.','Arabic recording ready.');
   if(mine){
    const phase=state.phase==='paused'?copy('Duraklatıldı','Paused'):state.phase==='preparing'?copy('Kayıt yükleniyor','Loading recording'):copy('Dinleniyor','Playing');
    status=phase+' · '+title(ownDescriptor(state.id));
   }else if(ownDescriptor(state.id)&&state.content==='arabic'&&state.phase==='ended')status=copy('Bölüm tamamlandı.','Section completed.');
+  if(!mine&&!dlOn&&!notice&&ic==='meaning')status=copy('Türkçe meal hazır · telefonun sesiyle okunur.','Turkish meaning ready · read with the phone’s voice.');
+  if(!mine&&dlOn)status=copy('Türkçe meal okunuyor · ','Reading the Turkish meaning · ')+hizbAd(dl.hedefHizb);
   node('r1128DelailStatus').textContent=status;
  }
  async function play(part){
@@ -181,20 +206,32 @@
    card=node('r1128DelailRecorded');
    if(!card){
     card=d.createElement('section');card.id='r1128DelailRecorded';card.setAttribute('data-noi18n','');card.setAttribute('aria-labelledby','r1128DelailHeading');
-    card.innerHTML='<h3 id="r1128DelailHeading"></h3><label for="r1128DelailSection" id="r1128DelailLabel"></label><select id="r1128DelailSection"></select><label class="r1150-delail-auto"><input type="checkbox" id="r1150DelailAutoNext"> <span id="r1150DelailAutoLabelText"></span></label><div class="r1128-delail-actions"><button class="btn" type="button" id="r1128DelailPlay"></button><button class="btn" type="button" id="r1128DelailPause" disabled></button><button class="btn" type="button" id="r1128DelailResume" disabled></button><button class="btn" type="button" id="r1128DelailStop" disabled></button></div><p id="r1128DelailStatus" role="status" aria-live="polite"></p><p id="r1128DelailSourceWarning" role="note" hidden></p><p id="r1128DelailScope"></p><details><summary id="r1128DelailRightsTitle"></summary><p id="r1128DelailRights"></p><a id="r1128DelailPermission" target="_blank" rel="noopener noreferrer"></a></details>';
+    card.innerHTML='<h3 id="r1128DelailHeading"></h3><p id="r1318DelailYon" class="r1318Yon"></p><label for="r1128DelailSection" id="r1128DelailLabel"></label><select id="r1128DelailSection"></select><div class="r1315Cip r1318Cip" role="radiogroup"><button type="button" role="radio" data-dlcip="arabic" aria-checked="false"></button><button type="button" role="radio" data-dlcip="meaning" aria-checked="false"></button></div><div class="r1128-delail-actions"><button class="r1315Oku" type="button" id="r1128DelailPlay"></button><div class="r1315Kum r1318Kum" hidden><button type="button" data-dlkum="prev">⏮</button><button type="button" id="r1128DelailPause" disabled></button><button type="button" data-dlkum="next">⏭</button><button type="button" id="r1128DelailResume" disabled></button><button type="button" id="r1128DelailStop" disabled></button></div></div><p id="r1318DelailKari" class="r1318Kari"></p><label class="r1150-delail-auto"><input type="checkbox" id="r1150DelailAutoNext"> <span id="r1150DelailAutoLabelText"></span></label><p id="r1128DelailStatus" role="status" aria-live="polite"></p><p id="r1128DelailSourceWarning" role="note" hidden></p><p id="r1128DelailScope"></p><details><summary id="r1128DelailRightsTitle"></summary><p id="r1128DelailRights"></p><a id="r1128DelailPermission" target="_blank" rel="noopener noreferrer"></a></details>';
     anchor.after(card);
     const select=node('r1128DelailSection');for(const row of rows){const option=d.createElement('option');option.value=row.ids[0];select.append(option);}
+    {const option=d.createElement('option');option.value=KAPANIS;select.append(option);}
     select.addEventListener('change',()=>{cancelContinuation();render()});
     node('r1150DelailAutoNext').addEventListener('change',event=>setAutoNext(event.target.checked));
     node('r1128DelailPermission').href=rows[0].licenseUrl;
-    node('r1128DelailPlay').addEventListener('click',()=>{void play(select.value)});
+    // r1318: «▶ Oku» seçili içeriğe göre Arapça kıraati ya da aynı bölümün Türkçe mealini başlatır.
+    node('r1128DelailPlay').addEventListener('click',()=>{const i=trIndex(select.value);
+     if(icerik()==='arabic'&&i>=0&&i<rows.length){void play(select.value);return}
+     try{const st=audio()?.snapshot?.()||{};if(owns(st))transport('stop');w.dlSeciliOku?.(i)}catch(_){}
+     render();setTimeout(render,400);setTimeout(render,1500);});
+    for(const b of card.querySelectorAll('[data-dlcip]'))b.addEventListener('click',()=>{if(b.disabled)return;icerikYaz(b.dataset.dlcip);render()});
+    card.querySelector('[data-dlkum="prev"]').addEventListener('click',()=>{const i=trIndex(select.value);if(i>0&&i<rows.length){select.value=rows[i-1].ids[0];void play(select.value)}});
+    card.querySelector('[data-dlkum="next"]').addEventListener('click',()=>{const st=audio()?.snapshot?.()||{};
+     if(owns(st)){const i=trIndex(select.value);if(i>=0&&i<rows.length-1){select.value=rows[i+1].ids[0];void play(select.value)}return}
+     node('dlSonrakiBtn')?.click();setTimeout(render,400);});
+    // Liste yeniden çizilince (meal okuması başladı/bitti) kart güncellenir.
+    {const l=node('dlList');if(l&&typeof MutationObserver==='function')new MutationObserver(()=>render()).observe(l,{childList:true});}
     node('r1128DelailPause').addEventListener('click',()=>{const st=audio()?.snapshot?.()||{};transport(owns(st)&&st.phase==='paused'?'resume':'pause')});
     node('r1128DelailResume').addEventListener('click',()=>transport('resume'));
-    node('r1128DelailStop').addEventListener('click',()=>transport('stop'));
+    node('r1128DelailStop').addEventListener('click',()=>{const st=audio()?.snapshot?.()||{};if(owns(st)){transport('stop');return}try{w.dlStop?.()}catch(_){}render();});
    }
    if(!node('r1128DelailRecordedStyle')){
     const style=d.createElement('style');style.id='r1128DelailRecordedStyle';
-    style.textContent='#r1128DelailRecorded{margin:12px 0;padding:12px;border:1px solid var(--line,#7f9a754d);border-radius:12px;background:var(--card,transparent);color:var(--txt,inherit);overflow-wrap:anywhere}#r1128DelailRecorded h3{font-size:.95rem;margin:0 0 10px;line-height:1.5}#r1128DelailRecorded label{display:block;font-size:.8rem;margin-bottom:5px}#r1128DelailRecorded select{box-sizing:border-box;width:100%;max-width:100%;min-height:42px;border-radius:8px;padding:7px;background:var(--bg,#17231c);color:inherit;border:1px solid var(--line,#7f9a7566)}#r1128DelailRecorded .r1150-delail-auto{display:flex;align-items:center;gap:8px;margin:10px 0 2px;line-height:1.4;cursor:pointer}#r1128DelailRecorded .r1150-delail-auto input{flex:0 0 auto;width:18px;height:18px;accent-color:#a97b38}#r1128DelailRecorded .r1128-delail-actions{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}#r1128DelailRecorded .btn{min-height:40px;white-space:normal}#r1128DelailRecorded p,#r1128DelailRecorded details{font-size:.78rem;line-height:1.6;margin:7px 0}#r1128DelailRecorded #r1128DelailStatus{font-weight:600}#r1128DelailRecorded a{color:inherit;text-decoration:underline}';
+    style.textContent='#r1128DelailRecorded{margin:12px 0;padding:12px;border:1px solid var(--line,#7f9a754d);border-radius:12px;background:var(--card,transparent);color:var(--txt,inherit);overflow-wrap:anywhere}#r1128DelailRecorded h3{font-size:.95rem;margin:0 0 10px;line-height:1.5}#r1128DelailRecorded label{display:block;font-size:.8rem;margin-bottom:5px}#r1128DelailRecorded select{box-sizing:border-box;width:100%;max-width:100%;min-height:42px;border-radius:8px;padding:7px;background:var(--bg,#17231c);color:inherit;border:1px solid var(--line,#7f9a7566)}#r1128DelailRecorded .r1150-delail-auto{display:flex;align-items:center;gap:8px;margin:10px 0 2px;line-height:1.4;cursor:pointer}#r1128DelailRecorded .r1150-delail-auto input{flex:0 0 auto;width:18px;height:18px;accent-color:#a97b38}#r1128DelailRecorded .r1128-delail-actions{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}#r1128DelailRecorded .btn{min-height:40px;white-space:normal}#r1128DelailRecorded p,#r1128DelailRecorded details{font-size:.78rem;line-height:1.6;margin:7px 0}#r1128DelailRecorded #r1128DelailStatus{font-weight:600}#r1128DelailRecorded .r1318Yon{font-size:.8rem;opacity:.9;margin:0 0 10px}#r1128DelailRecorded .r1318Cip{margin:10px 0 0}#r1128DelailRecorded .r1128-delail-actions{display:block}#r1128DelailRecorded .r1318Kum>.btn{min-height:46px}#r1128DelailRecorded .r1318Kari{opacity:.8}#r1128DelailRecorded .r1318Cip>button,#r1128DelailRecorded .r1318Kum>button,#r1128DelailRecorded .r1315Oku{min-height:42px;max-width:100%;padding:9px 12px;border:1px solid var(--line,#35515a);border-radius:11px;color:var(--goldh,#e6d18a);background:var(--surface,rgba(9,31,39,.75));font:inherit;font-size:12px;white-space:normal;overflow-wrap:anywhere;cursor:pointer}#r1128DelailRecorded .r1318Cip>button:disabled,#r1128DelailRecorded .r1318Kum>button:disabled{cursor:default;opacity:.48}#r1128DelailRecorded .r1315Oku{font-size:14px;margin-top:8px}#r1128DelailRecorded .r1318Kum{margin-top:8px}#r1128DelailRecorded .r1318Kum>.r1315Ana{white-space:nowrap}#r1128DelailRecorded a{color:inherit;text-decoration:underline}';
     (d.head||d.documentElement).append(style);
    }
   }
