@@ -44,12 +44,18 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  assert.equal(await p.evaluate(()=>SukunBerhetGateAccess.isUnlocked()),false);
  await p.evaluate(()=>{SukunBerhetGate.close();});await p.waitForTimeout(300);
  await p.evaluate(()=>SukunBerhetGate.open({fullAnimation:false}));await p.waitForTimeout(300);
- await g.locator('#sbgKnock').click();await p.waitForFunction(()=>SukunBerhetGate.snapshot().phase==='challenge',null,{timeout:12000});
- const again=await p.evaluate(()=>({checked:document.getElementById('sbgKabul').checked,once:!!document.querySelector('[data-act="kabul-geri"]')}));
- assert.deepEqual(again,{checked:true,once:true});
- await g.locator('[data-act="kabul-geri"]').click();await p.waitForTimeout(200);
- const geri=await p.evaluate(()=>({checked:document.getElementById('sbgKabul').checked,kabul:KLT_KABUL_VAR()}));
- assert.deepEqual(geri,{checked:false,kabul:false});
- ok('Kilitledikten sonra kutu hazır işaretli; «Beyanımı geri al» beyanı siler',{again,geri});
+ // r1324: beyan bir kez kabul edildiyse yeniden sorulmaz — kapı çalınmadan doğrudan «Saraya gir» gelir.
+ await p.waitForFunction(()=>SukunBerhetGate.snapshot().phase==='ready',null,{timeout:12000});
+ const again=await p.evaluate(()=>({form:!!document.getElementById('sbgKabul'),knock:!!document.getElementById('sbgKnock'),enter:!!document.getElementById('sbgEnter'),once:!!document.querySelector('[data-act="kabul-geri"]')}));
+ assert.deepEqual(again,{form:false,knock:false,enter:true,once:true});
+ await g.locator('#sbgEnter').click();await p.waitForFunction(()=>SukunSessionState.snapshot().activeMode==='berhet',null,{timeout:10000});
+ // Geri alınca beyan silinir; sonraki girişte form yeniden ve işaretsiz gelir.
+ await p.evaluate(()=>SukunBerhetGateAccess.endSession());await p.waitForTimeout(300);
+ await p.evaluate(()=>{SukunBerhetGate.close();});await p.waitForTimeout(300);
+ await p.evaluate(()=>SukunBerhetGate.open({fullAnimation:false}));await p.waitForFunction(()=>SukunBerhetGate.snapshot().phase==='ready',null,{timeout:12000});
+ await g.locator('[data-act="kabul-geri"]').click();await p.waitForFunction(()=>SukunBerhetGate.snapshot().phase==='challenge',null,{timeout:8000});
+ const geri=await p.evaluate(()=>({checked:document.getElementById('sbgKabul').checked,kabul:KLT_KABUL_VAR(),open:SukunBerhetGateAccess.isUnlocked()}));
+ assert.deepEqual(geri,{checked:false,kabul:false,open:false});
+ ok('Kabul bir kez: sonraki girişler sormadan açılır; «Beyanımı geri al» beyanı siler ve formu geri getirir',{again,geri});
  assert.deepEqual(f.errors,[]);
 }catch(e){report.fatal=e.stack;process.exitCode=1}finally{if(f)await f.close();report.total=report.checks.length;report.allPassed=!report.fatal;fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({total:report.total,allPassed:report.allPassed,fatal:report.fatal?.slice(0,900)}))}})();
