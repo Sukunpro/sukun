@@ -109,7 +109,7 @@ async function main() {
 
     await page.evaluate(() => SukunPracticeUI.openSection('zmgOkumalar', { reveal: false }));
     await page.evaluate(() => { window.hizbNavigationProbe.failSpeech = true; });
-    await page.locator('#hzvOku').tap();
+    await page.locator('[data-tek-kart="hzv"] [data-tk="oku"]').tap(); // r1320: tek tip kart
     await page.waitForFunction(message => document.querySelector('#hzvProg').textContent.includes(message), errorMessage);
     const failed = await snapshot();
     assert.equal(failed.attempts, 2, 'failed voice gets one initial attempt and one retry');
