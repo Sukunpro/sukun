@@ -86910,7 +86910,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {k:'hzv',oku:()=>$('hzvOku'),dur:()=>$('hzvDurakla'),stop:()=>$('hzvDur'),aktif:h=>!h.dur().hidden},
   // Salavât: ▶ Oku tam okumayı başlatır/duraklatır; ⏮/⏭ bölüm bölüm okumaya (SVK) geçer — o kipte duraklatma yoktur.
   {k:'dh',oku:()=>$('dhPlay'),dur:()=>$('dhPlay'),stop:()=>$('dhStop'),prev:()=>$('dhPrevSec'),next:()=>$('dhNextSec'),
-   ek:()=>[$('dhSkipPart'),$('dhAtlaBtn')],izle:()=>[$('dhText')],
+   ek:()=>[$('dhSkipPart')],   // «Açıklamayı atla» bir ayardır, her zaman görünür
+  izle:()=>[$('dhText')],
    tam:h=>/Duraklat|Devam|Pause|Resume/.test(h.oku().textContent),
    aktif:h=>h.tam(h)||svkDh(),durYok:h=>!h.tam(h),
    durdur:h=>{if(!h.tam(h)&&svkDh()){try{svkKisimDurdur()}catch(_){}}else h.stop()?.click()}},

@@ -31,7 +31,7 @@ async function playback(p,width){
  for(const item of [
   {panel:'tvBox',button:'#tvKisimPlay',key:'dua:tovbe',pause:'tovbePause',resume:'tovbePlay',stop:'#tvStop'},
   {panel:'seyBox',button:'#seyTrPlay',key:'dua:seyyid',pause:'seyPause',resume:'seyResume',stop:'#seyStop'},
-  {panel:'dhBox',button:'#dhPlay',key:'dua:salavat:1',pause:'dhPause',resume:'dhPlay',stop:'#dhStop'}
+  {panel:'dhBox',button:'[data-tek-kart="dh"] [data-tk="oku"]',key:'dua:salavat:1',pause:'dhPause',resume:'dhPlay',stop:'[data-tek-kart="dh"] [data-tk="stop"]'} // r1320: tek tip kart
  ]){
   await idle(p);await openPanel(p,item.panel);
   if(item.panel==='dhBox'){
