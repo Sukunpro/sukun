@@ -23,6 +23,8 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  assert(thin.ince&&thin.h<full*0.65,JSON.stringify({full,thin}));assert(Math.abs(thin.doc-docH)<=2,'düzen kaymaz '+docH+' '+thin.doc+' '+full+' '+thin.h);assert.equal(thin.over,0,'simgeler şeride sığar');
  await p.screenshot({path:path.join(path.dirname(out),'menu-ince.png'),clip:{x:0,y:0,width:390,height:200}});
  for(let i=0;i<3;i++){await p.mouse.wheel(0,-120);await p.waitForTimeout(60);}await p.waitForTimeout(500);
+ // r1321: okuma kutusunun içindeyken yukarı kaydırmak menüyü açmaz; sayfa başında açılır.
+ if(await p.evaluate(()=>SukunDuzen.snapshot().ince&&window.SukunDuzeltmeR1321?.okumada?.())){await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(500);}
  const back={ince:await p.evaluate(()=>SukunDuzen.snapshot().ince),h:await navH()};assert(!back.ince&&back.h===full,JSON.stringify(back));
  ok('Üst menü aşağı kayınca ince şeride iner, yukarıda açılır; düzen kaymaz',{full,thin,back});
  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(200);

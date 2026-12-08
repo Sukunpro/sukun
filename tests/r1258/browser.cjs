@@ -4,6 +4,8 @@ const assert=require('node:assert/strict');const {fixture,wav}=require('../r1064
  f=await fixture(process.cwd(),{width,height:900,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1'}});const p=f.page;
  await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();KLT_AC('synthetic-test');SukunFriendlyUI.go('zikir');document.querySelector('.tab[data-t="zkr"]')?.click();zNavGo('ferasetBox');let el=document.getElementById('ferasetBox');while(el){if(el.tagName==='DETAILS')el.open=true;el=el.parentElement}});
  assert.equal(await p.locator('.feraset-section').count(),26);
+ // r1322: bölüm metinleri başlık başlık gelir; «Tüm metni aç» ile hepsi görünür.
+ await p.locator('.r1322Bar[data-sade="fer"] [data-sade="ac"]').click();
  const layout=await p.locator('#ferasetSections').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,text:el.innerText}));assert(layout.width>0);assert(layout.scroll<=layout.width+1);assert(layout.text.includes('Ahzâb 33/43'));
  await p.evaluate(async base64=>{const b=new Blob([Uint8Array.from(atob(base64),x=>x.charCodeAt(0))],{type:'audio/wav'});for(const key of ['dua:tovbe','dua:feraset:v2:p25','dua:feraset:v2:p26'])await REC_DB.set(key,b);await SukunFerasetSections.refresh();},wav(3,440).toString('base64'));
  const before=await p.evaluate(async()=>{const b=await REC_DB.get('dua:tovbe');return skBackupHash(b)});
