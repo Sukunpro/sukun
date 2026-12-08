@@ -21,7 +21,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
 
  const tap=async(k,a)=>{await p.locator('[data-tek-kart="'+k+'"] [data-tk="'+a+'"]').click();await p.waitForTimeout(700)};
  for(const k of ['hza','cel','hzv']){
-  await tap(k,'oku');let s=await st(k);assert.deepEqual(s.vis,['❚❚ Duraklat','■'],k+' çalarken '+JSON.stringify(s.vis));
+  await tap(k,'oku');await p.waitForFunction(k=>!document.querySelector('[data-tek-kart="'+k+'"] .r1315Kum').hidden,k,{timeout:6000}).catch(()=>{});let s=await st(k);assert.deepEqual(s.vis,['❚❚ Duraklat','■'],k+' çalarken '+JSON.stringify(s.vis));
   await tap(k,'dur');s=await st(k);assert.deepEqual(s.vis,['▶ Devam ettir','■'],k+' duraklı');
   await tap(k,'dur');s=await st(k);assert.deepEqual(s.vis,['❚❚ Duraklat','■'],k+' devam');
   await tap(k,'stop');s=await st(k);assert.deepEqual(s.vis,['▶ Oku'],k+' durunca');
