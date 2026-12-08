@@ -86916,10 +86916,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  // Okuyucu kendi yazımını bir süre sonra yapabildiği için birkaç kez uygulanır (yazım yalnız değişince).
  let zam=[];const sonra=ms=>{zam.forEach(clearTimeout);zam=[ms,ms+700,ms+2000].map(t=>setTimeout(uygula,t))};
- window.addEventListener('sukun:languagechange',()=>sonra(60));
+ // r1318: yavaş cihazda âyetler sonradan çizilir; İngilizcede âyet kutularındaki değişiklik izlenir, anında uygulanır.
+ let gz=null,bekle=0;const HOST='#r1064YasinVerses,[id^="surah-"][id$="-verses"]';
+ const izle=()=>{if(!en()){gz?.disconnect();gz=null;return}if(gz||typeof MutationObserver!=='function')return;
+  gz=new MutationObserver(ms=>{if(bekle)return;for(const m of ms){const t=m.target.nodeType===1?m.target:m.target.parentElement;if(t?.closest?.(HOST)||t?.querySelector?.(HOST)){bekle=requestAnimationFrame(()=>{bekle=0;uygula()});return}}});
+  gz.observe(D.body||D.documentElement,{childList:true,subtree:true,characterData:true})};
+ window.addEventListener('sukun:languagechange',()=>{sonra(60);izle()});
  D.addEventListener('toggle',e=>{if(e.target?.open&&e.target.closest?.('.r1064-reading,#r1064YasinBox,#zmgOkumalar'))sonra(300)},true);
  window.addEventListener('sukun:readingsourceschange',()=>sonra(300));
- const boot=()=>{sonra(800);setTimeout(uygula,3000)};
+ const boot=()=>{sonra(800);setTimeout(uygula,3000);izle()};
  if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
  window.SukunSureAnlamEn=Object.freeze({version:'r1317',uygula,sayilar:()=>Object.fromEntries(Object.entries(DATA).map(([k,v])=>[k,v.length]))});
 })();

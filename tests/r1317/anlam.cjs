@@ -38,11 +38,13 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  assert(/^Rahmân ve Rahîm/.test(tr.hza)&&/^Her sırrın/.test(tr.cel)&&/^Ey Hayy/.test(tr.hzv),JSON.stringify(tr));
  ok('Türkçeye dönünce mealler geri gelir',tr);
  // Sûre anlamları
- await p.evaluate(()=>{I18N.set('en');for(const s of ['#surah-tarik','#surah-abese','#r1064YasinBox']){const d=document.querySelector(s);if(d)d.open=true}});await p.waitForTimeout(1600);
+ await p.evaluate(()=>{I18N.set('en');for(const s of ['#surah-tarik','#surah-abese','#r1064YasinBox']){const d=document.querySelector(s);if(d)d.open=true}});
+ await p.waitForFunction(()=>/^By the sky/.test(document.querySelector('#surah-tarik-verses .r1064-verse-meaning')?.textContent||'')&&/^Yâ Sîn/.test(document.querySelector('#r1064YasinVerses .r1064-verse-meaning')?.textContent||''),null,{timeout:20000});
  const su=await p.evaluate(()=>({t:[...document.querySelectorAll('#surah-tarik-verses .r1064-verse-meaning')].map(x=>x.textContent),a:[...document.querySelectorAll('#surah-abese-verses .r1064-verse-meaning')].length,y:[...document.querySelectorAll('#r1064YasinVerses .r1064-verse-meaning')].map(x=>x.textContent),note:document.querySelector('.r1317EnNot')?.textContent||''}));
  assert.equal(su.t.length,17);assert.equal(su.a,42);assert.equal(su.y.length,83);
  assert(/^By the sky and by the night-comer/.test(su.t[0])&&/^Yâ Sîn/.test(su.y[0])&&/not a published translation/.test(su.note),JSON.stringify({t0:su.t[0],y0:su.y[0]}));
- await p.evaluate(()=>I18N.set('tr'));await p.waitForTimeout(1500);
+ await p.evaluate(()=>I18N.set('tr'));
+ await p.waitForFunction(()=>!/night-comer/.test(document.querySelector('#surah-tarik-verses .r1064-verse-meaning')?.textContent||''),null,{timeout:20000});
  const su2=await p.evaluate(()=>document.querySelector('#surah-tarik-verses .r1064-verse-meaning').textContent);
  assert(!/night-comer/.test(su2),su2);
  ok('Yâsîn, Abese ve Târık âyet anlamları İngilizcede İngilizce; Türkçede Elmalılı meali',{t0:su.t[0],tr:su2.slice(0,30)});
