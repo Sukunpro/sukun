@@ -16,7 +16,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  const st=()=>p.evaluate(()=>{const c=document.getElementById('r1128DelailRecorded'),v=n=>!!n&&n.offsetParent!==null;
   return{h:document.getElementById('r1128DelailHeading').textContent,yon:document.getElementById('r1318DelailYon').textContent,
    cips:[...c.querySelectorAll('[data-dlcip]')].map(b=>b.dataset.dlcip+(b.getAttribute('aria-checked')==='true'?'*':'')+(b.disabled?'-':'')),
-   vis:[...c.querySelectorAll('button')].filter(v).map(b=>b.textContent.trim()),status:document.getElementById('r1128DelailStatus').textContent,
+   vis:[...c.querySelectorAll('button:not(.r1323Devam)')].filter(v).map(b=>b.textContent.trim()),status:document.getElementById('r1128DelailStatus').textContent,
    r:SukunReadingAudioR1064.snapshot(),dl:{p:DL.playing,h:DL.hedefHizb},opts:document.getElementById('r1128DelailSection').options.length}});
 
  let s=await st();
