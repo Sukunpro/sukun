@@ -46,8 +46,8 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  // Bildirim: görülen okundu sayılır
  await p.evaluate(()=>{SukunAlertCenter.markAllRead('all');SukunAlertCenter.push({id:'r1321-test',kind:'warning',title:'Deneme bildirimi',body:'Görülünce okundu sayılır.'})});
  assert.equal(await p.evaluate(()=>SukunAlertCenter.snapshot().unread),1);
- await p.evaluate(()=>window.scrollTo(0,0));await p.locator('.tab[data-t="ntf"]').click();await p.waitForTimeout(400);
- await p.evaluate(()=>document.querySelector('#r554CenterList article[data-alert-id="r1321-test"]')?.scrollIntoView({block:'start'}));
+ await p.evaluate(()=>window.scrollTo(0,0));await p.setViewportSize({width:411,height:1600});await p.locator('.tab[data-t="ntf"]').click();await p.waitForTimeout(400);
+ await p.evaluate(()=>document.querySelector('#r554CenterList article[data-alert-id="r1321-test"]')?.scrollIntoView({block:'nearest'}));
  await p.waitForFunction(()=>SukunAlertCenter.snapshot().unread===0,null,{timeout:6000}).catch(async e=>{throw Error('okunmamış kaldı: '+await p.evaluate(()=>JSON.stringify(SukunAlertCenter.snapshot().items.filter(x=>!x.read).map(x=>[x.id,x.title]))+' görünür:'+JSON.stringify([...document.querySelectorAll('#r554CenterList article.unread')].map(a=>[a.dataset.alertId,a.getBoundingClientRect().top|0,!!a.closest('[hidden]')]))))});
  assert.equal(await p.evaluate(()=>document.getElementById('r554NavCount').hidden),true);
  ok('Bildirimler ekranında görülen bildirim okundu sayılır; rozet kaybolur',null);
