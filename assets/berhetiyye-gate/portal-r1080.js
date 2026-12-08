@@ -327,7 +327,7 @@
     else if (phase === 'resetting') panel = '<div class="sbg-stage-status" role="status">' + t('resetting') + '</div>';
     else if (phase === 'verifying') panel = '<div class="sbg-stage-status" role="status" aria-live="polite">' + t('checking') + '</div>';
     else if (ready) {
-      panel = (state.error ? '<p class="sbg-network" role="alert">' + escapeHTML(state.error) + '</p>' : '') + '<span class="sbg-lock-label">' + t('verified') + '</span><div class="sbg-actions"><button id="sbgEnter" type="button" class="sbg-button sbg-primary" data-act="enter" ' + (state.entering ? 'disabled' : '') + '>' + t(state.entering ? 'entering' : 'enter') + '</button><button type="button" class="sbg-button sbg-lock-exit" data-act="lock-exit">' + t('lockExit') + '</button></div><button type="button" class="sbg-skip" data-act="replay">' + t('replay') + '</button>' + (invitationAudioURL ? '<button type="button" class="sbg-voice" data-act="voice">' + t('voice') + '</button>' : '');
+      panel = (state.error ? '<p class="sbg-network" role="alert">' + escapeHTML(state.error) + '</p>' : '') + '<span class="sbg-lock-label">' + t('verified') + '</span><div class="sbg-actions"><button id="sbgEnter" type="button" class="sbg-button sbg-primary" data-act="enter" ' + (state.entering ? 'disabled' : '') + '>' + t(state.entering ? 'entering' : 'enter') + '</button><button type="button" class="sbg-button sbg-lock-exit" data-act="lock-exit">' + t('lockExit') + '</button></div><button type="button" class="sbg-skip" data-act="replay">' + t('replay') + '</button>' + (consent() && consentBefore() ? '<p class="sbg-kabul-once">' + t('k_before') + ' <button type="button" class="sbg-skip" data-act="kabul-geri">' + t('k_withdraw') + '</button></p>' : '') + (invitationAudioURL ? '<button type="button" class="sbg-voice" data-act="voice">' + t('voice') + '</button>' : '');
     } else if (running) {
       panel = '<div class="sbg-stage-status" role="status" aria-live="polite">' + escapeHTML(phase === 'locking' && state.reason === 'wrong' ? '“' + t('advice') + '”' : phaseLine()) + '</div>';
       if (state.authenticated && ['unlocking','opening'].indexOf(phase) >= 0) panel += '<button type="button" class="sbg-skip" data-act="skip">' + t('skip') + '</button>';
@@ -386,6 +386,8 @@
     state.phase = state.authenticated ? 'opening' : needsSetup() ? 'setup' : state.dormant ? 'sealed' : 'closed';
     render(); showDialog(); pushHistory();
     if (state.authenticated) startUnlock(state.fullAnimation);
+    // r1324: beyanı daha önce kabul eden kullanıcı kapıyı çalmadan doğrudan girişe geçer.
+    else if (state.phase === 'closed' && consent() && consentBefore()) challenge();
     else { render(state.phase === 'setup' ? '#sbgSetupPassword' : state.phase === 'sealed' && Date.now() < state.sealedUntil ? '[data-act="close"]' : '#sbgKnock'); if (state.phase === 'sealed') cooldown(); }
     syncReadingMix(); void prepareAudio(false);
   }
@@ -482,7 +484,12 @@
     state.phase = 'challenge'; state.error = errorMessage || ''; state.remaining = Math.max(1, seconds || 45);
     clearInterval(countdownTimer); countdownTimer = null;
     // r1315: beyan okunurken süre işlemez; kapı kendiliğinden mühürlenmez.
-    if (consent()) { state.deadline = Date.now() + 864e5; render('#sbgKabul'); return; }
+    if (consent()) {
+      state.deadline = Date.now() + 864e5;
+      // r1324: beyan bir kez kabul edildiyse yeniden sorulmaz; kapı doğrudan açılır («Beyanımı geri al» ayarlarda durur).
+      if (consentBefore() && !errorMessage) { render('[data-act="close"]'); verify(true); return; }
+      render('#sbgKabul'); return;
+    }
     state.deadline = Date.now() + state.remaining * 1000;
     render('#sbgPassword'); countdownTimer = setInterval(checkDeadline, 250);
   }
@@ -498,11 +505,12 @@
     if (!full) { later(450, ready); return; }
     later(3200, function () { state.phase = 'opening'; render('[data-act="close"]'); later(1600, ready); });
   }
-  async function verify() {
+  async function verify(onceden) {
     if (!state.open || state.phase !== 'challenge') return;
     if (Date.now() >= state.deadline) { seal('timeout'); return; }
     var kabul = consent(), box = q('#sbgKabul');
-    if (kabul && !(box && box.checked)) { state.error = t('k_missing'); var err = q('#sbgPasswordError'); if (err) err.textContent = state.error; if (box) { box.setAttribute('aria-invalid', 'true'); box.focus(); } return; }
+    if (kabul && onceden === true && !consentBefore()) onceden = false;
+    if (kabul && onceden !== true && !(box && box.checked)) { state.error = t('k_missing'); var err = q('#sbgPasswordError'); if (err) err.textContent = state.error; if (box) { box.setAttribute('aria-invalid', 'true'); box.focus(); } return; }
     var field = q('#sbgPassword'), password = kabul ? 'kabul' : field ? field.value : '';
     if (!password.trim()) { state.error = t('missing'); var error = q('#sbgPasswordError'); if (error) error.textContent = state.error; if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); } return; }
     var seconds = Math.max(1, Math.ceil((state.deadline - Date.now()) / 1000));
@@ -580,7 +588,12 @@
     var button = event.target.closest('button[data-act]'); if (!button || !host.contains(button) || button.disabled) return;
     var action = button.dataset.act;
     if (action === 'close') close();
-    else if (action === 'kabul-geri' && state.phase === 'challenge') { try { if (adapter && adapter.withdrawConsent) adapter.withdrawConsent(); } catch (_) {} state.error = t('k_withdrawn'); render('#sbgKabul'); }
+    else if (action === 'kabul-geri' && (state.phase === 'challenge' || state.phase === 'ready')) {
+      // r1324: geri alma hazır ekranından da yapılabilir; oturum kapanır ve beyan formu yeniden gelir.
+      try { if (adapter && adapter.withdrawConsent) adapter.withdrawConsent(); } catch (_) {}
+      if (state.phase === 'ready') { state.authenticated = false; try { if (adapter && adapter.endSession) void adapter.endSession(); } catch (_) {} challenge(t('k_withdrawn')); return; }
+      state.error = t('k_withdrawn'); render('#sbgKabul');
+    }
     else if (action === 'audio') toggleAudio();
     else if (action === 'reset-request') { cancelPending(); state.resetConfirm = true; state.settingsOpen = true; state.authenticated = usableGrant(); state.phase = state.authenticated ? 'ready' : 'closed'; render('[data-act="reset-confirm"]'); }
     else if (action === 'reset-cancel') { state.resetConfirm = false; render('[data-act="reset-request"]'); }
