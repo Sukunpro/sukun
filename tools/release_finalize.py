@@ -84,6 +84,9 @@ def worker_release_identity(source, old, new):
     return source.replace(f"./sukun-site-assets-{old}.json", f"./sukun-site-assets-{new}.json")
 
 
+EMBEDDED_NOTES = 20  # r1331: sayfaya gömülen en yeni sürüm notu sayısı
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, required=True)
@@ -162,7 +165,9 @@ def main():
             html = re.sub(r'(<meta\s+name=["\']sukun-build["\']\s+content=["\'])' + re.escape(old), lambda m: m[1] + new, html)
             html = html.replace("window.SUKUN_BUILD='" + old + "'", "window.SUKUN_BUILD='" + new + "'")
             html = html.replace("dataset.sukunBuild='" + old + "'", "dataset.sukunBuild='" + new + "'")
-            html, n = re.subn(r'(<script id="surumNotlari" type="application/json">)[\s\S]*?(</script>)', lambda m: m[1] + inline_json(notes) + m[2], html)
+            # r1331: Sayfaya yalnız son EMBEDDED_NOTES sürüm gömülür; tam geçmiş surumler.json'da
+            # kalır ve «Tüm sürüm geçmişini göster» ile istenince yüklenir (r514 tasarımı).
+            html, n = re.subn(r'(<script id="surumNotlari" type="application/json">)[\s\S]*?(</script>)', lambda m: m[1] + inline_json(notes[:EMBEDDED_NOTES]) + m[2], html)
             assert n == 1, "Embedded release note block must be unique"
             if note and note.get("translations"):
                 assert isinstance(note["translations"], dict)
@@ -192,7 +197,7 @@ def main():
         else:
             assert read("index.html") == read("nero.html"), "Canonical entrypoints differ"
             embedded = json.loads(re.search(r'<script id="surumNotlari" type="application/json">([\s\S]*?)</script>', html)[1])
-            assert embedded == notes, "Synchronize embedded notes or explicitly use --update-shell"
+            assert embedded == notes[:EMBEDDED_NOTES], "Synchronize embedded notes or explicitly use --update-shell"
         markers = re.findall(r'<meta name="sukun-build" content="([^"]+)"', html)
         assert markers and all(x == new for x in markers) and f"window.SUKUN_BUILD='{new}'" in html, "Shell identity needs release bump"
         plan("surumler.json", encoded_json(notes))

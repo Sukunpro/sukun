@@ -39,7 +39,7 @@ check('Active external CSS resources exist inside the deployment inventory',()=>
  cssAssets=validateCssResources({root,entryHtml:html,entryPath:'index.html',inventoryPaths:site.files.map(x=>x.path),read:p=>read(p).toString()});
  assert.equal(cssAssets.errors.length,0,JSON.stringify(cssAssets.errors.slice(0,8)));
 });
-check('External release notes match embedded notes',()=>JSON.stringify(json('surumler.json'))===JSON.stringify(JSON.parse(html.match(/<script id="surumNotlari" type="application\/json">([\s\S]*?)<\/script>/)[1])));
+check('External release notes match embedded notes',()=>JSON.stringify(json('surumler.json').slice(0,20))===JSON.stringify(JSON.parse(html.match(/<script id="surumNotlari" type="application\/json">([\s\S]*?)<\/script>/)[1])));
 check('Newest release note identifies current build',()=>json('surumler.json')[0].v===version);
 const report={build:version,method:'Complete local release bytes: identity, exact SHA-256 and sizes, HTML SRI, shipped JavaScript syntax, and scoped active external CSS resource validation. Unresolved CSS variables remain explicit; these are static assertions, not device/audio checks.',passed:checks.filter(x=>x.passed).length,total:checks.length,inlineScriptsParsed:inline,externalScriptsParsed:external,runtimeEntries:runtime.length,siteFiles:site.files.length,siteBytes:site.totalBytes,sriEntries:sri,cssAssets,checks};
 fs.writeFileSync(path.join(__dirname,'release-integrity-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({...report,checks:checks.filter(x=>!x.passed)},null,2));process.exitCode=report.passed===report.total?0:1;
