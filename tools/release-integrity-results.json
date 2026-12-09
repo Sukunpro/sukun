@@ -1,13 +1,13 @@
 {
-  "build": "r1324",
+  "build": "r1325",
   "method": "Complete local release bytes: identity, exact SHA-256 and sizes, HTML SRI, shipped JavaScript syntax, and scoped active external CSS resource validation. Unresolved CSS variables remain explicit; these are static assertions, not device/audio checks.",
-  "passed": 2096,
-  "total": 2096,
-  "inlineScriptsParsed": 447,
+  "passed": 2098,
+  "total": 2098,
+  "inlineScriptsParsed": 449,
   "externalScriptsParsed": 90,
   "runtimeEntries": 203,
   "siteFiles": 924,
-  "siteBytes": 472577661,
+  "siteBytes": 472591362,
   "sriEntries": 187,
   "cssAssets": {
     "schema": 1,
@@ -8187,6 +8187,10 @@
       "passed": true
     },
     {
+      "name": "JavaScript parse sukun-r1325-sozluk",
+      "passed": true
+    },
+    {
       "name": "JavaScript parse sukun-r1318-delail-yon",
       "passed": true
     },
@@ -8232,6 +8236,10 @@
     },
     {
       "name": "JavaScript parse sukun-r1324-release-locale",
+      "passed": true
+    },
+    {
+      "name": "JavaScript parse sukun-r1325-release-locale",
       "passed": true
     },
     {
@@ -13023,7 +13031,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size sukun-build-r1324.json",
+      "name": "Site file hash and size sukun-build-r1325.json",
       "passed": true
     },
     {

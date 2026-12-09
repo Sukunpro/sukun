@@ -16,7 +16,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  const st=()=>p.evaluate(()=>{const c=document.getElementById('r1128DelailRecorded'),v=n=>!!n&&n.offsetParent!==null;
   return{h:document.getElementById('r1128DelailHeading').textContent,yon:document.getElementById('r1318DelailYon').textContent,
    cips:[...c.querySelectorAll('[data-dlcip]')].map(b=>b.dataset.dlcip+(b.getAttribute('aria-checked')==='true'?'*':'')+(b.disabled?'-':'')),
-   vis:[...c.querySelectorAll('button:not(.r1323Devam)')].filter(v).map(b=>b.textContent.trim()),status:document.getElementById('r1128DelailStatus').textContent,
+   vis:[...[...c.querySelectorAll('button:not(.r1323Devam):not(.r1325Bastan)')].filter(v).map(b=>b.textContent.trim()),...(c.querySelector('.r1325Cift:not([hidden])')?[c.querySelector('.r1315Oku').textContent.trim()]:[])] /* r1325: kaldığın yer seçenekleri «▶ Oku» yerine geçer */,status:document.getElementById('r1128DelailStatus').textContent,
    r:SukunReadingAudioR1064.snapshot(),dl:{p:DL.playing,h:DL.hedefHizb},opts:document.getElementById('r1128DelailSection').options.length}});
 
  let s=await st();
@@ -34,6 +34,8 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  assert.deepEqual((await st()).vis,['Arapça','Meal','▶ Oku']);
  ok('Arapça: kayıtlı kıraat çalar; ⏮ ❚❚/▶ ⏭ ■ kumandası, durunca yine «▶ Oku»',{id:s.r.id});
 
+ // r1325: kaldığın yer seçenekleri burada konu dışı; temizlenir ki «▶ Oku» görünsün.
+ await p.evaluate(()=>{SukunOkumaEkrani.unut('delail');SukunOkumaEkrani.tik()});await p.waitForTimeout(200);
  await p.locator('[data-dlcip="meaning"]').click();await p.locator('#r1128DelailSection').selectOption({index:2});await p.waitForTimeout(200);
  await p.locator('#r1128DelailPlay').click();await p.waitForFunction(()=>DL.playing);await p.waitForTimeout(400);
  s=await st();assert.equal(s.dl.h,2);assert.notEqual(s.r.phase,'playing');assert.deepEqual(s.vis,['Arapça','Meal','⏭','■ Durdur']);assert.match(s.status,/Türkçe meal okunuyor · İkinci Hizb/);
