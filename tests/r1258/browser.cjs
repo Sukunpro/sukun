@@ -27,6 +27,8 @@ const assert=require('node:assert/strict');const {fixture,wav}=require('../r1064
  await p.locator('#ferasetSections').getByRole('button',{name:'Önceki 35 bölüm ve kayıtlarım',exact:true}).click();assert.equal(await p.locator('.feraset-section').count(),35);assert.equal(await p.evaluate(()=>SukunFerasetSections.key(0)),'dua:feraset:v1:h01');assert.equal(await p.locator('.feraset-section').first().getByRole('button',{name:'✏️ Metni düzenle',exact:true}).count(),0);
  await p.locator('#ferasetSections').getByRole('button',{name:'Güncel 26 bölüme dön',exact:true}).click();assert.equal(await p.locator('.feraset-section').count(),26);assert.equal(await p.locator('.feraset-section').first().locator('.feraset-part-text').textContent(),edited);
  // r1321: kaydı olmayan bölüm telefonun Türkçe sesiyle okunur (emojisiz); ■ ile durur.
+ // r1325: önceki dinlemeden kalan yer «Kaldığın yerden / Baştan başla» ikilisini getirir; bu adım baştan başlatır.
+ await p.evaluate(()=>{window.SukunOkumaEkrani?.unut('fer');window.SukunOkumaEkrani?.tik()});await p.waitForTimeout(200);
  await p.locator('[data-tek-kart="fer"] [data-tk="oku"]').click();await p.waitForFunction(()=>document.getElementById('ferasetProgress').textContent.includes('telefon sesi')&&__r1064SpeechFixture.log.some(x=>/Özel bölüm/.test(x.text)));
  await p.locator('[data-tek-kart="fer"] [data-tk="stop"]').click();await p.waitForFunction(()=>document.getElementById('ferasetProgress').textContent==='Durduruldu');
  assert.deepEqual(f.errors,[]);console.log('PASS native Feraset sequence/pause/resume/missing/preservation/layout',width);await f.close();f=null;
