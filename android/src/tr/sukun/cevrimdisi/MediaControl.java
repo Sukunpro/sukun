@@ -24,6 +24,10 @@ final class MediaControl {
     private static String title = "Sükûn", subtitle = "", line = "", artPath = "";
     private static Bitmap art;
     private static final Pattern ART = Pattern.compile("assets/scenes/[a-z0-9_/-]{1,80}\\.(webp|jpg|png)");
+    // r1326 · Ses odağı: başka bir uygulama (video, müzik, arama) sesi alınca sayfaya haber verilir.
+    private static android.media.AudioManager audio;
+    private static android.media.AudioFocusRequest focusRequest;
+    private static boolean focusHeld, want;
 
     private MediaControl() { }
 
@@ -114,7 +118,67 @@ final class MediaControl {
             session.setMetadata(meta.build());
             session.setActive(active);
         } catch (RuntimeException ignored) { }
+        focus(c);
         PlaybackService.refresh(c);
+    }
+
+    /**
+     * r1326 · Zikir ya da ses oturumu çalarken medya ses odağı istenir; oturum bitince bırakılır.
+     * Duraklatılmış oturumda odak tutulur ki kısa süreli kayıptan (arama, sesli mesaj) sonra
+     * Android odağı geri verdiğinde sayfa sürdürebilsin. "Kısma" (yol tarifi, okuyucu sesi)
+     * bildirilmez; Sükûn'ün kendi cihaz sesi de bu türdendir.
+     */
+    private static void focus(Context c) {
+        try {
+            if (audio == null) audio = (android.media.AudioManager) c.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
+            if (audio == null) return;
+            if ((playing || want) && !focusHeld) {
+                if (focusRequest == null) {
+                    focusRequest = new android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN)
+                            .setAudioAttributes(new android.media.AudioAttributes.Builder()
+                                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                                    .build())
+                            .setWillPauseWhenDucked(false)
+                            .setOnAudioFocusChangeListener(MediaControl::onFocus,
+                                    new android.os.Handler(android.os.Looper.getMainLooper()))
+                            .build();
+                }
+                focusHeld = audio.requestAudioFocus(focusRequest) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+            } else if (!active && !want && focusHeld && focusRequest != null) {
+                audio.abandonAudioFocusRequest(focusRequest);
+                focusHeld = false;
+            }
+        } catch (RuntimeException ignored) { }
+    }
+
+    private static void onFocus(int change) {
+        switch (change) {
+            case android.media.AudioManager.AUDIOFOCUS_LOSS:
+                focusHeld = false;
+                send("focus-loss");
+                break;
+            case android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT: {
+                int mode = audio == null ? android.media.AudioManager.MODE_NORMAL : audio.getMode();
+                boolean call = mode == android.media.AudioManager.MODE_IN_CALL
+                        || mode == android.media.AudioManager.MODE_RINGTONE
+                        || mode == android.media.AudioManager.MODE_IN_COMMUNICATION;
+                send(call ? "focus-call" : "focus-pause");
+                break;
+            }
+            case android.media.AudioManager.AUDIOFOCUS_GAIN:
+                focusHeld = true;
+                send("focus-gain");
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** r1326 · Okumalar da (zikir oturumu dışında) çalarken ses odağı tutulur. */
+    static void wanted(Context c, boolean on) {
+        want = on;
+        focus(c);
     }
 
     static MediaSession.Token token() { return session == null || !active ? null : session.getSessionToken(); }

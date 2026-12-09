@@ -57,6 +57,36 @@
     setTimeout(mediaState, 400);
   }
 
+  // r1326 · Ses odağı: başka bir uygulama (Instagram, X, video, müzik) sesi alınca Sükûn
+  // her şeyi duraklatır ve nedenini «Ses neden durdu?» kaydına yazar. Arama ya da sesli mesaj
+  // gibi kısa kesintide, Android odağı geri verince kendiliğinden sürdürür.
+  // Kullanıcı Sükûn ekranındayken gelen kayıplar yok sayılır (uygulamanın kendi sesleri olabilir);
+  // Sükûn'ün kendi cihaz sesi konuşurken gelen kısa kayıp da yok sayılır.
+  let focusPaused = null;
+  const anyPlaying = () => { const t = window.SukunAudioTruth?.snapshot?.(); return !!t && ACTIVE.has(String(t.state || '')); };
+  const ownSpeech = () => { try { return !!window.speechSynthesis?.speaking; } catch (_) { return false; } };
+  function stopReason(code) {
+    try { window.dispatchEvent(new CustomEvent('sukun:playbackstopped', {detail: {code, scope: 'all', at: Date.now()}})); } catch (_) {}
+  }
+  function focusAction(action) {
+    if (action === 'focus-gain') {
+      const p = focusPaused; focusPaused = null;
+      if (p && p.transient && Date.now() - p.at < 10 * 60000) {
+        try { const duruk = (typeof MINI !== 'undefined' && MINI.paused) || document.getElementById('miniBar')?.classList.contains('paused'); if (duruk) window.miniResume?.(); } catch (_) {}
+        setTimeout(mediaState, 400);
+      }
+      return;
+    }
+    if (!document.hidden) return;
+    if (!anyPlaying() && !snap().playing) return;
+    const transient = action !== 'focus-loss';
+    if (action === 'focus-pause' && ownSpeech()) return;
+    try { window.miniPause?.(); } catch (_) {}
+    focusPaused = {transient, at: Date.now()};
+    stopReason(action === 'focus-loss' ? 'focus-loss' : action === 'focus-call' ? 'focus-call' : 'focus-transient');
+    setTimeout(mediaState, 400);
+  }
+
   function evaluate(state) {
     const active = (!!state && ACTIVE.has(String(state.state || ''))) || pausedHold();
     if (active) {
@@ -85,6 +115,7 @@
       let data = null;
       try { data = JSON.parse(String(message.data || '')); } catch (_) { return; }
       if (data && data.type === 'media' && ['play', 'pause', 'toggle'].includes(data.action)) { mediaAction(data.action); return; }
+      if (data && data.type === 'media' && ['focus-loss', 'focus-pause', 'focus-call', 'focus-gain'].includes(data.action)) { focusAction(data.action); return; }
       if (!data || data.type !== 'renderer-gone' || !Number.isSafeInteger(data.at)) return;
       const at = Math.min(data.at, Date.now());
       window.dispatchEvent(new CustomEvent('sukun:playbackstopped', {

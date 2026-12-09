@@ -78,7 +78,7 @@ check('page turns the receipt into a stop reason (simulated Android origin)', ()
 
 check('stop reason accepts both codes and the dialog names them in Turkish and English', () => {
   const r = read('assets/runtime/playback-stop-reason-r1263.js');
-  assert(/'renderer-gone', 'renderer-crash', 'process-killed'\]\)/.test(r), 'codes');
+  assert(/'renderer-gone', 'renderer-crash', 'process-killed'[,\]]/.test(r), 'codes'); // r1326: ses odağı kodları sona eklenir
   assert(/localStorage\.setItem\(key/.test(r) && /keepMs = 12 \* 60 \* 60 \* 1000/.test(r), 'receipt survives restart for 12 hours');
   const ui = read('assets/runtime/playback-stop-ui-r1263.js');
   assert(/'renderer-gone': \['Android, bellek darlığı/.test(ui) && /'renderer-crash': \['Uygulamanın sayfası beklenmedik/.test(ui) && /'process-killed': \['Sükûn arka plandayken Android/.test(ui), 'messages');

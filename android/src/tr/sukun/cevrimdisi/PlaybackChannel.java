@@ -117,6 +117,7 @@ final class PlaybackChannel {
 
     private void setWanted(boolean playing) {
         wanted = playing;
+        MediaControl.wanted(activity, playing);
         if (!playing) prefs().edit().remove("playingLeftAt").apply();
         if (playing) {
             if (!PlaybackService.isRunning() && visible) start();

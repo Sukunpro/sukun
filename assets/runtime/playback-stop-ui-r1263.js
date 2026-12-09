@@ -22,6 +22,9 @@
     'renderer-gone': ['Android, bellek darlığı nedeniyle uygulamanın sayfasını kapattı; Sükûn kendini yeniden açtı ve ses bu yüzden kesildi.', 'Android closed the app page to free memory; Sükûn reopened itself, which stopped the sound.'],
     'process-killed': ['Sükûn arka plandayken Android, büyük olasılıkla bellek ya da depolama darlığı yüzünden uygulamayı kapattı; ses bu yüzden kesildi ve uygulama baştan açıldı.', 'While Sükûn was in the background, Android closed the app, most likely because memory or storage was low; this stopped the sound and the app started afresh.'],
     'renderer-crash': ['Uygulamanın sayfası beklenmedik biçimde çöktü; Sükûn kendini yeniden açtı ve ses bu yüzden kesildi.', 'The app page crashed unexpectedly; Sükûn reopened itself, which stopped the sound.'],
+    'focus-loss': ['Başka bir uygulama (ör. Instagram, X ya da bir video) ses çalmaya başladı; Sükûn kendi sesini duraklattı. Sürdürmek için ▶.', 'Another app (for example Instagram, X or a video) started playing sound, so Sükûn paused its own audio. Tap ▶ to resume.'],
+    'focus-call': ['Telefon araması geldi; Sükûn duraklattı. Arama bitince kendiliğinden sürer.', 'A phone call came in, so Sükûn paused. It resumes by itself when the call ends.'],
+    'focus-transient': ['Kısa süreli başka bir ses (ör. sesli mesaj) geldi; Sükûn duraklattı. O ses bitince kendiliğinden sürer.', 'Another short sound (for example a voice message) played, so Sükûn paused. It resumes by itself when that sound ends.'],
     'unknown': ['Sükûn sesin durduğunu gözlemledi. Nedeni belirlenemedi.', 'Sükûn observed playback stop. The cause is unknown.']
   };
   const scopes = {
