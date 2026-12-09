@@ -21,7 +21,8 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  assert(A.h1.startsWith(N('بِسْمِ اللَّهِ'))&&A.h1.endsWith(N('عَلَيَّ سُلْطَانٌ.')),'h1 sınırı');
  assert(A.h2.startsWith(N('اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ خَيْرِ مَا تَعْلَمُ')),'h2 başı');
  assert(A.h3.startsWith(N('اللَّهُمَّ صَلِّ عَلَى رُوحِ سَيِّدِنَا مُحَمَّدٍ')),'h3 başı');
- assert(A.kapanis.startsWith(N('اللَّهُمَّ اشْرَحْ بِالصَّلَاةِ عَلَيْهِ صُدُورَنَا')),'kapanış başı');
+ // r1333: kitapta (s. 327) duanın önünde «bu duâ Delâil'in akabinde okunur» başlığı ve besmele var.
+ assert(A.kapanis.startsWith(N('— هَذَا الدُّعَاءُ يُقْرَأُ عَقِيبَ دَلَائِلِ الخَيْرَاتِ —'))&&A.kapanis.slice(0,200).includes(N('اللَّهُمَّ اشْرَحْ بِالصَّلَاةِ عَلَيْهِ صُدُورَنَا')),'kapanış başı');
  assert.equal(m[2].tr.slice(0,11),'Kendi notum');
  const par=await p.evaluate(()=>({h1:dlParcala(1).filter(x=>x.ar).length,h1tr:dlParcala(1).length}));assert.equal(par.h1,0,'yerleşik Arapça cihaz sesiyle okunmaz');assert(par.h1tr>10);
  ok('On bölümün hepsinde Arapça; hizb sınırları Türkçe meâlle aynı yerde; boş kaydedilmiş Arapça yerleşiği gizlemez',m.map(x=>x.id+':'+x.ar.length));
