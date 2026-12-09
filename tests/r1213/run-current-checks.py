@@ -156,6 +156,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1326-ses-odagi-native', 'tests/r1326/ses-odagi.cjs'),
     ('r1328-acilis-ses-soz-native', 'tests/r1328/acilis-ses-soz.cjs'),
     ('r1331-surum-notlari-native', 'tests/r1331/surum-notlari.cjs'),
+    ('r1332-ses-islev-native', 'tests/r1332/ses-islev.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
