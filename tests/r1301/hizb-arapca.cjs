@@ -28,6 +28,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  assert.equal(two.n,4,JSON.stringify(two));
  ok('Geçiş açık + 2 tekrar: 33. bent ve kapanış iki kez',two);
  await p.evaluate(()=>{SukunOkumaTekrar.set('vikayeAr',{on:false,next:true});window.__r1064SpeechFixture.setVoices([{name:'Tolga',lang:'tr-TR',voiceURI:'synthetic-tr-male',localService:true,default:true}]);window.SukunVoiceCatalog?.refresh?.();window.__r1064SpeechFixture.reset();});
+ await p.evaluate(()=>{window.SukunOkumaEkrani?.unut('hza');window.SukunOkumaEkrani?.tik()});await p.waitForTimeout(200); // r1325: kalan yer ikilisi «▶ Oku» yerine geçmesin
  await p.locator('[data-tek-kart="hza"] [data-tk="oku"]').click(); // r1320: tek tip kartın ▶ Oku düğmesi
 await p.waitForTimeout(1800);
  const nov=await p.evaluate(()=>({n:window.__r1064SpeechFixture.log.length,card:!!document.getElementById('r1300VoiceCard'),prog:document.getElementById('hzaProg').textContent}));

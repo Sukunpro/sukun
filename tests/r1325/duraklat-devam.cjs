@@ -8,7 +8,7 @@ fs.mkdirSync(path.dirname(out),{recursive:true});
 const report={checks:[],limitations:['Disposable Chromium; bundled MP3. Android text zoom is approximated with a 135% root font size.']};
 const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
 (async()=>{try{
- f=await fixture(root,{width:411,height:900,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});const p=f.page;
+ f=await fixture(root,{width:411,height:900,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0','sukun.r1325.hatirla':'1'}});const p=f.page;
  await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();KLT_KABUL();});await p.locator('.tab[data-t="zkr"]').click();await p.waitForTimeout(400);
  await p.evaluate(()=>SukunTabOwner.run('manual',()=>SukunSessionState.command('select',{mode:'berhet',index:0,journeyKind:'single'}),{prime:false,releaseAfter:true}));
  await p.waitForFunction(()=>document.documentElement.getAttribute('data-r1074-theme')==='berhet',null,{timeout:15000});
@@ -61,5 +61,8 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  await p.evaluate(()=>document.querySelector('#surah-tarik .r1323Devam').click());
  await p.waitForFunction(n=>{const s=SukunReadingAudioR1064.snapshot();return s.id==='reading:tarik'&&s.phase==='playing'&&s.verse===n},n,{timeout:10000});
  ok('Sûre meali: kaldığın âyetten sürer',{n});
+ await p.evaluate(()=>{SukunReadingAudioR1064.stop?.();localStorage.setItem('sukun.r1325.hatirla','0');SukunOkumaEkrani.tik()});await p.waitForTimeout(1500);
+ assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.r1325Cift')].some(c=>!c.hidden)),false);
+ ok('Hatırlama kapatılınca ikili çıkmaz',null);
  assert.deepEqual(f.errors,[]);
 }catch(e){report.fatal=e.stack;process.exitCode=1}finally{if(f)await f.close();report.total=report.checks.length;report.allPassed=!report.fatal;fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({total:report.total,allPassed:report.allPassed,fatal:report.fatal?.slice(0,900)}))}})();
