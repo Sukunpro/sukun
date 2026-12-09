@@ -19,6 +19,7 @@ SOURCE_SUITES = [
     ('r1288-android-renderer-source', 'tests/r1288/android-renderer-source.cjs'),
     ('r1295-notice-hold-source', 'tests/r1295/notice-hold-source.cjs'),
     ('r1300-tekrar-source', 'tests/r1300/tekrar-source.cjs'),
+    ('r1327-acilis-yazi-source', 'tests/r1327/acilis-yazi-source.cjs'),
     ('voice-ring-capture', 'tests/r1274/voice-ring.cjs'),
     ('health-report', 'tests/r1272/health.cjs'),
     ('r1249-buzurk-source', 'tests/r1249/buzurk-source.cjs'),

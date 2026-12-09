@@ -1,4 +1,6 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
   <item android:drawable="@color/launcher_background" />
-  <item android:width="128dp" android:height="128dp" android:gravity="center" android:drawable="@drawable/splash_mark" />
+  <item android:width="128dp" android:height="128dp" android:gravity="center" android:bottom="72dp" android:drawable="@drawable/splash_mark" />
+  <!-- r1327: logonun altında uygulama adı -->
+  <item android:width="160dp" android:height="64dp" android:gravity="center" android:top="104dp" android:drawable="@drawable/splash_brand" />
 </layer-list>
