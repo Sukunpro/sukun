@@ -7,7 +7,7 @@ fs.mkdirSync(path.dirname(out),{recursive:true});
 const report={checks:[],limitations:['Disposable Chromium; controlled device speech advanced by the fixture.']};
 const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
 (async()=>{try{
- f=await fixture(root,{width:411,height:900,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});const p=f.page;
+ f=await fixture(root,{width:411,height:900,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0','sukun.r1325.hatirla':'1'}});const p=f.page;
  await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();});await p.locator('.tab[data-t="zkr"]').click();await p.waitForTimeout(300);
  await p.evaluate(()=>{SukunPracticeUI.openSection('zmgOkumalar',{reveal:false});for(const id of ['dlBox','celBox']){let e=document.getElementById(id);while(e){if(e.tagName==='DETAILS')e.open=true;e=e.parentElement}}});
  await p.waitForFunction(()=>document.getElementById('r1323DlEkran'),null,{timeout:10000});

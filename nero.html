@@ -86978,6 +86978,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {k:'fer',kart:'fer',aktif:'#ferasetSections .feraset-section.feraset-active',i:r=>[...r.parentElement.querySelectorAll(':scope > .feraset-section')].indexOf(r),ad:i=>D.querySelectorAll('#ferasetSections .feraset-section')[i]?.querySelector('h3')?.textContent||((i+1)+'. bölüm'),oynat:i=>[...(D.querySelectorAll('#ferasetSections .feraset-section')[i]?.querySelectorAll('.feraset-controls button')||[])].find(b=>/▶/.test(b.textContent))}
  ];
  function izle(){
+  if(!hatirla())return;
   for(const s of SATIR){const r=D.querySelector(s.aktif);if(!r)continue;const i=s.i(r);if(Number.isInteger(i)&&i>=0)kaydet(s.k,{i})}
   // r1325: sûreler — meal (telefon sesi) okunurken âyet sırası saklanır.
   try{const st=W.SukunReadingAudioR1064?.snapshot?.()||{};if(st.phase==='playing'&&/^reading:/.test(st.id||'')&&!/^reading:delail:/.test(st.id)&&st.verse>0&&(st.content==='meaning'||st.sourceKind==='tts'))kaydet('sure:'+st.id,{i:st.verse,c:st.content})}catch(_){}
@@ -87002,8 +87003,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  function sureKutulari(){return [...D.querySelectorAll('details.r1064-reading')].filter(d=>d.querySelector('.r1315Kart .r1315Oku')&&d.querySelector('.r1064-field select'))}
  function sureId(d){const id=d.id==='r1064YasinBox'?'reading:yasin':(d.id||'').replace(/^surah-/,'reading:');return id}
+ // r1325: kaldığın yeri hatırlama cihazda kapatılabilir ('sukun.r1325.hatirla' = '0'); kapalıyken ikili hiç çıkmaz.
+ const hatirla=()=>{try{return W.localStorage.getItem('sukun.r1325.hatirla')!=='0'}catch(_){return true}};
  function boya(){
-  const o=oku(),st=W.SukunReadingAudioR1064?.snapshot?.()||{},calan=['playing','paused','preparing'].includes(st.phase);
+  const hat=hatirla();
+  const o=hat?oku():{},st=W.SukunReadingAudioR1064?.snapshot?.()||{},calan=['playing','paused','preparing'].includes(st.phase);
   for(const s of SATIR){
    const kart=D.querySelector('[data-tek-kart="'+s.kart+'"]');if(!kart)continue;const okuB=kart.querySelector('.r1315Oku');if(!okuB)continue;
    const c=cift(kart,okuB,s.k);const v=o[s.k],bos=!kart.querySelector('.r1315Kum:not([hidden])');

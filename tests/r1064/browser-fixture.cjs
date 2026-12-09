@@ -26,7 +26,7 @@ async function fixture(root,{width=390,height=844,voices='both',seed={},hasTouch
  // Fixtures model a device that already received the one-time r1281 layout reset,
  // so seeded preferences stay as given; a null seed value leaves that key unset.
  await context.addInitScript(({voices,seed})=>{
-  for(const [key,value] of Object.entries({'sukun.ui.shellMode':'classic','sukun.shell.r716':'1','sukun.ui.defaultsReset.r1281':'1','sukun.tefekkur.layout.r1290':'classic',...seed}))if(value!=null&&localStorage.getItem(key)===null)localStorage.setItem(key,value);
+  for(const [key,value] of Object.entries({'sukun.ui.shellMode':'classic','sukun.shell.r716':'1','sukun.ui.defaultsReset.r1281':'1','sukun.tefekkur.layout.r1290':'classic','sukun.r1325.hatirla':'0',...seed}))if(value!=null&&localStorage.getItem(key)===null)localStorage.setItem(key,value);
   const eventTarget=new EventTarget(),log=[],cancelLog=[],mediaLog=[];let active=null,queue=[],auto=false;
   let available=(voices==='none'?[]:voices==='tr'?[{name:'Tolga',lang:'tr-TR',voiceURI:'synthetic-tr-male',localService:true,default:true}]:voices==='unknown'?[{name:'Google العربية',lang:'ar-SA',voiceURI:'synthetic-ar-unknown',localService:true,default:false},{name:'Tolga',lang:'tr-TR',voiceURI:'synthetic-tr-male',localService:true,default:true}]:[{name:'Maged',lang:'ar-SA',voiceURI:'synthetic-ar-male',localService:true,default:false},{name:'Tolga',lang:'tr-TR',voiceURI:'synthetic-tr-male',localService:true,default:true}]);
   class ControlledUtterance extends EventTarget{constructor(text=''){super();this.text=String(text);this.lang='';this.voice=null;this.rate=1;this.pitch=1;this.volume=1}}
