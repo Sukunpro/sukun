@@ -1,13 +1,13 @@
 {
-  "build": "r1329",
+  "build": "r1330",
   "method": "Complete local release bytes: identity, exact SHA-256 and sizes, HTML SRI, shipped JavaScript syntax, and scoped active external CSS resource validation. Unresolved CSS variables remain explicit; these are static assertions, not device/audio checks.",
-  "passed": 2103,
-  "total": 2103,
-  "inlineScriptsParsed": 454,
+  "passed": 2059,
+  "total": 2059,
+  "inlineScriptsParsed": 455,
   "externalScriptsParsed": 90,
   "runtimeEntries": 203,
-  "siteFiles": 924,
-  "siteBytes": 472609942,
+  "siteFiles": 879,
+  "siteBytes": 452952347,
   "sriEntries": 187,
   "cssAssets": {
     "schema": 1,
@@ -8263,6 +8263,10 @@
       "passed": true
     },
     {
+      "name": "JavaScript parse sukun-r1330-release-locale",
+      "passed": true
+    },
+    {
       "name": "JavaScript parse sukun-r1018-locale-notes",
       "passed": true
     },
@@ -9651,19 +9655,11 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/berhetiyye-gate/guardian.webp",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/berhetiyye-gate/invitation-tr.mp3",
       "passed": true
     },
     {
       "name": "Site file hash and size assets/berhetiyye-gate/lockwheel.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-gate/palace.webp",
       "passed": true
     },
     {
@@ -9680,10 +9676,6 @@
     },
     {
       "name": "Site file hash and size assets/berhetiyye-gate/portal.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-gate/welcome.webp",
       "passed": true
     },
     {
@@ -9719,19 +9711,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/berhetiyye-premium/btn-primary-wide-r872.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/btn-secondary-amethyst-r872.png",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/berhetiyye-premium/btn-secondary-emerald-r872-blank-r883.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/btn-secondary-emerald-r872.png",
       "passed": true
     },
     {
@@ -9739,19 +9719,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/berhetiyye-premium/btn-secondary-ruby-r872.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/btn-secondary-sapphire-r864.png",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/berhetiyye-premium/btn-secondary-sapphire-r872-blank-r883.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/btn-stop-ruby-r875.png",
       "passed": true
     },
     {
@@ -9767,15 +9735,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/berhetiyye-premium/control-nav-amethyst-r788.png",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/berhetiyye-premium/control-nav-amethyst-r788.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/control-nav-emerald-r788.png",
       "passed": true
     },
     {
@@ -9783,15 +9743,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/berhetiyye-premium/control-nav-sapphire-r788.png",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/berhetiyye-premium/control-nav-sapphire-r788.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/control-primary-r788.png",
       "passed": true
     },
     {
@@ -9799,15 +9751,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/berhetiyye-premium/control-round-minus-r788.png",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/berhetiyye-premium/control-round-minus-r788.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/control-round-plus-r788.png",
       "passed": true
     },
     {
@@ -9856,34 +9800,6 @@
     },
     {
       "name": "Site file hash and size assets/berhetiyye-premium/peek-ruby-r930.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/premium-set/btn-next-sapphire.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/premium-set/btn-pause-amethyst.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/premium-set/btn-prev-sapphire.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/premium-set/btn-reset-all-topaz.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/premium-set/btn-restart-emerald.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/premium-set/btn-start-amethyst.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/premium-set/btn-stop-ruby.png",
       "passed": true
     },
     {
@@ -10015,39 +9931,11 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/berhetiyye-premium/r873-controls/again-r873.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/r873-controls/next-r873.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/r873-controls/prev-r873.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/r873-controls/reset-r873.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/r873-controls/start-r873.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/r873-controls/stop-r873.png",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/berhetiyye-premium/scene-01-billur.png",
       "passed": true
     },
     {
       "name": "Site file hash and size assets/berhetiyye-premium/scene-02-asa.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/scene-03-selale.png",
       "passed": true
     },
     {
@@ -10067,10 +9955,6 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/berhetiyye-premium/scene-08-ayasofya-billur.png",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/berhetiyye-premium/scene-09-berhetihin-billur-r837.png",
       "passed": true
     },
@@ -10080,26 +9964,6 @@
     },
     {
       "name": "Site file hash and size assets/berhetiyye-premium/scene-11-kalnehudin-ruzgar-r837.png",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/scene-r887-01.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/scene-r887-02.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/scene-r887-03.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/scene-r887-04.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/berhetiyye-premium/scene-r887-05.webp",
       "passed": true
     },
     {
@@ -10155,23 +10019,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/feyz-flame-ring-r718.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/feyz-flame-ring.svg",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/feyz-flame-ring.webp",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/feyz-mark-r718.svg",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/feyz-mark.svg",
       "passed": true
     },
     {
@@ -11431,10 +11279,6 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/runtime/background-mix-r1121.js",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/runtime/background-mix-r1122.js",
       "passed": true
     },
@@ -12355,27 +12199,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size assets/sukun-sanctuary-r717-small.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/sukun-sanctuary-r717.webp",
-      "passed": true
-    },
-    {
       "name": "Site file hash and size assets/sukun-tesbih-weave-r759.svg",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/tefekkur-sanctuary-r710-small.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/tefekkur-sanctuary-r710.webp",
-      "passed": true
-    },
-    {
-      "name": "Site file hash and size assets/tefekkur-sanctuary.webp",
       "passed": true
     },
     {
@@ -13051,7 +12875,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size sukun-build-r1329.json",
+      "name": "Site file hash and size sukun-build-r1330.json",
       "passed": true
     },
     {

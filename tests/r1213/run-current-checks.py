@@ -21,6 +21,7 @@ SOURCE_SUITES = [
     ('r1300-tekrar-source', 'tests/r1300/tekrar-source.cjs'),
     ('r1327-acilis-yazi-source', 'tests/r1327/acilis-yazi-source.cjs'),
     ('r1329-hizb3-source', 'tests/r1329/hizb3-source.cjs'),
+    ('r1330-temizlik-source', 'tests/r1330/temizlik-source.cjs'),
     ('voice-ring-capture', 'tests/r1274/voice-ring.cjs'),
     ('health-report', 'tests/r1272/health.cjs'),
     ('r1249-buzurk-source', 'tests/r1249/buzurk-source.cjs'),
