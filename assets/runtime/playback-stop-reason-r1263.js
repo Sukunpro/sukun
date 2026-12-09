@@ -7,7 +7,7 @@
   const key = 'sukun.playback-stop.r1263';
   const codes = new Set(['sleep-timer', 'user-paused', 'user-stopped', 'media-paused',
     'media-stopped', 'watchdog', 'media-error', 'unknown', 'completed',
-    'renderer-gone', 'renderer-crash', 'process-killed']);
+    'renderer-gone', 'renderer-crash', 'process-killed', 'focus-loss', 'focus-call', 'focus-transient']);
   const scopes = new Set(['all', 'zikir', 'background', 'frequency', 'ambience', 'reading', 'journey', 'recording']);
   const activePhases = new Set(['PLAYING', 'PREPARING', 'INTERRUPTED', 'RECOVERING']);
   const intentional = new Set(['retired-caller', 'user-or-owner-hold', 'user-pause', 'app-pause', 'pagehide-hold']);
