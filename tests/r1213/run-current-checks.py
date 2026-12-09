@@ -152,6 +152,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1323-okuma-ekrani-native', 'tests/r1323/okuma-ekrani.cjs'),
     ('r1325-duraklat-devam-native', 'tests/r1325/duraklat-devam.cjs'),
     ('r1326-ses-odagi-native', 'tests/r1326/ses-odagi.cjs'),
+    ('r1328-acilis-ses-soz-native', 'tests/r1328/acilis-ses-soz.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
