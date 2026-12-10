@@ -10,7 +10,7 @@
   const bridge = () => window.SukunFrequencyR1120;
   const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const fields = [
-    {key:'c',label:['Taşıyıcı (Hz)','Carrier (Hz)'],min:20,max:18000,step:.1},
+    {key:'c',label:['Taşıyıcı (Hz)','Carrier (Hz)'],min:20,max:20000,step:.1},
     {key:'b',label:['Vuruş (Hz)','Beat (Hz)'],min:0,max:40,step:.01},
     {key:'mode',label:['Mod','Mode'],options:[['bin','Binaural','Binaural'],['mono','Monaural','Monaural'],['iso','İzokronik','Isochronic'],['mix','Karma','Mixed']]},
     {key:'wave',label:['Dalga biçimi','Waveform'],options:[['sine','Sinüs','Sine'],['square','Kare','Square'],['sawtooth','Testere','Sawtooth'],['triangle','Üçgen','Triangle']]},
@@ -30,7 +30,7 @@
     {key:'lpf',label:['Alçak geçiren (Hz)','Low-pass (Hz)'],min:200,max:8000,step:1},
     {key:'hpf',label:['Yüksek geçiren (Hz)','High-pass (Hz)'],min:20,max:2000,step:1},
     {key:'secondary.on',label:['İkinci katmanı etkinleştir','Enable second layer'],boolean:true},
-    {key:'secondary.c',label:['İkinci taşıyıcı (Hz)','Second carrier (Hz)'],min:20,max:18000,step:.1},
+    {key:'secondary.c',label:['İkinci taşıyıcı (Hz)','Second carrier (Hz)'],min:20,max:20000,step:.1},
     {key:'secondary.b',label:['İkinci vuruş (Hz)','Second beat (Hz)'],min:.5,max:40,step:.01}
   ];
   const valueAt = (settings, key) => key.startsWith('secondary.') ? settings.secondary?.[key.slice(10)] : settings[key];

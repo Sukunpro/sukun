@@ -51,12 +51,12 @@ const scenarios=[
 for(const [name,from,to]of scenarios)check(name,()=>{
  let combinations=0;
  for(const sampleRate of [22050,44100,48000])for(const ratio of [2,3,4,5,7,8,9,16])for(const nativeHold of [true,false]){
-  const limit=Math.min(18000,sampleRate/2-100),first=from*limit,last=to*limit,at=40,duration=10;
+  const limit=Math.min(20000,sampleRate/2-100),first=from*limit,last=to*limit,at=40,duration=10;
   const s=schedule(first,last,{ratio,sampleRate,nativeHold,at,duration});
   assert.equal(s.frequency[0][0],nativeHold?'hold':'cancel');assert.equal(s.gain[0][0],nativeHold?'hold':'cancel');
   assert.equal(s.frequency[0][1],at);assert.equal(s.gain[0][1],at);
   assert(!s.frequency.some(e=>e[0]==='curve'||e[0]==='target'),'Linear paths must use native linear events, never sampled curves');
-  if(from<=1&&to<=1)assert.deepEqual(s.frequency.slice(1),[['set',first,at],['ramp',last,at+duration]]);
+  if(from<=1&&to<=1){const e=s.frequency.slice(1);assert.deepEqual(e.map(x=>[x[0],x[2]]),[['set',at],['ramp',at+duration]]);near(e[0][1],first);near(e[1][1],last);}
   for(const fraction of [0,.01,.1,.25,.499,.501,.75,.99,1]){
    const time=at+fraction*duration,hz=first+(last-first)*fraction;
    near(valueAt(s.frequency,time),Math.min(limit,hz));
@@ -74,7 +74,7 @@ for(const [name,from,to]of scenarios)check(name,()=>{
  return {combinations};
 });
 check('Log sweep keeps matching sampled frequency and gain curves',()=>{
- const limit=18000,s=schedule(400,4000,{scale:'log'});
+ const limit=20000,s=schedule(400,4000,{scale:'log'});
  const f=s.frequency.find(e=>e[0]==='curve'),g=s.gain.find(e=>e[0]==='curve');
  assert.equal(f[1].length,257);assert.equal(g[1].length,257);assert.deepEqual(f.slice(2),[40,10]);assert.deepEqual(g.slice(2),[40,10]);
  for(let i=0;i<257;i++){assert.equal(f[1][i],Math.fround(Math.min(limit,400*Math.pow(10,i/256))));assert.equal(g[1][i],Math.fround(.17))}

@@ -128,7 +128,7 @@
       const comp = c.createDynamicsCompressor(); comp.threshold.value = -26; comp.knee.value = 24; comp.ratio.value = 3; comp.attack.value = .02; comp.release.value = .28;
       last.connect(comp); last = comp;
     }
-    const lp = filter(c, 'lowpass', Math.min(18000, c.sampleRate * .45)), limiter = c.createDynamicsCompressor();
+    const lp = filter(c, 'lowpass', Math.min(20000, c.sampleRate * .45)), limiter = c.createDynamicsCompressor();
     limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = .002; limiter.release.value = .18;
     last.connect(lp); lp.connect(limiter); limiter.connect(c.destination); return input;
   }
@@ -181,7 +181,7 @@
     }
     let ratios = config.harmonicRatios;
     if (!Array.isArray(ratios)) { const seri = { dogal: [2, 3, 4, 5], tek: [3, 5, 7, 9], oktav: [2, 4, 8, 16] }; ratios = (seri[config.harmSeri] || seri.dogal).slice(0, clamp(config.harmonik, 0, 4)); }
-    ratios.slice(0, 8).forEach(x => { const ratio = finite(Array.isArray(x) ? x[0] : x, 0), hz = carrier * ratio; if (ratio > 0 && hz <= Math.min(18000, nyquist-100)) tone(hz, Array.isArray(x) ? clamp(x[1], 0, 1) : .34 / ratio,target,'sine'); });
+    ratios.slice(0, 8).forEach(x => { const ratio = finite(Array.isArray(x) ? x[0] : x, 0), hz = carrier * ratio; if (ratio > 0 && hz <= Math.min(20000, nyquist-100)) tone(hz, Array.isArray(x) ? clamp(x[1], 0, 1) : .34 / ratio,target,'sine'); });
     if(['white','pink','brown'].includes(config.noise)&&config.noiseVol>0){const n=c.createBufferSource(),g=gain(c,clamp(config.noiseVol,0,1)*.25);n.buffer=adapter?.noise?.(config.noise)||makeNoise(c,config.noise);n.loop=true;n.connect(g);g.connect(target);n.start(0);}
     if (config.pink) { const n = c.createBufferSource(), lp = filter(c, 'lowpass', Math.min(3200, nyquist * .9)), g = gain(c, finite(config.pinkLevel,vol * .12)); n.buffer = adapter?.noise?.('pink') || makeNoise(c, 'pink'); n.loop = true; n.connect(lp); lp.connect(g); g.connect(bus); n.start(0); }
   }

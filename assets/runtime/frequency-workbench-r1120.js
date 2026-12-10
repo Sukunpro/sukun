@@ -7,11 +7,11 @@
  function capture(){const value={};fields.forEach(k=>value[k]=FR[k]);value.secondary={on:!!FR2.on,c:FR2.c,b:FR2.b};return value;}
  function validate(x){
   if(!x||typeof x!=='object')throw Error('Invalid frequency settings');const v=capture();for(const k of ['fm','am','rm','pwm'])v[k]=false;
-  const ranges={c:[20,18000],b:[x.b===0&&(x.mode||v.mode)==='bin'?0:.5,40],vol:[0,1],harmonik:[0,4],uzamHiz:[6,60],balL:[0,1],balR:[0,1],noiseVol:[0,1],lpf:[200,8000],hpf:[20,2000]};
+  const ranges={c:[20,20000],b:[x.b===0&&(x.mode||v.mode)==='bin'?0:.5,40],vol:[0,1],harmonik:[0,4],uzamHiz:[6,60],balL:[0,1],balR:[0,1],noiseVol:[0,1],lpf:[200,8000],hpf:[20,2000]};
   for(const [k,[min,max]]of Object.entries(ranges))if(k in x){const n=x[k];if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max||k==='harmonik'&&!Number.isInteger(n))throw Error('Invalid '+k);v[k]=n;}
   for(const [k,allowed]of Object.entries({mode:['bin','mono','iso','mix'],harmSeri:['dogal','tek','oktav'],wave:['sine','square','sawtooth','triangle'],noise:['off','white','pink','brown'],levelProfile:['legacy','balanced']}))if(k in x){if(!allowed.includes(x[k]))throw Error('Invalid '+k);v[k]=x[k];}
   for(const k of ['pink','uzam','filterOn','fm','am','rm','pwm'])if(k in x){if(typeof x[k]!=='boolean')throw Error('Invalid '+k);v[k]=x[k];}
-  if(x.secondary){const n=x.secondary;if(typeof n.on!=='boolean'||!Number.isFinite(n.c)||n.c<20||n.c>18000||!Number.isFinite(n.b)||n.b<.5||n.b>40)throw Error('Invalid secondary');v.secondary={on:n.on,c:n.c,b:n.b};}
+  if(x.secondary){const n=x.secondary;if(typeof n.on!=='boolean'||!Number.isFinite(n.c)||n.c<20||n.c>20000||!Number.isFinite(n.b)||n.b<.5||n.b>40)throw Error('Invalid secondary');v.secondary={on:n.on,c:n.c,b:n.b};}
   if(v.wave!=='square')v.pwm=false;
   return v;
  }

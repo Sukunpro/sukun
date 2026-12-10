@@ -36,7 +36,7 @@
   // JavaScript timers stop. Retire those targets before applying this set.
   cancelRamps();
   safe(()=>{
-   if(Number.isFinite(+values.c))FR.c=Math.min(18000,Math.max(20,+values.c));
+   if(Number.isFinite(+values.c))FR.c=Math.min(20000,Math.max(20,+values.c));
    if(Number.isFinite(+values.b))FR.b=+values.b===0&&(values.mode||FR.mode)==='bin'?0:Math.min(40,Math.max(.5,+values.b));
    if(['bin','iso','mono','mix'].includes(values.mode)&&FR.mode!==values.mode){
     const on=FR.playing;if(on)frStop();FR.mode=values.mode;if(FR.mode!=='bin'&&FR.b===0)FR.b=7.83;if(on&&!wasHeld&&!held())$('frToggle')?.click();
@@ -130,7 +130,7 @@
  function startSweep(){
   if(held()){start();return false}
   const from=parseFloat($('sweepStart')?.value),to=parseFloat($('sweepEnd')?.value),duration=parseFloat($('sweepDur')?.value);
-  if(!Number.isFinite(from)||!Number.isFinite(to)||from<20||to<20||from>18000||to>18000||!Number.isFinite(duration)||duration<.5||duration>600){notify(T('Tarama için 20–18000 Hz ve 0,5–600 saniye girin.','Enter 20–18000 Hz and 0.5–600 seconds for the sweep.'));return false}
+  if(!Number.isFinite(from)||!Number.isFinite(to)||from<20||to<20||from>20000||to>20000||!Number.isFinite(duration)||duration<.5||duration>600){notify(T('Tarama için 20–20000 Hz ve 0,5–600 saniye girin.','Enter 20–20000 Hz and 0.5–600 seconds for the sweep.'));return false}
   stopSweep(false);safe(()=>stopJourney());apply({c:from},{sweep:true});if(!start())return false;
   const safeFrom=safe(()=>frSafeCarrier(from,FR.b),from),safeTo=safe(()=>frSafeCarrier(to,FR.b),to);
   sweep={active:true,from:safeFrom,to:safeTo,duration,scale:document.querySelector('#sweepScaleGroup .active')?.dataset.scale==='linear'?'linear':'log',loop:!!$('sweepLoop')?.checked,t0:0};
@@ -217,7 +217,7 @@
    moveCard('spectrumCanvas',overview);moveCard('aiInput',overview);
    const time=moveCard('timerDisplay',overview);if(time){text(time.querySelector('.card-title'),'Frekans süresi','Frequency timer');const n=document.createElement('p');n.className='r1101FrequencyNote';text(n,'Ana frekans, harmonikler, gürültü ve ikinci katman birlikte kapanır. Duraklatmada süre bekler. Zikir ve ambiyans sürer. Süreli frekans, tarama ve yolculuk kilitte canlı ses yolunu kullanır; cihaz desteği değişebilir.','Main tone, harmonics, noise and second layer stop together. Pause holds the timer. Dhikr and ambience continue. Timed frequency, sweeps and journeys use live audio while locked; device support may vary.');time.appendChild(n)}
    const sweepCard=moveCard('sweepToggle',sweepPanel);if(sweepCard){$('sweepBody').hidden=false;$('sweepToggle').onclick=null;$('sweepToggle').removeAttribute('style');$('sweepChev').hidden=true;$('sweepToggle').setAttribute('role','heading');$('sweepToggle').setAttribute('aria-level','3');const status=document.createElement('p');status.id='r1101SweepStatus';status.className='r1101FrequencyNote';status.setAttribute('role','status');sweepCard.appendChild(status)}
-   for(const id of ['sweepStart','sweepEnd'])if($(id)){$(id).min='20';$(id).max='18000'}
+   for(const id of ['sweepStart','sweepEnd'])if($(id)){$(id).min='20';$(id).max='20000'}
    host.querySelector('.r1101FrequencyDeck').appendChild(ns);
    ns.dataset.frequencyHub=VERSION;ns.removeAttribute('role');ns.hidden=!expanded;
    const legacy=$('panel-main');if(legacy){legacy.hidden=true;legacy.inert=true;legacy.setAttribute('aria-hidden','true')}
