@@ -165,6 +165,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1337-arapca-dil-kodu-native', 'tests/r1337/arapca-dil-kodu.cjs'),
     ('r1338-acik-hatalar-native', 'tests/r1338/acik-hatalar.cjs'),
     ('r1339-okuma-dili-native', 'tests/r1339/okuma-dili.cjs'),
+    ('r1340-frekans-20k-native', 'tests/r1340/frekans-20k.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
