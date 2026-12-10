@@ -26,7 +26,7 @@ async function wholeQuickLabels(){
   const h=await header.evaluate(async n=>{
    const s=getComputedStyle(n),r=n.getBoundingClientRect(),heading=n.querySelector('h1'),description=n.querySelector('.sub');
    const semantic=el=>{const cs=getComputedStyle(el);return{text:el.textContent.trim(),rect:el.getBoundingClientRect().toJSON(),display:cs.display,visibility:cs.visibility,hidden:!!el.closest('[hidden],[aria-hidden="true"]'),clip:cs.clipPath,overflow:cs.overflow,color:cs.webkitTextFillColor,pointerEvents:cs.pointerEvents,recovery:el.hasAttribute('data-sukun-recovery-title')}};
-   const src=s.backgroundImage.match(/url\("([^"\n]*sukun-berhet-selected-r1172\.png)"\)/)?.[1];
+   const src=s.backgroundImage.match(/url\("([^"\n]*sukun-berhet-selected-r1172\.webp)"\)/)?.[1];
    let image=null;if(src){const img=new Image();img.src=src;await img.decode();image={width:img.naturalWidth,height:img.naturalHeight,src};}
    return{rect:r.toJSON(),background:s.backgroundImage,backgroundSize:s.backgroundSize,source:s.borderImageSource,scroll:[n.scrollWidth,n.clientWidth,n.scrollHeight,n.clientHeight],image,heading:semantic(heading),description:semantic(description),legacyLogo:getComputedStyle(n.querySelector('.logo')).display};
   });
