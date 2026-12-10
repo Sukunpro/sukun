@@ -15,7 +15,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  const en=await p.evaluate(()=>{const q=s=>document.querySelector(s);const tx=s=>q(s)?.textContent.trim().replace(/\s+/g,' ');return{
   cips:[...document.querySelectorAll('#surah-tarik .r1315Kart [data-cip]')].filter(b=>!b.hidden).map(b=>b.textContent),oku:tx('#surah-tarik .r1315Oku'),
   oz:tx('#surah-tarik .r1315AyarOz'),hzaCips:[...document.querySelectorAll('#hzaPanel .r1315CipSec [data-deger]')].map(b=>b.textContent),
-  hzaNote:tx('#hzvDevrulAlaSources > div'),riv:tx('#hzaPanel .hzaRivayet summary'),kk:tx('#hzaList .kkBar[data-kk="dua:vikayeAr:0"] [data-kk-a="rec"]'),
+  hzaNote:tx('#hzvDevrulAlaSources > div'),riv:tx('#hzaPanel .hzaRivayet summary'),kk:tx('#hzaList .kkBar[data-kk="dua:vikayeAr:0"] [data-kk-a="rec"]'),kkAria:document.querySelector('#hzaList .kkBar[data-kk="dua:vikayeAr:0"] [data-kk-a="rec"]')?.getAttribute('aria-label')||'',
   cel:tx('#celBox > summary'),celNext:tx('#celBox .r1300Rep')||'yok',
   okAr:q('#hzaList .hzaRow .hzaOk')?.textContent.slice(0,25),ar:q('#hzaList .hzaRow .hzaAr')?.textContent.slice(0,10),
   yon:tx('#hzvBox .zYonerge b')}});
@@ -23,13 +23,13 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  if(!/^⚙?\s*Verse 1 · Repeat off · Continue to next verse on$/.test(en.oz)){const dbg=await p.evaluate(()=>{const s=document.querySelector('#surah-tarik .r1315AyarOz');const n=s.firstChild;return{lang:I18N.lang,o:n?.__o,r:n?.__i18nRendered,v:n?.nodeValue,skip:I18N.skip(s),look:I18N.look(s.textContent),kids:s.childNodes.length}});assert.fail(JSON.stringify(dbg)+JSON.stringify(f.errors).slice(0,600))}
  assert.deepEqual(en.hzaCips,['Arabic','Transliteration','Meaning','Arabic + meaning','My recording']);
  assert(/original Arabic text/.test(en.hzaNote)&&/Why are there two different texts/.test(en.riv),JSON.stringify(en));
- assert.equal(en.kk,'🎙 Record',JSON.stringify(en));assert(/Jaljalutiyya Ode/.test(en.cel),JSON.stringify(en));assert(/Continue to the next couplet automatically/.test(en.celNext),en.celNext);
+ /* r1339: satır düğmeleri yalnız simge; anlam erişilebilir adda */assert.equal(en.kk,'🎙',JSON.stringify(en));assert(/record/i.test(en.kkAria),JSON.stringify(en));assert(/Jaljalutiyya Ode/.test(en.cel),JSON.stringify(en));assert(/Continue to the next couplet automatically/.test(en.celNext),en.celNext);
  assert(/^Bismillâhirrahmânirrahîm/.test(en.okAr),'okunuş çevrilmez');assert(/[؀-ۿ]/.test(en.ar));
  assert(/different narration/.test(en.yon),en.yon);
  ok('İngilizce: kart, ayar özeti, Devrü\'l-A\'lâ, Celcelûtiye ve kendi kayıt düğmeleri çevrilir; Arapça ve okunuş korunur',en);
  await p.evaluate(()=>I18N.set('tr'));await p.waitForTimeout(400);
  const tr=await p.evaluate(()=>({oku:document.querySelector('#surah-tarik .r1315Oku').textContent.trim(),oz:document.querySelector('#surah-tarik .r1315AyarOz').textContent.trim(),kk:document.querySelector('#hzaList .kkBar[data-kk="dua:vikayeAr:0"] [data-kk-a="rec"]').textContent.trim(),cip:document.querySelector('#hzaPanel .r1315CipSec [data-deger="ok"]').textContent}));
- assert.deepEqual(tr,{oku:'▶ Oku',oz:'Âyet 1 · Tekrar kapalı · Sonraki âyete geç açık',kk:'🎙 Kaydet',cip:'Okunuş'});
+ assert.deepEqual(tr,{oku:'▶ Oku',oz:'Âyet 1 · Tekrar kapalı · Sonraki âyete geç açık',kk:'🎙',cip:'Okunuş'});
  ok('Türkçeye dönüş kayıpsız',tr);
  // Kapı beyanı İngilizce
  await p.evaluate(()=>{I18N.set('en');SukunBerhetGate.open({fullAnimation:false})});await p.waitForTimeout(400);
