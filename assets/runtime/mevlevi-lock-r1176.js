@@ -98,7 +98,7 @@
       button.setAttribute('aria-pressed', String(active)); button.disabled = locking;
       button.setAttribute('aria-busy', String(locking));
       const image = button.querySelector('.r1176LockArt');
-      const imageSrc = active ? './assets/branding/tekke-lock-open-r1210.png' : './assets/branding/tekke-lock-r1177.webp';
+      const imageSrc = active ? './assets/branding/tekke-lock-open-r1210.webp' : './assets/branding/tekke-lock-r1177.webp';
       if (image && image.getAttribute('src') !== imageSrc) image.setAttribute('src', imageSrc);
       const name = english() ? 'Secret' : 'Sır';
       const action = active ? (english() ? 'Lock' : 'Sırla') : (english() ? 'Open' : 'Aç');

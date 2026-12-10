@@ -6,7 +6,7 @@ async function scenario(open,mode){
  const doc={readyState:'complete',hidden:false,documentElement:{lang:'tr'},getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[button],addEventListener:(k,f)=>listeners[k]=f};
  const window={I18N:{lang:'tr'},SukunBerhetGateAccess:{isUnlocked:()=>unlocked,endSession:async()=>{calls.push('close');unlocked=false;cur='esma';return {ok:true}}},SukunSessionState:{snapshot:()=>({activeMode:cur,activeIndex:4}),command:async()=>{calls.push('select');cur='esma';return {accepted:true}}},SukunBerhetGate:{open:()=>calls.push('open')},Tekke:{sessionState:()=>({active:false}),isActive:()=>false},addEventListener:(k,f)=>winListeners[k]=f};
  const context={window,document:doc,localStorage:{getItem:()=>null},AbortController,setTimeout,clearTimeout,Promise};vm.runInNewContext(code,context);
- assert.equal(button['aria-pressed'],String(open));assert.equal(spans['[data-lock-action]'].textContent,open?'Sırla':'Aç');assert.equal(img.src,open?'./assets/branding/tekke-lock-open-r1210.png':'./assets/branding/tekke-lock-r1177.webp');
+ assert.equal(button['aria-pressed'],String(open));assert.equal(spans['[data-lock-action]'].textContent,open?'Sırla':'Aç');assert.equal(img.src,open?'./assets/branding/tekke-lock-open-r1210.webp':'./assets/branding/tekke-lock-r1177.webp');
  listeners.click({target:{closest:()=>button}});await new Promise(r=>setTimeout(r,5));if(open){assert.equal(img.src,'./assets/branding/tekke-lock-r1177.webp');assert.equal(spans['[data-lock-action]'].textContent,'Aç')}
  return calls;
 }

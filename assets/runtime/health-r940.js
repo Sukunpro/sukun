@@ -829,14 +829,14 @@
           const entry=entries[cursor++];let url;
           try {url=new URL(entry?.url,location.href);}catch(_) {result.push({path:'[invalid]',status:'INVALID_ENTRY'});continue;}
           const runtime=url.pathname.startsWith(runtimeRoot)&&/^[A-Za-z0-9_.-]+$/.test(url.pathname.slice(runtimeRoot.length));
-          const navigationArt=url.pathname.startsWith(navigationRoot)&&/^(?:gold|copper|silver|dark|crystal)\.png$/.test(url.pathname.slice(navigationRoot.length));
+          const navigationArt=url.pathname.startsWith(navigationRoot)&&/^(?:gold|copper|silver|dark|crystal)\.webp$/.test(url.pathname.slice(navigationRoot.length));
           const cabirArt=/\/assets\/scenes\/tekke-r1014\/berhet-billur\.webp$/.test(url.pathname);
           // The release also hashes the recovery page and these exact opening
           // assets. Permit their app-relative paths, not arbitrary HTML/art/audio.
           const rescuePage=url.pathname===new URL('./rescue.html',location.href).pathname;
           const introArt=['./assets/branding/sukun-frameless-logo-r1029.png','./assets/branding/sukun-intro-pattern-r1029.svg']
             .some(p=>url.pathname===new URL(p,location.href).pathname);
-          const currentArt=['./assets/branding/sukun-berhet-saver-r1167.webp','./assets/branding/sukun-berhet-selected-r1172.png',
+          const currentArt=['./assets/branding/sukun-berhet-saver-r1167.webp','./assets/branding/sukun-berhet-selected-r1172.webp',
             './assets/branding/tekke-lock-r1177.webp','./assets/scenes/mobile-r918/mevlevi.webp']
             .some(p=>url.pathname===new URL(p,location.href).pathname);
           const introAudio=url.pathname===new URL('./assets/audio/sukun-intro-signature-r1037.wav',location.href).pathname;
