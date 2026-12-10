@@ -159,6 +159,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1331-surum-notlari-native', 'tests/r1331/surum-notlari.cjs'),
     ('r1332-ses-islev-native', 'tests/r1332/ses-islev.cjs'),
     ('r1333-delail-notlar-native', 'tests/r1333/delail-notlar.cjs'),
+    ('r1334-kapi-melek-native', 'tests/r1334/kapi-melek.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
