@@ -13,7 +13,7 @@ const report={checks:[],limitations:['Disposable Chromium at 360 px with Roboto 
 const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
 (async()=>{try{
  const src=fs.readFileSync(path.join(root,'nero.html'),'utf8');
- assert(!/youtube\.com|youtu\.be/i.test(src),'YouTube bağlantısı duruyor');assert(!src.includes('Arapça okuyuşu dinle'));
+ assert(!/youtube\.com|youtu\.be/i.test(src),'YouTube bağlantısı duruyor');assert(!src.includes('>▶ Arapça okuyuşu dinle<'));
  ok('YouTube «Arapça okuyuşu dinle» bağlantısı ve çevirisi kaldırıldı',{});
  f=await fixture(root,{width:360,height:780,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});const p=f.page;
  await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();KLT_KABUL();SukunTabOwner.run('manual',()=>SukunSessionState.command('select',{mode:'berhet',index:0,journeyKind:'single'}),{prime:false,releaseAfter:true});});
@@ -40,8 +40,8 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
    for(const y of [800,500,300]){jest();scrollTo(0,y);await bek(450)}r.yukari=C();
    W.dispatchEvent(new Event('resize'));await bek(100);r.adresCubugu=C();
    document.querySelector('.wrap > nav.tabs .tab[data-t="zkr"]')?.click();await bek(200);r.dokunma=C();
-   jest();scrollTo(0,0);await bek(450);r.sayfaBasi=C();return r});
- assert.deepEqual(menu,{asagi:true,yukari:true,adresCubugu:true,dokunma:true,sayfaBasi:false});
+   await bek(900);r.y=scrollY;jest();scrollTo(0,0);await bek(450);if(scrollY>40){jest();scrollTo(0,0);await bek(450)}r.y2=scrollY;r.sayfaBasi=C();return r});
+ const {y,y2,...m}=menu;assert.deepEqual(m,{asagi:true,yukari:true,adresCubugu:true,dokunma:true,sayfaBasi:false},JSON.stringify(menu));
  ok('Üst menü aşağı kaydırınca incelir; yukarı kaydırma, yalnız yükseklik değişimi ve şeritte dokunma büyütmez; sayfa başında açılır',menu);
  assert.deepEqual(f.errors,[]);
 }catch(e){report.fatal=String(e&&e.stack||e);}

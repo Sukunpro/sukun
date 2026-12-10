@@ -5537,7 +5537,8 @@ window.SukunQuiet=Object.freeze({version:'r1295',active:()=>quiet,openNotices,as
   // r1321: okuma kutularının içindeyken yukarı kaydırmak menüyü açmaz (metin ve kumanda örtülmesin);
   // menü sayfanın başında ya da menüye dokununca açılır.
   // r1338: yukarı kaydırma menüyü açmaz (zıplama ve içeriği örtme); büyük menü yalnız sayfa başında açılır.
-  if(!ince&&birikim>36&&ust)inceYap(true);
+  // Klavyeyle menüde gezinen kullanıcı için (odak menüdeyken) menü tam kalır.
+  if(!ince&&birikim>36&&ust&&!n.querySelector(':focus-visible'))inceYap(true);
  },{passive:true});
  function okumada(){
   try{const el=D.elementFromPoint(innerWidth/2,innerHeight/2);return !!el?.closest?.('#zmgOkumalar details[open],#r1064ReadingExplorer[open],.r1064-reading[open]')}catch(_){return false}
@@ -5547,6 +5548,8 @@ window.SukunQuiet=Object.freeze({version:'r1295',active:()=>quiet,openNotices,as
   setTimeout(()=>{if((W.scrollY||0)>=40&&!ince){const n=nav();if(n&&n.getBoundingClientRect().top<=1)inceYap(true)}},450)},true);
  // r1338: ince şeritteki simgeye dokunmak yalnız o bölüme geçer; menü büyüyüp içeriği örtmez.
  // Telefonda adres çubuğu gizlenip açılınca yalnız yükseklik değişir; menü yalnız genişlik değişince yenilenir.
+ const basta=()=>{if(ince&&(W.scrollY||0)<40)inceYap(false)};
+ D.addEventListener('click',e=>{if(ince&&e.target.closest?.('.wrap > nav.tabs')){setTimeout(basta,0);setTimeout(basta,400)}},true);
  let enSon=W.innerWidth;
  W.addEventListener('resize',()=>{const w=W.innerWidth;if(w===enSon)return;enSon=w;if(ince)inceYap(false)},{passive:true});
 
