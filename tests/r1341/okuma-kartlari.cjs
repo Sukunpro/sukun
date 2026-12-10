@@ -54,9 +54,9 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
  // Feraset düzenleme: düğmeler başlığın altında, üst üste binmez
  await p.evaluate(()=>{document.getElementById('ferasetBox').open=true});
  await p.waitForFunction(()=>document.querySelector('#zmgOkumalar .feraset-section .feraset-controls [data-r1339-sira="3"]'),null,{timeout:10000});
- await p.evaluate(()=>{const b=document.querySelector('#zmgOkumalar .feraset-section .feraset-controls [data-r1339-sira="3"]');b.closest('.feraset-section').id='r1341FerTest';b.click()});await p.waitForTimeout(500);
+ await p.evaluate(()=>{const b=document.querySelector('#zmgOkumalar .feraset-section .feraset-controls [data-r1339-sira="3"]');b.closest('.feraset-section').id='r1341FerTest';b.click()});await p.waitForFunction(()=>document.getElementById('r1341FerTest').hasAttribute('data-r1341-duzen'),null,{timeout:3000}).catch(()=>{});await p.waitForTimeout(200);
  const fer=await p.evaluate(()=>{const s=document.getElementById('r1341FerTest');const h=s.querySelector('h3').getBoundingClientRect();const bs=[...s.querySelectorAll('.feraset-controls>button')].filter(b=>b.getClientRects().length).map(b=>{const r=b.getBoundingClientRect();return{t:b.textContent.trim(),top:r.top,bottom:r.bottom,left:r.left,right:r.right}});return{duzen:s.hasAttribute('data-r1341-duzen'),h:{bottom:h.bottom,right:h.right,width:h.width},bs}});
- assert.equal(fer.duzen,true);assert(fer.h.width>200,'başlık sıkışmamalı '+fer.h.width);
+ if(!fer.duzen)fer.dbg=await p.evaluate(()=>{const s=document.getElementById('r1341FerTest');let er=null;try{SukunOkumaDili.kart()}catch(e){er=String(e)}return{er,after:s.hasAttribute('data-r1341-duzen'),q:!!s.querySelector(':scope>textarea:not([hidden])'),par:s.querySelector('textarea').parentElement.className,ta:[...s.querySelectorAll('textarea')].map(t=>t.hidden),bs:[...s.querySelectorAll('.feraset-controls>button')].map(b=>b.textContent+'|'+b.hidden+'|'+(b.dataset.r1339Sira||''))}});assert.equal(fer.duzen,true,JSON.stringify(fer.dbg));assert(fer.h.width>200,'başlık sıkışmamalı '+fer.h.width);
  for(const b of fer.bs)assert(b.top>=fer.h.bottom-1,'düğme başlığa biniyor '+JSON.stringify(b));
  assert(fer.bs.some(b=>/kaydet|Save/i.test(b.t)));
  ok('Feraset düzenlenirken «Metni kaydet · Vazgeç» başlığın altında; başlık tam genişlik',fer);
