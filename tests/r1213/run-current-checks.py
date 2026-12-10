@@ -167,6 +167,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1339-okuma-dili-native', 'tests/r1339/okuma-dili.cjs'),
     ('r1340-frekans-20k-native', 'tests/r1340/frekans-20k.cjs'),
     ('r1341-okuma-kartlari-native', 'tests/r1341/okuma-kartlari.cjs'),
+    ('r1342-tas-basliklar-native', 'tests/r1342/tas-basliklar.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
