@@ -59,6 +59,9 @@ const gor=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);return !!e&&
  const sade=await p.evaluate(()=>[...document.querySelectorAll('#zmgOkumalar :is(.r1315Ayar,.r1322Bilgi,.hzaRivayet)>summary')].filter(s=>s.getClientRects().length).map(s=>getComputedStyle(s).borderImageSource));
  assert(sade.length>=3&&sade.every(x=>x==='none'),JSON.stringify(sade));
  ok('Ayarlar ve Bilgi taş çerçevesiz, katlanır sade satır',{adet:sade.length});
+ const tk=await p.evaluate(()=>{const t=document.getElementById('tk');if(!t)return null;const h=t.hidden;t.hidden=false;const c=getComputedStyle(t);const r={pos:c.position,top:c.top,bottom:c.bottom,min:c.minHeight};t.hidden=h;return r});
+ if(tk){assert.equal(tk.pos,'fixed');assert.equal(tk.top,'0px');assert.equal(tk.bottom,'0px');assert(tk.min!=='0px'&&tk.min!=='auto',JSON.stringify(tk));}
+ ok('Tekke ekranı üst ve alt kenara bağlı, en büyük görünüm kadar yüksek (altta ana sayfa görünmez)',tk);
  assert.deepEqual(f.errors,[]);
 }catch(e){report.fatal=String(e&&e.stack||e);}
 finally{try{await f?.close()}catch(_){}report.passed=report.checks.length;report.total=report.checks.length;fs.writeFileSync(out,JSON.stringify(report,null,1));console.log(JSON.stringify({passed:report.checks.length,fatal:report.fatal?.slice(0,900)}));process.exitCode=report.fatal?1:0;}})();

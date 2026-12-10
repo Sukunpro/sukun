@@ -32,7 +32,7 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
    const top=Math.min(...t.map(q=>q.top)),bot=Math.max(...t.map(q=>q.bottom));const cs=getComputedStyle(s);
    out.push({fs:cs.fontSize,text:s.textContent.trim(),h:Math.round(r.height),ustBosluk:Math.round(top-r.top),altBosluk:Math.round(r.bottom-bot),uc:cs.borderImageWidth})}
    document.querySelector('.hzaRivayet>summary').style.removeProperty('font-size');return out});
- for(const b of bilgi){assert.equal(b.text,'Neden iki farklı metin var?');assert(b.ustBosluk>=12&&b.altBosluk>=12,'yazı uca biniyor: '+JSON.stringify(b))}
+ /* r1339: bilgi özeti artık taş çerçevesiz sade satır; yazı kutunun içinde kalmalı */for(const b of bilgi){assert.equal(b.text,'Neden iki farklı metin var?');const m=b.uc==='1'||b.uc==='none'?6:12;assert(b.ustBosluk>=m&&b.altBosluk>=m,'yazı uca biniyor: '+JSON.stringify(b))}
  ok('Bilgi özeti büyük yazıda da çok satırlı kalır, yazı üst ve alt uca binmez',bilgi);
  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);
  const menu=await p.evaluate(async()=>{const W=window,C=()=>document.documentElement.classList.contains('r1315MenuInce'),bek=ms=>new Promise(r=>setTimeout(r,ms)),jest=()=>W.dispatchEvent(new Event('touchmove'));
