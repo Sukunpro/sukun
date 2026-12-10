@@ -162,6 +162,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1334-kapi-melek-native', 'tests/r1334/kapi-melek.cjs'),
     ('r1335-ikon-tas-genislik-native', 'tests/r1335/ikon-tas-genislik.cjs'),
     ('r1336-webp-kayipsiz-native', 'tests/r1336/webp-kayipsiz.cjs'),
+    ('r1337-arapca-dil-kodu-native', 'tests/r1337/arapca-dil-kodu.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
