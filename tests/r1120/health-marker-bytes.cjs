@@ -74,9 +74,9 @@ async function test(name,fn){try{results.push({name,passed:true,evidence:await f
   return {verified:valid.result.evidence.matched,rejected:rejected.result.evidence.configurationErrors};
  });
  await test('Exact current branding verifies but remote, nested and sibling artwork stays rejected',async()=>{
-  const name='./assets/branding/sukun-berhet-selected-r1172.png',entry=marker.runtime.find(e=>e.url.split('?')[0]===name);assert(entry);
+  const name='./assets/branding/sukun-berhet-selected-r1172.webp',entry=marker.runtime.find(e=>e.url.split('?')[0]===name);assert(entry);
   const valid=await run(Buffer.from(JSON.stringify({...marker,runtime:[entry]})));assert.equal(valid.result.status,'PASS');assert.equal(valid.result.evidence.matched,1);
-  const invalid=['./assets/branding/other.png','./nested/assets/branding/sukun-berhet-selected-r1172.png','https://evil.invalid/assets/branding/sukun-berhet-selected-r1172.png'].map(url=>({...entry,url}));
+  const invalid=['./assets/branding/other.png','./nested/assets/branding/sukun-berhet-selected-r1172.webp','https://evil.invalid/assets/branding/sukun-berhet-selected-r1172.webp'].map(url=>({...entry,url}));
   const rejected=await run(Buffer.from(JSON.stringify({...marker,runtime:invalid})));assert.equal(rejected.result.status,'FAIL');assert.equal(rejected.result.evidence.configurationErrors,3);assert.equal(rejected.calls.length,1);return{verified:1,rejected:3};
  });
  await test('Runtime files retain the 512 KiB cap with no larger catalogue exception',async()=>{
