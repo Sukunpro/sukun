@@ -28,13 +28,12 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  }
  ok('Devrü\'l-A\'lâ, Celcelûtiye ve Hizbü\'l-Vikâye: ▶ Oku → ❚❚ Duraklat / ▶ Devam ettir + ■ → ▶ Oku',null);
 
- await tap('dh','oku');let s=await st('dh');assert.deepEqual(s.vis,['⏮','❚❚ Duraklat','⏭','■'],'salavât '+JSON.stringify(s.vis));
+ await tap('dh','oku');let s=await st('dh');assert.deepEqual(s.vis,['❚❚ Duraklat','■'],'salavât '+JSON.stringify(s.vis));
  const ek=await p.evaluate(()=>['dhSkipPart','dhAtlaBtn'].map(id=>!!document.getElementById(id)?.offsetParent));assert.deepEqual(ek,[true,true]);
- await tap('dh','next');await p.waitForTimeout(800);s=await st('dh');assert.deepEqual(s.vis,['⏮','⏭','■ Durdur'],'bölüm kipi '+JSON.stringify(s.vis));
- assert(s.vis.includes('⏮')&&s.vis.includes('⏭')&&s.vis.some(x=>x.startsWith('■')),'bölüm kipinde kumanda '+JSON.stringify(s.vis));
+ /* r1339: üst kumandada önceki/sonraki yok; bölüm atlama «⏭ Atla» ve satırlardaki ▶ ile. */
  await tap('dh','stop');s=await st('dh');assert.deepEqual(s.vis,['▶ Oku']);
  assert.deepEqual(await p.evaluate(()=>['dhSkipPart','dhAtlaBtn'].map(id=>!!document.getElementById(id)?.offsetParent)),[false,true]);
- ok('Salavât: ⏮ ❚❚ ⏭ ■ kumandası; «Atla» yalnız okurken; «Açıklamayı atla» ayarı her zaman görünür',s.vis);
+ ok('Salavât: ❚❚ ■ kumandası; «Atla» yalnız okurken; «Açıklamayı atla» ayarı her zaman görünür',s.vis);
 
  await p.evaluate(()=>I18N.set('en'));await p.waitForTimeout(400);
  s=await st('cel');assert.deepEqual(s.vis,['▶ Read']);await p.evaluate(()=>I18N.set('tr'));

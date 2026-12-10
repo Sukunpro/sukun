@@ -47,7 +47,7 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
  await p.evaluate(()=>{SukunOkumaTekrar.set('vikayeAr',{on:false,next:true});document.querySelector('#hzaList [data-hza="2"]').scrollIntoView();document.querySelector('#hzaList [data-hza="2"]').click();});
  await p.waitForTimeout(600);
  const h1=await p.evaluate(()=>({b:document.querySelector('#hzaList [data-hza="2"]').textContent,snap:SukunHizbArapca.snapshot?.()}));
- if(h1.snap?.playing){assert.equal(h1.b,'❚❚');await p.evaluate(()=>document.querySelector('#hzaList [data-hza="2"]').click());const h2=await p.evaluate(()=>({b:document.querySelector('#hzaList [data-hza="2"]').textContent,snap:SukunHizbArapca.snapshot()}));assert.equal(h2.b,'▶');assert(h2.snap.paused);await p.evaluate(()=>SukunHizbArapca.stop());ok('Hizbü’l-Vikâye Arapça: çalan bendin düğmesi ❚❚, dokununca duraklar',{h1,h2});}
+ if(h1.snap?.playing){assert.equal(h1.b,'■');await p.evaluate(()=>document.querySelector('#hzaList [data-hza="2"]').click());const h2=await p.evaluate(()=>({b:document.querySelector('#hzaList [data-hza="2"]').textContent,snap:SukunHizbArapca.snapshot()}));assert.equal(h2.b,'▶');assert(!h2.snap.playing);ok('r1339: Hizbü’l-Vikâye Arapça: çalan bendin düğmesi ■, dokununca okuma durur',{h1,h2});}
  else ok('Hizbü’l-Vikâye Arapça: Arapça ses yok, bent düğmesi ▶ kalır',h1);
  assert.deepEqual(f.errors,[]);
 }catch(e){report.fatal=e.stack;process.exitCode=1}finally{if(f)await f.close();report.total=report.checks.length;report.allPassed=!report.fatal;fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({total:report.total,allPassed:report.allPassed,fatal:report.fatal?.slice(0,900)}))}})();

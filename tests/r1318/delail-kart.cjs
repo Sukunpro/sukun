@@ -27,21 +27,21 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  await p.locator('#r1128DelailPlay').click();
  await p.waitForFunction(()=>SukunReadingAudioR1064.snapshot().phase==='playing');await p.waitForTimeout(300);
  s=await st();assert.equal(s.r.content,'arabic');assert.equal(s.r.sourceKind,'bundled');assert.equal(s.r.id,'reading:delail:acilis');
- assert.deepEqual(s.vis,['Arapça','Meal','⏮','❚❚ Duraklat','⏭','■']);
+ /* r1339: önceki/sonraki kaldırıldı */assert.deepEqual(s.vis,['Arapça','Meal','❚❚ Duraklat','■']);
  await p.locator('#r1128DelailPause').click();await p.waitForTimeout(500);
- assert.equal((await st()).vis[3],'▶ Devam ettir');
+ assert.equal((await st()).vis[2],'▶ Devam ettir');
  await p.locator('#r1128DelailStop').click();await p.waitForTimeout(500);
  assert.deepEqual((await st()).vis,['Arapça','Meal','▶ Oku']);
- ok('Arapça: kayıtlı kıraat çalar; ⏮ ❚❚/▶ ⏭ ■ kumandası, durunca yine «▶ Oku»',{id:s.r.id});
+ ok('Arapça: kayıtlı kıraat çalar; ❚❚/▶ ■ kumandası, durunca yine «▶ Oku»',{id:s.r.id});
 
  // r1325: kaldığın yer seçenekleri burada konu dışı; temizlenir ki «▶ Oku» görünsün.
  await p.evaluate(()=>{SukunOkumaEkrani.unut('delail');SukunOkumaEkrani.tik()});await p.waitForTimeout(200);
  await p.locator('[data-dlcip="meaning"]').click();await p.locator('#r1128DelailSection').selectOption({index:2});await p.waitForTimeout(200);
  await p.locator('#r1128DelailPlay').click();await p.waitForFunction(()=>DL.playing);await p.waitForTimeout(400);
- s=await st();assert.equal(s.dl.h,2);assert.notEqual(s.r.phase,'playing');assert.deepEqual(s.vis,['Arapça','Meal','⏭','■ Durdur']);assert.match(s.status,/Türkçe meal okunuyor · İkinci Hizb/);
+ s=await st();assert.equal(s.dl.h,2);assert.notEqual(s.r.phase,'playing');assert.deepEqual(s.vis,['Arapça','Meal','■ Durdur']);assert.match(s.status,/Türkçe meal okunuyor · İkinci Hizb/);
  await p.locator('#r1128DelailStop').click();await p.waitForFunction(()=>!DL.playing);await p.waitForTimeout(300);
  s=await st();assert.deepEqual(s.vis,['Arapça','Meal','▶ Oku']);assert.match(s.status,/Türkçe meal hazır/);
- ok('Meal: aynı bölümün Türkçe meali telefon sesiyle; ⏭ ■, durunca «▶ Oku»',s.status);
+ ok('Meal: aynı bölümün Türkçe meali telefon sesiyle; ■ Durdur, durunca «▶ Oku»',s.status);
 
  await p.locator('#r1128DelailSection').selectOption({index:9});await p.waitForTimeout(200);
  s=await st();assert.deepEqual(s.cips,['arabic-','meaning*']);

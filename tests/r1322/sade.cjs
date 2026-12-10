@@ -14,7 +14,7 @@ const ac=async p=>{await p.evaluate(()=>{window.obClose?.();document.getElementB
  f=await fixture(root,{width:411,height:900,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});let p=f.page;await ac(p);
  const H=()=>p.evaluate(()=>Object.fromEntries([['hza','#hzaList'],['cel','#celList'],['fer','#ferasetSections']].map(([k,s])=>[k,Math.round(document.querySelector(s).getBoundingClientRect().height)])));
  const kisa=await H();assert(kisa.hza<5000&&kisa.cel<12000&&kisa.fer<9000,JSON.stringify(kisa));
- const gizli=await p.evaluate(()=>({ar:getComputedStyle(document.querySelector('#hzaList .hzaRow .hzaAr')).display,kk:!!document.querySelector('#hzaList .hzaRow .hzaKk').offsetParent,play:!!document.querySelector('#celList .celBeyit button').offsetParent}));
+ const gizli=await p.evaluate(()=>({ar:getComputedStyle(document.querySelector('#hzaList .hzaRow .hzaAr')).display,kk:!!document.querySelector('#hzaList .hzaRow .hzaKk .kkBtn')?.getClientRects().length/* r1339: .hzaKk satır ızgarasına katılır (display:contents) */,play:!!document.querySelector('#celList .celBeyit button').offsetParent}));
  assert.equal(gizli.ar,'none');assert(gizli.kk&&gizli.play,'satır düğmeleri görünür kalır');
  ok('Uzun listeler başlık başlık gelir; satır düğmeleri görünür',kisa);
 

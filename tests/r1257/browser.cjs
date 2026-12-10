@@ -30,7 +30,7 @@ async function playback(p,width){
  await p.evaluate(async()=>{await SukunVoiceSettings.setContent('legacy');await SukunVoiceSettings.setMode('auto');SPK.on=true;SukunR698VoiceIntent.explicit(true)});
  for(const item of [
   {panel:'tvBox',button:'#tvKisimPlay',key:'dua:tovbe',pause:'tovbePause',resume:'tovbePlay',stop:'#tvStop'},
-  {panel:'seyBox',button:'#seyTrPlay',key:'dua:seyyid',pause:'seyPause',resume:'seyResume',stop:'#seyStop'},
+  {panel:'seyBox',cip:'#r1339SeyKart [data-sey="tr"]',button:'#r1339SeyOku',key:'dua:seyyid',pause:'seyPause',resume:'seyResume',stop:'#seyStop'},
   {panel:'dhBox',button:'[data-tek-kart="dh"] [data-tk="oku"]',key:'dua:salavat:1',pause:'dhPause',resume:'dhPlay',stop:'[data-tek-kart="dh"] [data-tk="stop"]'} // r1320: tek tip kart
  ]){
   await idle(p);await openPanel(p,item.panel);
@@ -39,6 +39,8 @@ async function playback(p,width){
    await p.evaluate(()=>{__r1064SpeechFixture.setAuto(true)});
   }
   const speechBefore=await p.evaluate(()=>__r1064SpeechFixture.log.length);
+  /* r1339: Seyyidü'l-İstiğfar'da içerik çipi + tek «▶ Oku» */
+  if(item.cip)await p.locator(item.cip).click();
   await p.locator(item.button).click();
   const playing=await clock(p,item.key);assert.match(playing.src,/^blob:/);assert(Math.abs(playing.duration-12)<.1,'Native playback must be the seeded tone');
   if(item.panel!=='dhBox')assert.equal(await p.evaluate(()=>__r1064SpeechFixture.log.length),speechBefore,'Own recording must not fall through to TTS');
@@ -98,7 +100,7 @@ async function prayer(p,width){
  await idle(p);await p.locator('#r1011VoiceRestoreFile').setInputFiles({name:'tampered-synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(tampered))});
  await p.waitForFunction(()=>/tamamlanamadı/.test(document.getElementById('ydkDurum').textContent),null,{timeout:20000});assert.deepEqual(await digests(p),imported);checked('Tampered audio is rejected without changing destination recordings');
  await p.reload({waitUntil:'load'});await p.waitForFunction(()=>typeof skVoiceRestoreRefresh==='function');await p.evaluate(()=>skVoiceRestoreRefresh());assert.deepEqual(await digests(p),imported);
- await p.evaluate(async()=>{KLT_AC('r1257-import-playback');await SukunVoiceSettings.setContent('legacy');await SukunVoiceSettings.setMode('auto')});await idle(p);await openPanel(p,'seyBox');await p.locator('#seyTrPlay').click();await clock(p,'dua:seyyid');await p.locator('#seyStop').click();await p.waitForFunction(()=>__r1257Media.paused);checked('Transferred recording persists after reload and plays through the visible reader');
+ await p.evaluate(async()=>{KLT_AC('r1257-import-playback');await SukunVoiceSettings.setContent('legacy');await SukunVoiceSettings.setMode('auto')});await idle(p);await openPanel(p,'seyBox');await p.locator('#r1339SeyKart [data-sey="tr"]').click();await p.locator('#r1339SeyOku').click();await clock(p,'dua:seyyid');await p.locator('#seyStop').click();await p.waitForFunction(()=>__r1257Media.paused);checked('Transferred recording persists after reload and plays through the visible reader');
  await noErrors();report.allPassed=true;
 }catch(error){report.allPassed=false;report.error=error.stack;process.exitCode=1;if(f){report.failureState=await f.page.evaluate(()=>({tab:window.SukunTabOwner?.snapshot?.(),reader:window.SukunReadingAudioR1064?.snapshot?.(),status:document.getElementById('ydkDurum')?.textContent,media:typeof SES==='object'?[...SES.ler].map(a=>({key:a._sukunRecordingKey,time:a.currentTime,paused:a.paused,ended:a.ended})):[]})).catch(()=>null);report.evidence.push(f.evidence())}}
 finally{if(f)await f.close();report.total=report.checks.length;report.passed=report.checks.filter(x=>x.passed).length;fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify(report))}})();
