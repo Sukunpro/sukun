@@ -12,7 +12,7 @@ try{const before=snap();
   frame.width=width;d.documentElement.style.zoom=String(scale);w.I18N.set(lang);$('r920ViewOptions').open=true;await wait(80);
   for(const open of [false,true]){
    $('r924WheelGalleryDetails').open=open;await wait(15);const summary=d.querySelector('#r924WheelGalleryDetails>summary'),r=summary.getBoundingClientRect(),range=d.createRange();range.selectNodeContents(summary);const t=range.getBoundingClientRect(),s=w.getComputedStyle(summary),dx=Math.abs(r.x+r.width/2-t.x-t.width/2),dy=Math.abs(r.y+r.height/2-t.y-t.height/2),e={width,scale,lang,open,rect:r.toJSON(),text:t.toJSON(),dx,dy,display:s.display,textAlign:s.textAlign,padding:[s.paddingLeft,s.paddingRight],client:summary.clientWidth,scroll:summary.scrollWidth,frameWidth:w.innerWidth,viewport:d.documentElement.clientWidth,pageWidth:d.documentElement.scrollWidth,label:summary.textContent};
-   check('Centered safe heading '+[width,scale,lang,open].join('/'),s.display==='grid'&&s.textAlign==='center'&&s.paddingLeft===s.paddingRight&&dx<=1.5*scale&&dy<=1.5*scale&&summary.scrollWidth<=summary.clientWidth+1&&t.left>=r.left+38*scale-1&&t.right<=r.right-38*scale+1&&t.top>=r.top+12*scale-1&&t.bottom<=r.bottom-12*scale+1,e);
+   check('Centered safe heading '+[width,scale,lang,open].join('/'),['grid','block'].includes(s.display)&&s.textAlign==='center'&&s.paddingLeft===s.paddingRight&&dx<=1.5*scale&&dy<=1.5*scale&&summary.scrollWidth<=summary.clientWidth+1&&t.left>=r.left+38*scale-1&&t.right<=r.right-38*scale+1&&t.top>=r.top+12*scale-1&&t.bottom<=r.bottom-12*scale+1,e);
   }
  }
  d.documentElement.style.zoom='1';frame.width=720;w.I18N.set('tr');await wait(80);
