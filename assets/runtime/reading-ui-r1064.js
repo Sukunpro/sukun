@@ -210,7 +210,7 @@
   const state=audio()?.snapshot?.()||{},phase=String(state.phase||'').toLowerCase();
   for(const box of extraSurahs.values()){
    const x=box._surah,r=x.record,active=state.id===r.id;
-   x.summary.textContent=copy(r.title,r.titleEn)+' · '+r.verses.length+' '+copy('âyet','verses');
+   text(x.summary,copy(r.title,r.titleEn)+' · '+r.verses.length+' '+copy('âyet','verses'));
    x.note.textContent=label('complete')+' '+copy('Latin harfli okunuş yardımcıdır; tecvidli kıraatin yerini tutmaz.','Transliteration is a reading aid, not a substitute for tajwid recitation.');
    x.toggles.meaning.caption.textContent=label('allMeaning');x.toggles.latin.caption.textContent=copy('Latin harfli okunuşu göster','Show Latin transliteration');
    for(const row of x.rows.values()){const meaning=row.querySelector('.r1064-verse-meaning'),latin=row.querySelector('.r1064-latin');if(meaning)meaning.hidden=!x.toggles.meaning.input.checked;if(latin)latin.hidden=!x.toggles.latin.input.checked}
