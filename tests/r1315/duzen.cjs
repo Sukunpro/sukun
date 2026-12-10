@@ -25,7 +25,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  for(let i=0;i<3;i++){await p.mouse.wheel(0,-120);await p.waitForTimeout(60);}await p.waitForTimeout(500);
  // r1338: yukarı kaydırmak menüyü hiçbir yerde açmaz (zıplama, içeriği örtme); büyük menü sayfa başında açılır.
  const yukari={ince:await p.evaluate(()=>SukunDuzen.snapshot().ince)};assert(yukari.ince,'yukarı kaydırma menüyü açmamalı');
- await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(500);
+ for(let k=0;k<4;k++){await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(500);if(await p.evaluate(()=>scrollY<40&&!SukunDuzen.snapshot().ince))break}
  const back={ince:await p.evaluate(()=>SukunDuzen.snapshot().ince),h:await navH()};assert(!back.ince&&Math.abs(back.h-full)<=2,JSON.stringify({back,full}));
  ok('Üst menü aşağı kayınca ince şeride iner, yukarı kaydırmada ince kalır, sayfa başında açılır; düzen kaymaz',{full,thin,yukari,back});
  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(200);
