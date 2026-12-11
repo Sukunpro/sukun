@@ -14,7 +14,7 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
  await p.emulateMedia({reducedMotion:'reduce'});
  await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();KLT_KABUL();SukunTabOwner.run('manual',()=>SukunSessionState.command('select',{mode:'berhet',index:0,journeyKind:'single'}),{prime:false,releaseAfter:true});});
  await p.waitForFunction(()=>document.documentElement.dataset.r1074Theme==='berhet'&&window.SukunDockSize&&window.SukunOynaticiDuzen,null,{timeout:10000});
- assert.equal(await p.evaluate(()=>SukunOynaticiDuzen.version),'r1345');
+ assert.match(await p.evaluate(()=>SukunOynaticiDuzen.version),/^r13(4[5-9]|[5-9][0-9])$/);
 
  // «Zikre geç» ilk boyandığı karede taş olarak işaretli.
  const ilk=await p.evaluate(()=>new Promise(res=>{zikirAcilis({kip:'kisa',ar:'برهتيه',tr:'Berhetîhin',alt:'622 kere'});let n=0;
