@@ -23,7 +23,11 @@
     n.lang = u.lang || '';
     try { const want = u.voice; if (want) { const v = original.getVoices().find(x => x === want || (x.name === want.name && x.lang === want.lang)); if (v) n.voice = v; } } catch (_) {}
     n.rate = +u.rate || 1; n.pitch = +u.pitch || 1; n.volume = u.volume == null ? 1 : +u.volume;
-    for (const t of ['start', 'end', 'error', 'pause', 'resume', 'boundary']) n.addEventListener(t, e => fire(u, t, {error: e.error, charIndex: e.charIndex || 0}));
+    for (const t of ['start', 'end', 'error', 'pause', 'resume', 'boundary']) n.addEventListener(t, e => {
+      const go = () => fire(u, t, {error: e.error, charIndex: e.charIndex || 0});
+      // r1344: telefonun yerine WebView'in kendi sesi konuşuyorsa da bitiş zinciri kilitte beklemez.
+      if (t === 'end' || t === 'error') { lastSpeech = Date.now(); relay(go); awakeCheck(); } else go();
+    });
     return n;
   }
 
@@ -76,6 +80,41 @@
     }
   }
 
+  /* r1344 · Arka planda uyanık kalma. r1343 tek başına yetmedi: Android, gizli sayfaya kısa bir
+     işlem payı tanıyıp sonra sayfayı topyekûn bekletiyor (telefonda «6 bent okudu, durdu; ekrana
+     dönünce 4 bent daha»). Chromium ses çalan sayfayı arka planda kısmaz. Telefonun sesiyle okuma
+     sürerken ve sayfa gizliyken, duyulamayacak kadar alçak (≈ −58 dBFS) ve kulağın duyamayacağı kadar
+     pes (24 Hz) bir ton çalınır; sayfa «ses çalıyor» sayılır ve okuyucunun zamanlayıcıları kısılmaz.
+     Ekran açılınca ya da okuma 8 sn boyunca sustuğunda ton kendiliğinden kapanır. */
+  const AWAKE_IDLE_MS = 8000, AWAKE_HZ = 24, AWAKE_GAIN = 0.00125;
+  let awakeCtx = null, awakeOsc = null, awakeGain = null, awakeTimer = 0, lastSpeech = 0, awakeStarts = 0;
+  const speechBusy = () => !paused && (!!active || queue.length > 0 || (lastSpeech > 0 && Date.now() - lastSpeech < AWAKE_IDLE_MS));
+  function awakeStop() {
+    if (awakeTimer) { pageClearTimeout.call(window, awakeTimer); awakeTimer = 0; }
+    const o = awakeOsc, g = awakeGain; awakeOsc = null; awakeGain = null;
+    try { o && o.stop(); } catch (_) {}
+    try { o && o.disconnect(); g && g.disconnect(); } catch (_) {}
+    try { awakeCtx && awakeCtx.state === 'running' && awakeCtx.suspend(); } catch (_) {}
+  }
+  function awakeCheck() {
+    const need = hiddenNow() && speechBusy();
+    if (!need) { if (awakeOsc) awakeStop(); return; }
+    if (!awakeOsc) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!awakeCtx || awakeCtx.state === 'closed') awakeCtx = new AC();
+        const o = awakeCtx.createOscillator(), g = awakeCtx.createGain();
+        o.type = 'sine'; o.frequency.value = AWAKE_HZ; g.gain.value = AWAKE_GAIN;
+        o.connect(g); g.connect(awakeCtx.destination); o.start();
+        awakeOsc = o; awakeGain = g; awakeStarts++;
+      } catch (_) { awakeStop(); return; }
+    }
+    try { if (awakeCtx.state !== 'running') awakeCtx.resume().catch(() => {}); } catch (_) {}
+    if (!awakeTimer) awakeTimer = pageSetTimeout.call(window, () => { awakeTimer = 0; awakeCheck(); }, 2000);
+  }
+  try { document.addEventListener('visibilitychange', awakeCheck); } catch (_) {}
+
   function send(type, fields = {}) {
     if (!port) return false;
     try { port.postMessage(JSON.stringify({type, ...fields})); return true; } catch (_) { return false; }
@@ -105,12 +144,12 @@
     }
     if (!active || m.id !== active.id) return;
     const u = active.u;
-    if (m.type === 'start') { active.started = true; fire(u, 'start'); return; }
-    if (m.type === 'end') { active = null; relay(() => fire(u, 'end')); next(); return; }
+    if (m.type === 'start') { active.started = true; lastSpeech = Date.now(); fire(u, 'start'); awakeCheck(); return; }
+    if (m.type === 'end') { active = null; lastSpeech = Date.now(); relay(() => fire(u, 'end')); next(); awakeCheck(); return; }
     if (m.type === 'error') {
       // A pause stops the engine; the paused utterance is spoken again on resume.
       if (paused && m.error === 'interrupted') return;
-      active = null; relay(() => fire(u, 'error', {error: m.error || 'synthesis-failed'})); next();
+      active = null; lastSpeech = Date.now(); relay(() => fire(u, 'error', {error: m.error || 'synthesis-failed'})); next(); awakeCheck();
     }
   }
 
@@ -123,14 +162,14 @@
       if (!u) return;
       if (!useNative()) {
         if (!original || typeof Native !== 'function') return setTimeout(() => fire(u, 'error', {error: 'synthesis-unavailable'}), 0);
-        return original.speak(u instanceof Native ? u : toWebView(u));
+        lastSpeech = Date.now(); const r = original.speak(u instanceof Native ? u : toWebView(u)); awakeCheck(); return r;
       }
-      queue.push(u); next();
+      lastSpeech = Date.now(); queue.push(u); next(); awakeCheck();
     },
     cancel() {
       const a = active, q = queue;
       active = null; queue = []; paused = false;
-      send('cancel');
+      send('cancel'); lastSpeech = 0; awakeStop();
       if (a) fire(a.u, 'error', {error: 'canceled'});
       for (const u of q) fire(u, 'error', {error: 'canceled'});
       try { original?.cancel(); } catch (_) {}
@@ -140,11 +179,12 @@
       if (paused) return;
       paused = true;
       if (active) { queue.unshift(active.u); active = null; send('cancel'); }
+      awakeCheck();
     },
     resume() {
       if (!useNative()) { try { original?.resume(); } catch (_) {} return; }
       if (!paused) return;
-      paused = false; next();
+      paused = false; lastSpeech = Date.now(); next(); awakeCheck();
     },
     get speaking() { return useNative() ? !!active : !!original?.speaking; },
     get pending() { return useNative() ? queue.length > 0 : !!original?.pending; },
@@ -167,8 +207,8 @@
     send('voices');
   });
   Object.defineProperty(window, 'SukunPhoneSpeech', {value: Object.freeze({
-    version: 'r1343',
-    snapshot: () => ({connected: !!port, ready, voices: list.map(v => ({name: v.name, lang: v.lang, engine: v.engine})), speaking: !!active, queued: queue.length, paused, hiddenRelays}),
+    version: 'r1344',
+    snapshot: () => ({connected: !!port, ready, voices: list.map(v => ({name: v.name, lang: v.lang, engine: v.engine})), speaking: !!active, queued: queue.length, paused, hiddenRelays, awake: !!awakeOsc, awakeStarts, awakeHz: AWAKE_HZ, awakeGain: AWAKE_GAIN}),
     refresh: () => send('voices')
   })});
 })();
