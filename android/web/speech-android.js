@@ -39,6 +39,43 @@
     // Page-built utterances keep onend/onerror as plain properties; a WebView utterance runs them itself.
     if (!(typeof Native === 'function' && u instanceof Native)) try { u['on' + type]?.(e); } catch (_) {}
   }
+  /* r1343 · Kilit ekranında okuma zinciri. Ekran kilitliyken (sayfa gizli) WebView sayfanın
+     zamanlayıcılarını kısar: bir cümle bitince okuyucunun «300 ms sonra sıradakini oku»
+     zamanlayıcısı dakikalarca bekleyebiliyor, okuma ekran açılınca sürüyordu. Telefonun sesi
+     bitti/hata haberini verdiği anda, sayfa gizliyse, okuyucunun bu olay içinde kurduğu kısa
+     bekleme (≤ 2 sn) zamanlayıcıya bırakılmadan hemen ardından çalıştırılır. Yalnız bu olayın
+     içinde ve ardındaki ilk iş bitene kadar geçerlidir; kendini sürekli yeniden kuran bir döngü
+     kilitlemesin diye en fazla 12 kez. Ekran açıkken hiçbir şey değişmez. */
+  const SHORT_MS = 2000, MAX_IMMEDIATE = 12;
+  const pageSetTimeout = window.setTimeout, pageClearTimeout = window.clearTimeout;
+  const immediate = new Map(); let immediateSeq = 0, bridgeOpen = false, hiddenRelays = 0;
+  function hiddenNow() { try { return document.visibilityState === 'hidden' || document.hidden === true; } catch (_) { return false; } }
+  function relay(run) {
+    if (bridgeOpen || !hiddenNow()) { run(); return; }
+    bridgeOpen = true; hiddenRelays++;
+    let left = MAX_IMMEDIATE;
+    const shortTimer = function (fn, ms, ...args) {
+      if (typeof fn !== 'function' || !(+ms <= SHORT_MS) || left <= 0) return pageSetTimeout.call(window, fn, ms, ...args);
+      left--;
+      const id = -(++immediateSeq);
+      immediate.set(id, true);
+      Promise.resolve().then(() => { if (!immediate.delete(id)) return; try { fn(...args); } catch (e) { try { console.error(e); } catch (_) {} } });
+      return id;
+    };
+    const clear = function (id) { if (immediate.delete(id)) return; return pageClearTimeout.call(window, id); };
+    window.setTimeout = shortTimer; window.clearTimeout = clear;
+    const close = () => {
+      if (window.setTimeout === shortTimer) window.setTimeout = pageSetTimeout;
+      if (window.clearTimeout === clear) window.clearTimeout = pageClearTimeout;
+      bridgeOpen = false;
+    };
+    try { run(); } finally {
+      // Bu olayın sözleri (microtask) bitince bir sonraki işte eski zamanlayıcılar geri gelir.
+      try { const mc = new MessageChannel(); mc.port1.onmessage = () => { close(); mc.port1.close(); }; mc.port2.postMessage(0); }
+      catch (_) { Promise.resolve().then(close); }
+    }
+  }
+
   function send(type, fields = {}) {
     if (!port) return false;
     try { port.postMessage(JSON.stringify({type, ...fields})); return true; } catch (_) { return false; }
@@ -69,11 +106,11 @@
     if (!active || m.id !== active.id) return;
     const u = active.u;
     if (m.type === 'start') { active.started = true; fire(u, 'start'); return; }
-    if (m.type === 'end') { active = null; fire(u, 'end'); next(); return; }
+    if (m.type === 'end') { active = null; relay(() => fire(u, 'end')); next(); return; }
     if (m.type === 'error') {
       // A pause stops the engine; the paused utterance is spoken again on resume.
       if (paused && m.error === 'interrupted') return;
-      active = null; fire(u, 'error', {error: m.error || 'synthesis-failed'}); next();
+      active = null; relay(() => fire(u, 'error', {error: m.error || 'synthesis-failed'})); next();
     }
   }
 
@@ -130,8 +167,8 @@
     send('voices');
   });
   Object.defineProperty(window, 'SukunPhoneSpeech', {value: Object.freeze({
-    version: 'r1303',
-    snapshot: () => ({connected: !!port, ready, voices: list.map(v => ({name: v.name, lang: v.lang, engine: v.engine})), speaking: !!active, queued: queue.length, paused}),
+    version: 'r1343',
+    snapshot: () => ({connected: !!port, ready, voices: list.map(v => ({name: v.name, lang: v.lang, engine: v.engine})), speaking: !!active, queued: queue.length, paused, hiddenRelays}),
     refresh: () => send('voices')
   })});
 })();
