@@ -6830,7 +6830,7 @@ const mo=new MutationObserver(records=>{
     const host=(m.target.nodeType===1?m.target:m.target.parentElement)?.closest?.('['+MARK+']');
     if(host)queue(host);
   }
-  if(eklenen.length&&eklenen.length<=60)try{hemen(eklenen)}catch(_){}
+  if(eklenen.length&&eklenen.length<=400)try{hemen(eklenen)}catch(_){}
   if(added&&!scanTimer)scanTimer=setTimeout(scan,250);
 });
 function start(){

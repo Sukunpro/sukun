@@ -17,8 +17,9 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
  assert.match(await p.evaluate(()=>SukunOynaticiDuzen.version),/^r13(4[5-9]|[5-9][0-9])$/);
 
  // «Zikre geç» ilk boyandığı karede taş olarak işaretli.
- const ilk=await p.evaluate(()=>new Promise(res=>{zikirAcilis({kip:'kisa',ar:'برهتيه',tr:'Berhetîhin',alt:'622 kere'});let n=0;
-  const tick=()=>{const b=document.querySelector('#zaKat .zaAtla');if(b&&b.getClientRects().length)return res({isaretli:b.hasAttribute('data-r1288-jewel'),kare:n});if(++n<60)requestAnimationFrame(tick);else res(null)};requestAnimationFrame(tick)}));
+ await p.evaluate(()=>{window.ZA_KAPALI_SET?.(false);try{zaKapat(false)}catch(_){}document.querySelectorAll('#zaKat').forEach(e=>e.remove())});await p.waitForTimeout(150);
+ const ilk=await p.evaluate(()=>new Promise(res=>{document.querySelectorAll('#zaKat').forEach(e=>e.remove());zikirAcilis({kip:'kisa',ar:'برهتيه',tr:'Berhetîhin',alt:'622 kere'});const k=document.getElementById('zaKat');if(!k)return res({yok:true});let n=0;
+  const tick=()=>{const b=k.querySelector('.zaAtla');if(b&&b.getClientRects().length)return res({isaretli:b.hasAttribute('data-r1288-jewel'),kare:n});if(++n<60)requestAnimationFrame(tick);else res(null)};requestAnimationFrame(tick)}));
  assert.ok(ilk&&ilk.isaretli,'Zikre geç ilk karede işaretsiz: '+JSON.stringify(ilk));ok('«Zikre geç» ilk karede taş çerçeveli',ilk);
  await p.evaluate(()=>{document.querySelector('#zaKat .zaAtla')?.click();window.ZA_KAPALI_SET?.(true)});await p.waitForTimeout(400);
 
