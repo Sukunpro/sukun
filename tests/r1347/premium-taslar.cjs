@@ -54,7 +54,7 @@ const caps=w=>{const t=w.split(' ');return [t[1]??t[0],t[3]??t[1]??t[0]].map(par
  assert.equal(new Set(D.wide).size,1,'geniş sıra eşit değil '+D.wide);assert.ok(D.scroll[0]<=D.scroll[1]+1,'Max kaydırma '+D.scroll);
  ok('Oynatıcı: kutucuklar işlemeli uçlu, küçük düğmeler ve logo ana menü çerçeveli, sıralar eşit, kaydırmasız',D);
  // Bildirim süzgeçleri
- await p.evaluate(()=>document.querySelector('#r588DockShell .r588Alert')?.click());await p.waitForTimeout(1000);
+ await p.evaluate(()=>document.querySelector('#r588DockShell .r588Alert')?.click());await p.waitForFunction(()=>{const b=[...document.querySelectorAll('#r554AlertDrawer .r554Filter')].filter(x=>!x.hidden&&x.getClientRects().length);return b.length>=3&&b.every(x=>x.style.getPropertyValue('border-image-width'))},null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(300);
  const F=await p.evaluate(()=>[...document.querySelectorAll('#r554AlertDrawer .r554Filter')].filter(b=>!b.hidden&&b.getClientRects().length).map(b=>({w:getComputedStyle(b).borderImageWidth,mark:getComputedStyle(b.querySelector('.r554FilterMark')).display})));
  assert.ok(F.length>=3);assert.ok(F.every(x=>x.mark==='none'));const cw=F.map(x=>caps(x.w));assert.ok(cw.every(([a,b])=>a===b&&a>=14),'süzgeç uçları '+JSON.stringify(F));assert.equal(new Set(cw.map(x=>x[0])).size,1);
  ok('Bildirim süzgeç taşları tam, simetrik ve eşit uçlu',F);

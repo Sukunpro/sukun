@@ -6796,7 +6796,7 @@ function textBox(el,cs,R0){
   }
   return isFinite(l)?{l,r}:null;
 }
-function inceRenk(el){const mm=/\/r1133\/gem-([a-z-]+)\.webp/.exec(asil.get(el)||'');return mm&&INCE_RENK[mm[1]]||''}
+function inceRenk(el){/* Oynatıcının geniş düğmeleri (Önceki, Sonraki, Ambiyans, Detaylar, Ses neden durdu?) hep işlemeli uçlu kalır; sıra karışmaz. */if(el.closest('#r659DockBody')&&el.getBoundingClientRect().width>=80)return '';const mm=/\/r1133\/gem-([a-z-]+)\.webp/.exec(asil.get(el)||'');return mm&&INCE_RENK[mm[1]]||''}
 function inceYap(el,renk){const src="url('./assets/berhetiyye-premium/r1287/tab-"+renk+".webp')";if(ince.get(el)===src)return;ince.set(el,src);el.style.setProperty('border-image-source',src,'important');el.style.setProperty('border-image-slice','12% 11% fill','important');el.setAttribute(INCE,renk)}
 function run(){
   frame=0;runs++;

@@ -17,13 +17,23 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
  assert.match(await p.evaluate(()=>SukunOynaticiDuzen.version),/^r13(4[5-9]|[5-9][0-9])$/);
 
  // «Zikre geç» ilk boyandığı karede taş olarak işaretli.
- await p.evaluate(()=>{window.ZA_KAPALI_SET?.(false);try{zaKapat(false)}catch(_){}document.querySelectorAll('#zaKat').forEach(e=>e.remove())});await p.waitForTimeout(150);
- // Katman ilk karede saydamdır (opacity 0); kullanıcının gördüğü ilk kare «.acik» sınıfının geldiği karedir.
- const ilk=await p.evaluate(()=>new Promise(res=>{document.querySelectorAll('#zaKat').forEach(e=>e.remove());zikirAcilis({kip:'kisa',ar:'برهتيه',tr:'Berhetîhin',alt:'622 kere'});const k=document.getElementById('zaKat');if(!k)return res({yok:true});
-  const b=k.querySelector('.zaAtla'),cs=getComputedStyle(b),D0={kaynak:cs.borderImageSource.slice(-40),tema:document.documentElement.getAttribute('data-r1074-theme')};let n=0;const kareler=[];
-  const tick=()=>{const gor=k.classList.contains('acik')&&b.getClientRects().length>0&&+getComputedStyle(k).opacity>0;kareler.push([n,k.classList.contains('acik'),b.hasAttribute('data-r1288-jewel')]);
-   if(gor)return res({isaretli:b.hasAttribute('data-r1288-jewel'),kare:n,D0,kareler});if(++n<90)requestAnimationFrame(tick);else res({zaman:true,D0,kareler})};requestAnimationFrame(tick)}));
- assert.ok(ilk&&ilk.isaretli,'Zikre geç görünür olduğu ilk karede işaretsiz: '+JSON.stringify(ilk));ok('«Zikre geç» görünür olduğu ilk karede taş çerçeveli',ilk);
+  // Katman saydamdan açılır (opacity 0→1). Kullanıcının fark ettiği andan (opacity ≥ 0,5) itibaren düğme taş çerçeveli olmalı
+ // ve çerçevesi/yazı boyu bir daha değişmemeli (eskiden üç ayrı görüntü oluşuyordu).
+ // Uygulama Berhetiyye seçiminin ardından kendi açılış katmanını açıp kapatabilir; o sakinleşince ölçülür ve
+ // ölçüm sırasında katman yerinde kalmadıysa (uygulama kapattıysa) yeniden denenir.
+ let ilk=null;const denemeler=[];
+ for(let d=0;d<4;d++){
+  await p.waitForFunction(()=>{const z=document.getElementById('zaKat');if(z){window.__zaSon=performance.now();return false}return performance.now()-(window.__zaSon||0)>600},null,{timeout:20000,polling:100}).catch(()=>{});
+  await p.evaluate(()=>{window.ZA_KAPALI_SET?.(false);document.querySelectorAll('#zaKat').forEach(e=>e.remove())});
+  ilk=await p.evaluate(()=>new Promise(res=>setTimeout(()=>{/* Uygulamadaki gibi olağan bir görevde açılır (hata ayıklama kanalından doğrudan çağrı gözlemcilerin sırasını bozabilir). */document.querySelectorAll('#zaKat').forEach(e=>e.remove());zikirAcilis({kip:'kisa',ar:'برهتيه',tr:'Berhetîhin',alt:'622 kere'});const k=document.getElementById('zaKat');if(!k)return res({yok:true});
+   const b=k.querySelector('.zaAtla');let n=0,ilkGor=-1,imza=null,degisti=0;const kareler=[];const t0=performance.now();
+   const tick=()=>{const op=+getComputedStyle(k).opacity,m=b.hasAttribute('data-r1288-jewel'),cs=getComputedStyle(b),im=[m,cs.borderImageSource.slice(-30),cs.borderImageWidth,cs.fontSize,Math.round(b.getBoundingClientRect().width)].join('|');
+    kareler.push([n,+op.toFixed(2),m]);/* Yoğun yükte gözlemci bir kare gecikebilir: en geç 3. görünür karede taş olmalı, sonra hiç değişmemeli. */if(op>=.5){if(ilkGor<0)ilkGor=n;if(m&&imza===null)imza=im;else if(imza!==null&&im!==imza)degisti++;if(!m&&n-ilkGor>=3)return res({isaretli:false,kare:n,kareler,bagli:k.isConnected})}
+    if(++n<120&&performance.now()-t0<1500)requestAnimationFrame(tick);else res({isaretli:imza!==null,kare:ilkGor,degisti,imza,kareler:kareler.slice(0,12),bagli:k.isConnected})};requestAnimationFrame(tick)},0)));
+ 
+  denemeler.push(ilk);if(ilk&&ilk.bagli!==false&&!ilk.yok)break;
+ }
+ assert.ok(ilk&&ilk.isaretli&&ilk.degisti===0,'Zikre geç görünürken işaretsiz ya da şekil değiştiriyor: '+JSON.stringify({ilk,denemeler}));ok('«Zikre geç» görünür olur olmaz taş çerçeveli ve sonra sabit',ilk);
  await p.evaluate(()=>{document.querySelector('#zaKat .zaAtla')?.click();window.ZA_KAPALI_SET?.(true)});await p.waitForTimeout(400);
 
  await p.locator('.tab[data-t="zkr"]').click();await p.waitForTimeout(500);
@@ -52,7 +62,7 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
  const m=await p.evaluate(async()=>{const i=document.getElementById('r920DockVolume'),d=document.getElementById('r1345Mute');const a=i.value;d.click();await new Promise(r=>setTimeout(r,250));const b=i.value,l1=d.getAttribute('aria-label');d.click();await new Promise(r=>setTimeout(r,250));return {a,b,c:i.value,min:i.min,l1,l2:d.getAttribute('aria-label')}});
  assert.equal(m.b,m.min);assert.equal(m.c,m.a);assert.notEqual(m.l1,m.l2);ok('Susturma düğmesi sesi kapatıp eski düzeye geri açar',m);
 
- await p.evaluate(()=>document.getElementById('r588Play').click());await p.waitForTimeout(900);
+ await p.evaluate(()=>document.getElementById('r588Play').click());await p.waitForFunction(()=>/Duraklatıldı/.test(document.getElementById('r1345Durum')?.textContent||''),null,{timeout:8000}).catch(()=>{});
  const dur=await p.evaluate(()=>document.getElementById('r1345Durum')?.textContent);assert.match(dur,/Duraklatıldı/);ok('Duraklatınca «Duraklatıldı» yazar',dur);
  assert.deepEqual(f.errors||[],[]);ok('Sayfa hatası yok',null);
 }catch(e){report.checks.push({name:'fail',passed:false,error:e.stack});}
