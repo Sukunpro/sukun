@@ -13,7 +13,7 @@ const olc=p=>p.evaluate(()=>{const R=e=>{const r=e.getBoundingClientRect();retur
  const tools=[...document.querySelectorAll('#r920DockTools>button')].filter(e=>e.getClientRects().length);const src=s=>getComputedStyle(s).borderImageSource;
  return {alt:sh.hasAttribute('data-r1345-alt'),title:ti.textContent,kesik:ti.scrollWidth>ti.clientWidth+1,q:R(document.getElementById('r1263StopReasonButton')),grip:R(document.querySelector('#r633DockGrip>span')),main:R(document.querySelector('#r659DockBody>.r588Main')),
   tools:tools.map(R),freq:[...document.querySelectorAll('#r659DockBody .r588Stats>span')].filter(e=>e.getClientRects().length).map(R),scroll:[b.scrollHeight,b.clientHeight],
-  stat:[...document.querySelectorAll('#r659DockBody .r588Stats>span')].filter(e=>e.getClientRects().length).map(src),meta:[...document.querySelectorAll('#r659DockBody .r588Meta>span')].filter(e=>e.getClientRects().length).map(src),
+  stat:[...document.querySelectorAll('#r659DockBody .r588Stats>span')].filter(e=>e.getClientRects().length).map(e=>(e.classList.contains('core')?'core:':'')+src(e)),meta:[...document.querySelectorAll('#r659DockBody .r588Meta>span')].filter(e=>e.getClientRects().length).map(src),
   uyari:[...document.querySelectorAll('#r588DockShell .r588Alert')].map(src)}});
 (async()=>{try{
  f=await fixture(root,{width:360,height:780,hasTouch:true,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0'}});const p=f.page;
@@ -42,14 +42,15 @@ const olc=p=>p.evaluate(()=>{const R=e=>{const r=e.getBoundingClientRect();retur
    ok('Göstergeler topaz, bilgi kutucukları erguvan; bildirimler kendi renginde',{stat:m.stat.map(s=>s.slice(-30)),meta:m.meta.map(s=>s.slice(-30))});
   }
  }
- const img=await p.evaluate(()=>new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r(null);i.src='./assets/berhetiyye-premium/gem-erguvan-r1346.webp'}));
- assert.deepEqual(img,[1254,1254]);ok('Erguvan taş görseli yükleniyor',img);
+ for(const ad of ['erguvan','akuamarin']){const img=await p.evaluate(a=>new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r(null);i.src='./assets/berhetiyye-premium/gem-'+a+'-r1346.webp'}),ad);
+ assert.deepEqual(img,[1254,1254]);ok(ad+' taş görseli yükleniyor',img);}
  // Zikirde araç satırı dolu: Ses neden durdu üstte kalır.
  await p.locator('.tab[data-t="zkr"]').click();await p.waitForTimeout(400);
  await p.evaluate(()=>{window.ZA_KAPALI_SET?.(true);document.getElementById('r920Play')?.click()});
  await p.waitForFunction(()=>/Berhet/.test(document.getElementById('r588Title')?.textContent||''),null,{timeout:15000});
  for(const mode of ['midi','max']){await p.evaluate(v=>SukunDockSize.set(v,true),mode);await p.waitForTimeout(900);const m=await olc(p);
   assert.equal(m.alt,false,mode+' zikirde alt yerleşim olmamalı');assert.ok(Math.abs(m.q.t-m.grip.t)<=3,mode+' zikirde Ses neden durdu üstte değil');
+  if(mode==='max'){const core=m.stat.filter(s=>s.startsWith('core:')),diger=m.stat.filter(s=>!s.startsWith('core:'));assert.equal(core.length,3);assert.ok(core.every(s=>/gem-akuamarin-r1346/.test(s)),'Üst sayaç sırası açık mavi değil '+core);assert.ok(diger.length>=1&&diger.every(s=>/gem-topaz/.test(s)),'Alt sıra topaz değil '+diger);ok('Zikir Max: üst sayaç sırası akuamarin, alt sıra topaz',{core:core.length,diger:diger.length})}
   assert.ok(m.scroll[0]<=m.scroll[1]+1);ok(mode+' zikir: «Ses neden durdu?» üst sırada, yerleşim r1345 gibi',{q:m.q,grip:m.grip});}
  assert.deepEqual(f.errors||[],[]);ok('Sayfa hatası yok',null);
 }catch(e){report.checks.push({name:'fail',passed:false,error:e.stack});}
