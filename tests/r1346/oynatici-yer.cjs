@@ -31,7 +31,7 @@ const olc=p=>p.evaluate(()=>{const R=e=>{const r=e.getBoundingClientRect();retur
   assert.equal(m.alt,true,mode+' alt yerleşim yok');assert.equal(m.kesik,false,mode+' ad kesik: '+m.title);
   assert.ok(m.main.r>=m.q.r-3,mode+' ad iki sütuna yayılmadı');
   const a=m.tools[0];assert.ok(Math.abs(m.q.t-a.t)<=2,mode+' Ses neden durdu araç satırında değil '+JSON.stringify([m.q,a]));
-  assert.ok(m.q.l>a.r,mode+' Ses neden durdu Ambiyans\'ın sağında değil');assert.ok(m.q.r<=m.main.r+3);
+  assert.ok(m.q.l>a.r,mode+' Ses neden durdu Ambiyans\'ın sağında değil');assert.ok(m.q.b-m.q.t>=44,mode+' Ses neden durdu 44 pikselden alçak');assert.ok(m.q.r<=m.main.r+3);
   assert.ok(m.scroll[0]<=m.scroll[1]+1,mode+' kaydırma istiyor '+m.scroll);
   ok(mode+': ad kesilmeden tam, «Ses neden durdu?» Ambiyans satırının sağında',{title:m.title,q:m.q,amb:a,scroll:m.scroll});
   if(mode==='max'){
