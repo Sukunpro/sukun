@@ -4413,6 +4413,8 @@ html[data-r1074-theme="berhet"] body .r554NotifyFilters:not(#q1):not(#q2):not(#q
 html[data-r1074-theme="berhet"] body .r554NotifyFilters:not(#q1):not(#q2):not(#q3):not(#q4)>.r554Filter>.r554FilterMark{display:none!important}
 html[data-r1074-theme="berhet"] body .r554NotifyFilters:not(#q1):not(#q2):not(#q3):not(#q4)>.r554Filter>span{font-size:11.5px!important;font-weight:700!important;white-space:nowrap!important;margin:0!important;position:static!important}
 html[data-r1074-theme="berhet"] body .r554NotifyFilters:not(#q1):not(#q2):not(#q3):not(#q4)>.r554Filter>b{position:static!important;font-size:11px!important;line-height:1!important;margin:0!important;padding:0!important;min-width:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--r554-tone,#f3d79a)!important}
+/* r1347: Kumandadaki uyku zamanlayıcısı (seçim kutusu) ana menü çerçevesinde; işlemeli uçlar ona sığmıyor. */
+html[data-r1074-theme="berhet"] body #dockTimer #sleepTimer:not(#q1):not(#q2):not(#q3):not(#q4){border-image-source:url('./assets/berhetiyye-premium/r1287/tab-sapphire.webp')!important;border-image-slice:12% 11% fill!important;border-image-width:7px 14px!important;border-image-outset:0!important;border-image-repeat:stretch!important}
 /* r1347: Berhetiyye oynatıcısında tüm taşlar premium: geniş kutucuklar Önceki/Sonraki'nin işlemeli uçlu çerçevesini (r1133), küçük düğmeler ve logo ana menünün köşe işlemeli çerçevesini (r1287) alır. */
 html[data-r1074-theme="berhet"] body:is(.r588-mode-midi,.r588-mode-max) #r588DockShell #r659DockBody .r588Stats:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5)>span{border-image-source:url('./assets/berhetiyye-premium/r1133/gem-topaz.webp')!important;border-image-slice:29.006% 24.862% fill!important;border-image-width:29% 17px!important;border-image-outset:0!important;border-image-repeat:stretch!important;padding-left:13px!important;padding-right:13px!important}
 html[data-r1074-theme="berhet"] body:is(.r588-mode-midi,.r588-mode-max) #r588DockShell #r659DockBody .r588Stats:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5)>span.r588Stat.core{border-image-source:url('./assets/berhetiyye-premium/r1133/gem-akuamarin-r1347.webp')!important}
@@ -6689,7 +6691,7 @@ const MIN=4,GAP=3,MINF=10.5,MARK='data-r1288-jewel';
 const pen=D.createElement('canvas').getContext('2d');
 const queued=new Set(),last=new WeakMap(),natural=new WeakMap(),wrote=new WeakMap(),natFont=new WeakMap(),wroteFont=new WeakMap();
 // r1347: Önceki/Sonraki'nin işlemeli uçlarına sığmayan dar taşlar aynı renkte ana menü çerçevesini (r1287) alır; uçları ezik, kırık görünmez.
-const asil=new WeakMap(),ince=new WeakMap(),INCE='data-r1347-ince',INCE_MIN=14;
+const asil=new WeakMap(),ince=new WeakMap(),yayilan=new WeakSet(),INCE='data-r1347-ince',INCE_MIN=14;
 const INCE_RENK={sapphire:'sapphire',emerald:'emerald',ruby:'ruby',topaz:'topaz',amethyst:'amethyst',diamond:'diamond','black-diamond':'diamond',citrine:'topaz'};let frame=0,scanTimer=0,runs=0,fitted=0;
 const on=()=>R.getAttribute('data-r1074-theme')==='berhet';
 // ResizeObserver gizli→görünür geçişini (0→gerçek boyut) ve her boyut değişimini bildirir.
@@ -6757,7 +6759,7 @@ function scan(){
   }
 }
 function reset(){
-  for(const el of D.querySelectorAll('['+MARK+']')){el.removeAttribute(MARK);el.removeAttribute(INCE);if(ince.has(el)){ince.delete(el);el.style.removeProperty('border-image-source');el.style.removeProperty('border-image-slice')}el.removeAttribute(IKON);el.removeAttribute(DUZ);el.removeAttribute('data-r1342-ik');natural.delete(el);wrote.delete(el);if(wroteFont.get(el))el.style.removeProperty('font-size');natFont.delete(el);wroteFont.delete(el);el.style.removeProperty('border-image-width');ro&&ro.unobserve(el)}
+  for(const el of D.querySelectorAll('['+MARK+']')){el.removeAttribute(MARK);el.removeAttribute(INCE);yayilan.delete(el);if(ince.has(el)){ince.delete(el);el.style.removeProperty('border-image-source');el.style.removeProperty('border-image-slice')}el.removeAttribute(IKON);el.removeAttribute(DUZ);el.removeAttribute('data-r1342-ik');natural.delete(el);wrote.delete(el);if(wroteFont.get(el))el.style.removeProperty('font-size');natFont.delete(el);wroteFont.delete(el);el.style.removeProperty('border-image-width');ro&&ro.unobserve(el)}
 }
 function queue(el){if(!on()||!el.isConnected)return;queued.add(el);if(!frame)frame=requestAnimationFrame(run)}
 function evalLen(t,w,b){
@@ -6796,7 +6798,7 @@ function textBox(el,cs,R0){
   }
   return isFinite(l)?{l,r}:null;
 }
-function inceRenk(el){/* Oynatıcının geniş düğmeleri (Önceki, Sonraki, Ambiyans, Detaylar, Ses neden durdu?) hep işlemeli uçlu kalır; sıra karışmaz. */if(el.closest('#r659DockBody')&&el.getBoundingClientRect().width>=80)return '';const mm=/\/r1133\/gem-([a-z-]+)\.webp/.exec(asil.get(el)||'');return mm&&INCE_RENK[mm[1]]||''}
+function inceRenk(el){/* Seçim kutuları kendi ortalama betiğine (r1299/r1309) aittir; çerçeveleri değişmez. */if(el.tagName==='SELECT'||el.tagName==='SUMMARY')return '';/* Oynatıcının geniş düğmeleri (Önceki, Sonraki, Ambiyans, Detaylar, Ses neden durdu?) hep işlemeli uçlu kalır; sıra karışmaz. */if(el.closest('#r659DockBody')&&el.getBoundingClientRect().width>=80)return '';const mm=/\/r1133\/gem-([a-z-]+)\.webp/.exec(asil.get(el)||'');return mm&&INCE_RENK[mm[1]]||''}
 function inceYap(el,renk){const src="url('./assets/berhetiyye-premium/r1287/tab-"+renk+".webp')";if(ince.get(el)===src)return;ince.set(el,src);el.style.setProperty('border-image-source',src,'important');el.style.setProperty('border-image-slice','12% 11% fill','important');el.setAttribute(INCE,renk)}
 function run(){
   frame=0;runs++;
@@ -6836,7 +6838,8 @@ function run(){
     // r1347: dar taş → ana menü çerçevesi (aynı renk), uçlar simetrik ve yüksekliğe orantılı.
     {if(!ince.has(el))asil.set(el,cs.borderImageSource);const renk=inceRenk(el);
      if(renk&&Math.min(nl,nr)<INCE_MIN&&Math.min(roomL,roomR)>=6){const t=Math.round(Math.min(9,Math.max(5,R0.height*.14))),e0=Math.min(18,Math.round(t*2.4)),room=Math.min(roomL,roomR),e=Math.max(6,Math.min(e0,room));
-      inceYap(el,renk);const wi=t+'px '+e+'px';last.set(el,{...last.get(el),nl,nr,endL,endR,roomL,roomR,ince:true,it:t,ie:e});if(wi!==(wrote.get(el)||''))plan.push([el,wi]);break}
+      yayilan.delete(el);inceYap(el,renk);const wi=t+'px '+e+'px';last.set(el,{...last.get(el),nl,nr,endL,endR,roomL,roomR,ince:true,it:t,ie:e});if(wi!==(wrote.get(el)||''))plan.push([el,wi]);break}
+     if(ince.has(el)&&yayilan.has(el)){last.set(el,{...last.get(el),nl,nr,endL,endR,roomL,roomR});break}
      if(ince.has(el)){ince.delete(el);el.style.removeProperty('border-image-source');el.style.removeProperty('border-image-slice');el.removeAttribute(INCE)}}
     const want=nl<endL-.5||nr<endR-.5?top+' '+nr+'px '+bottom+' '+nl+'px':'';
     if(want)fitted++;
@@ -6851,11 +6854,17 @@ function run(){
     for(const g of grp.values()){if(g.length<2)continue;const m=Math.min(...g.map(x=>Math.min(last.get(x).nl,last.get(x).nr)));const r0=last.get(g[0]);
      for(const x of g){const r=last.get(x),nat=natural.get(x)||'';const toks=nat.match(/(?:min|max)\([^)]*\)|\S+/g)||[];const top=toks[0]||'29%',bottom=toks[2]??top;
       const v=m<Math.min(r.endL,r.endR)-.5?top+' '+m+'px '+bottom+' '+m+'px':'';if(v!==(pm.has(x)?pm.get(x):(wrote.get(x)||'')))pm.set(x,v)}}}
-   // Bir sıradaki taşlardan biri dar çerçeveye geçtiyse aynı türden kardeşleri de geçer (sıra karışık görünmez).
-   for(const P of par){const kids=[...P.children].filter(x=>x.hasAttribute(MARK)&&x.getClientRects().length&&last.get(x));const inc=kids.filter(x=>ince.has(x));if(!inc.length||inc.length===kids.length)continue;
-    const t0=last.get(inc[0]).it;for(const x of kids){if(ince.has(x))continue;const r=last.get(x);if(!r||Math.round(r.endL)!==Math.round(last.get(inc[0]).endL))continue;if(!asil.has(x))asil.set(x,getComputedStyle(x).borderImageSource);const renk=inceRenk(x);if(!renk||Math.min(r.roomL??0,r.roomR??0)<6)continue;
-     const Rx=x.getBoundingClientRect(),t=Math.round(Math.min(9,Math.max(5,Rx.height*.14))),e0=Math.min(18,Math.round(t*2.4)),room=Math.min(r.roomL??e0,r.roomR??e0),e=Math.max(6,Math.min(e0,room>=6?room:6));
-     inceYap(x,renk);last.set(x,{...r,ince:true,it:t,ie:e});pm.set(x,t+'px '+e+'px')}}
+   // Bir sıradaki taşlardan biri kendi ölçüsüyle dar çerçeveye geçtiyse aynı türden kardeşleri de geçer (sıra karışık görünmez).
+   // Kardeş yüzünden geçenler (yayilan) ayrı izlenir; sırada asıl dar taş kalmazsa geri döner. Böylece gidip gelme döngüsü olmaz.
+   for(const P of par){const kids=[...P.children].filter(x=>x.hasAttribute(MARK)&&x.getClientRects().length&&last.get(x));const sahip=kids.filter(x=>ince.has(x)&&!yayilan.has(x));
+    if(!sahip.length){for(const x of kids)if(yayilan.has(x)){yayilan.delete(x);ince.delete(x);x.style.removeProperty('border-image-source');x.style.removeProperty('border-image-slice');x.removeAttribute(INCE);const r=last.get(x);if(r){delete r.ince;delete r.it;delete r.ie}pm.set(x,'');queued.add(x);if(!frame)frame=requestAnimationFrame(run)}continue}
+    const r0=last.get(sahip[0]);for(const x of kids){if(ince.has(x))continue;const r=last.get(x);if(!r||Math.round(r.endL)!==Math.round(r0.endL))continue;if(!asil.has(x))asil.set(x,getComputedStyle(x).borderImageSource);const renk=inceRenk(x);if(!renk||Math.min(r.roomL??0,r.roomR??0)<6)continue;
+     const Rx=x.getBoundingClientRect(),t=Math.round(Math.min(9,Math.max(5,Rx.height*.14))),e0=Math.min(18,Math.round(t*2.4)),room=Math.min(r.roomL??e0,r.roomR??e0),e=Math.max(6,Math.min(e0,room));
+     yayilan.add(x);inceYap(x,renk);last.set(x,{...r,ince:true,it:t,ie:e});pm.set(x,t+'px '+e+'px')}}
+   // Oynatıcının geniş düğmeleri farklı satırlarda olsa da tek grup: uçları eşit.
+   {const db=D.getElementById('r659DockBody');if(db&&list.some(el=>db.contains(el))){const g=[...db.querySelectorAll('['+MARK+']')].filter(x=>!ince.has(x)&&x.getClientRects().length&&x.getBoundingClientRect().width>=80&&last.get(x));
+    if(g.length>1){const m=Math.min(...g.map(x=>Math.min(last.get(x).nl,last.get(x).nr)));for(const x of g){const r=last.get(x),nat=natural.get(x)||'';const toks=nat.match(/(?:min|max)\([^)]*\)|\S+/g)||[];const top=toks[0]||'29%',bottom=toks[2]??top;
+     const v=m<Math.min(r.endL,r.endR)-.5?top+' '+m+'px '+bottom+' '+m+'px':'';if(v!==(pm.has(x)?pm.get(x):(wrote.get(x)||'')))pm.set(x,v)}}}}
    // Dar (ana menü çerçeveli) kardeşler de aynı uç genişliğini alır.
    for(const P of par){const g=[...P.children].filter(x=>ince.has(x)&&x.getClientRects().length&&last.get(x)?.ie>0);if(g.length<2)continue;
     const m=Math.min(...g.map(x=>last.get(x).ie));for(const x of g){const v=last.get(x).it+'px '+m+'px';if(v!==(pm.has(x)?pm.get(x):(wrote.get(x)||'')))pm.set(x,v)}}
