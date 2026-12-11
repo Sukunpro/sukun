@@ -170,6 +170,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1342-tas-basliklar-native', 'tests/r1342/tas-basliklar.cjs'),
     ('r1343-kilit-okuma-native', 'tests/r1343/kilit-okuma.cjs'),
     ('r1344-uyanik-native', 'tests/r1344/uyanik.cjs'),
+    ('r1345-oynatici-duzen-native', 'tests/r1345/oynatici-duzen.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
