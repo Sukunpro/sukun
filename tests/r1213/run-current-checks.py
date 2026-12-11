@@ -172,6 +172,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1344-uyanik-native', 'tests/r1344/uyanik.cjs'),
     ('r1345-oynatici-duzen-native', 'tests/r1345/oynatici-duzen.cjs'),
     ('r1346-oynatici-yer-native', 'tests/r1346/oynatici-yer.cjs'),
+    ('r1347-premium-taslar-native', 'tests/r1347/premium-taslar.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),

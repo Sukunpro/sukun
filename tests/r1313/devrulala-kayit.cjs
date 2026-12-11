@@ -64,6 +64,8 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  const draft=p.locator('.kkTaslak');await draft.waitFor({timeout:8000});
  assert.equal(await p.evaluate(()=>REC_DB.get('dua:vikayeAr:3').then(b=>!!b)),false,'onaydan önce yazılmaz');
  await draft.locator('[data-kkd="save"]').click();await draft.waitFor({state:'detached',timeout:8000});
+ /* r1347: satır düğmeleri bir sonraki karede yalnız simgeye iner; son hâli beklenir. */
+ await p.waitForFunction(()=>{const b=[...document.querySelectorAll('#hzaList .kkBar[data-kk="dua:vikayeAr:3"] button')].map(x=>x.textContent);return b.length===3&&b[0]==='🎧'},null,{timeout:4000}).catch(()=>{});
  const saved=await p.evaluate(async()=>{const b=await REC_DB.get('dua:vikayeAr:3');return{size:b?.size||0,has:SukunKendiKayit.has('dua:vikayeAr:3'),btns:[...document.querySelectorAll('#hzaList .kkBar[data-kk="dua:vikayeAr:3"] button')].map(x=>x.textContent)}});
  assert(saved.size>800&&saved.has,JSON.stringify(saved));/* r1339: satır düğmeleri yalnız simge */assert.deepEqual(saved.btns,['🎧','🎙','🗑']);
  ok('Bent kaydı: mikrofon → önizleme → «Kaydı kullan» → depoya yazıldı',saved);

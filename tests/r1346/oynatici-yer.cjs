@@ -37,7 +37,7 @@ const olc=p=>p.evaluate(()=>{const R=e=>{const r=e.getBoundingClientRect();retur
   if(mode==='max'){
    assert.equal(m.freq.length,1);assert.ok(Math.abs(m.freq[0].t-a.t)<=3,'Max: Frekans ve Ambiyans aynı sırada değil');assert.ok(m.freq[0].r<a.l);
    ok('Max: Frekans · Ambiyans · Ses neden durdu? tek sırada',{freq:m.freq[0],amb:a,q:m.q});
-   assert.ok(m.stat.every(s=>/gem-topaz/.test(s)),'Frekans topaz değil '+m.stat);assert.ok(m.meta.length>=2&&m.meta.every(s=>/gem-erguvan-r1346/.test(s)),'Bilgi kutucukları erguvan değil '+m.meta);
+   assert.ok(m.stat.every(s=>/gem-topaz/.test(s)),'Frekans topaz değil '+m.stat);assert.ok(m.meta.length>=2&&m.meta.every(s=>/gem-erguvan-r13(46|47)/.test(s)),'Bilgi kutucukları erguvan değil '+m.meta);
    assert.ok(m.uyari.every(s=>!/erguvan/.test(s)),'Bildirim rengi değişmemeli');
    ok('Göstergeler topaz, bilgi kutucukları erguvan; bildirimler kendi renginde',{stat:m.stat.map(s=>s.slice(-30)),meta:m.meta.map(s=>s.slice(-30))});
   }
@@ -50,7 +50,7 @@ const olc=p=>p.evaluate(()=>{const R=e=>{const r=e.getBoundingClientRect();retur
  await p.waitForFunction(()=>/Berhet/.test(document.getElementById('r588Title')?.textContent||''),null,{timeout:15000});
  for(const mode of ['midi','max']){await p.evaluate(v=>SukunDockSize.set(v,true),mode);await p.waitForTimeout(900);const m=await olc(p);
   assert.equal(m.alt,false,mode+' zikirde alt yerleşim olmamalı');assert.ok(Math.abs(m.q.t-m.grip.t)<=3,mode+' zikirde Ses neden durdu üstte değil');
-  if(mode==='max'){const core=m.stat.filter(s=>s.startsWith('core:')),diger=m.stat.filter(s=>!s.startsWith('core:'));assert.equal(core.length,3);assert.ok(core.every(s=>/gem-akuamarin-r1346/.test(s)),'Üst sayaç sırası açık mavi değil '+core);assert.ok(diger.length>=1&&diger.every(s=>/gem-topaz/.test(s)),'Alt sıra topaz değil '+diger);ok('Zikir Max: üst sayaç sırası akuamarin, alt sıra topaz',{core:core.length,diger:diger.length})}
+  if(mode==='max'){const core=m.stat.filter(s=>s.startsWith('core:')),diger=m.stat.filter(s=>!s.startsWith('core:'));assert.equal(core.length,3);assert.ok(core.every(s=>/gem-akuamarin-r13(46|47)/.test(s)),'Üst sayaç sırası açık mavi değil '+core);assert.ok(diger.length>=1&&diger.every(s=>/gem-topaz/.test(s)),'Alt sıra topaz değil '+diger);ok('Zikir Max: üst sayaç sırası akuamarin, alt sıra topaz',{core:core.length,diger:diger.length})}
   assert.ok(m.scroll[0]<=m.scroll[1]+1);ok(mode+' zikir: «Ses neden durdu?» üst sırada, yerleşim r1345 gibi',{q:m.q,grip:m.grip});}
  assert.deepEqual(f.errors||[],[]);ok('Sayfa hatası yok',null);
 }catch(e){report.checks.push({name:'fail',passed:false,error:e.stack});}
