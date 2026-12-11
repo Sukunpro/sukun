@@ -18,9 +18,12 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});let f;
 
  // «Zikre geç» ilk boyandığı karede taş olarak işaretli.
  await p.evaluate(()=>{window.ZA_KAPALI_SET?.(false);try{zaKapat(false)}catch(_){}document.querySelectorAll('#zaKat').forEach(e=>e.remove())});await p.waitForTimeout(150);
- const ilk=await p.evaluate(()=>new Promise(res=>{document.querySelectorAll('#zaKat').forEach(e=>e.remove());zikirAcilis({kip:'kisa',ar:'برهتيه',tr:'Berhetîhin',alt:'622 kere'});const k=document.getElementById('zaKat');if(!k)return res({yok:true});let n=0;
-  const tick=()=>{const b=k.querySelector('.zaAtla');if(b&&b.getClientRects().length)return res({isaretli:b.hasAttribute('data-r1288-jewel'),kare:n});if(++n<60)requestAnimationFrame(tick);else res(null)};requestAnimationFrame(tick)}));
- assert.ok(ilk&&ilk.isaretli,'Zikre geç ilk karede işaretsiz: '+JSON.stringify(ilk));ok('«Zikre geç» ilk karede taş çerçeveli',ilk);
+ // Katman ilk karede saydamdır (opacity 0); kullanıcının gördüğü ilk kare «.acik» sınıfının geldiği karedir.
+ const ilk=await p.evaluate(()=>new Promise(res=>{document.querySelectorAll('#zaKat').forEach(e=>e.remove());zikirAcilis({kip:'kisa',ar:'برهتيه',tr:'Berhetîhin',alt:'622 kere'});const k=document.getElementById('zaKat');if(!k)return res({yok:true});
+  const b=k.querySelector('.zaAtla'),cs=getComputedStyle(b),D0={kaynak:cs.borderImageSource.slice(-40),tema:document.documentElement.getAttribute('data-r1074-theme')};let n=0;const kareler=[];
+  const tick=()=>{const gor=k.classList.contains('acik')&&b.getClientRects().length>0&&+getComputedStyle(k).opacity>0;kareler.push([n,k.classList.contains('acik'),b.hasAttribute('data-r1288-jewel')]);
+   if(gor)return res({isaretli:b.hasAttribute('data-r1288-jewel'),kare:n,D0,kareler});if(++n<90)requestAnimationFrame(tick);else res({zaman:true,D0,kareler})};requestAnimationFrame(tick)}));
+ assert.ok(ilk&&ilk.isaretli,'Zikre geç görünür olduğu ilk karede işaretsiz: '+JSON.stringify(ilk));ok('«Zikre geç» görünür olduğu ilk karede taş çerçeveli',ilk);
  await p.evaluate(()=>{document.querySelector('#zaKat .zaAtla')?.click();window.ZA_KAPALI_SET?.(true)});await p.waitForTimeout(400);
 
  await p.locator('.tab[data-t="zkr"]').click();await p.waitForTimeout(500);
