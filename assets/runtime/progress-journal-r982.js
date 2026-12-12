@@ -191,7 +191,7 @@
     if(!adapter){if(safe(()=>localStorage.getItem(KEY))){error='journal-not-ready';return false}return true;}
     const r=read();if(diverged||invalid){error='legacy-diverged';show('diverged');return false;}
     if(!r)return true;const p=r.body.progress;if(adapter.validate?.(p)===false){error='catalog-invalid';return false;}
-    applying=true;try{const ok=adapter.apply(clone(p),{kind,smartDraft});if(ok===false)throw Error('hydrate-invalid');return true}catch(e){error=String(e?.message||'hydrate-failed');return false}finally{applying=false;}
+    applying=true;try{const ok=adapter.apply(clone(p),{kind,smartDraft,at:Number(r.body?.at)||0});if(ok===false)throw Error('hydrate-invalid');return true}catch(e){error=String(e?.message||'hydrate-failed');return false}finally{applying=false;}
   }
   function invalidate(lease){
     lease?.assertCurrent?.();if(!lease||!window.SukunTabOwner?.snapshot?.()?.maintenance)throw Error('maintenance-required');

@@ -26,7 +26,7 @@ const bekle=p=>p.waitForFunction(()=>{const s=SukunSessionState.snapshot();retur
    await p.waitForFunction(()=>TVK.playing,null,{timeout:10000}).catch(()=>{});
    await p.evaluate(()=>{TVK.playing=true;TVK.i=TOVBE_KISIM.length;tvkSeyirNext()});await p.waitForSelector('#zaKat .zaEvet',{timeout:5000});
    await p.evaluate(()=>document.querySelector('#zaKat .zaEvet').click());await bekle(p);
-   const a=await durum(p);const h=kart||33;
+   const a=await durum(p);const h=kart||42; /* r1352: kart boşsa ≈2,5 dk (tempo 1,0 sn → 42) */
    assert.equal(a.mode,'arinma',JSON.stringify(a));assert.equal(a.ad,'Yâ Mezcelin • Yâ Bezcelin');assert.equal(a.terkip,false);assert.equal(a.kind,'single');assert.equal(a.hedef,h);assert.equal(a.eski,a.ad);
    ok('Nasuh sonrası «Zikre geç» ikili, '+h+' tekrar (kart '+(kart||'boş')+', biçim terkip seçiliyken bile)',a);
   }finally{await f.close()}
