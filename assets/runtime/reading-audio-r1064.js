@@ -122,8 +122,11 @@
       verse:cue?.verse||0,verseSync:cue?'timestamp':'none',progress:Number.isFinite(clock.currentTime)&&Number.isFinite(clock.duration)&&clock.duration>0?Math.min(100,Math.max(0,clock.currentTime/clock.duration*100)):null};
     if(patch.verse!==state.verse||patch.verseSync!==state.verseSync)change(patch,'native-verse');else state={...state,...patch};
    }:undefined;
+   // r1348: Arka plan (yerel) oynatıcısı kaydı çalamazsa ekran açıkken aynı kayıt bir kez ön planda (Web Audio) denenir;
+   // okuma kaynağı değişmez, yalnız oynatma yolu değişir.
+   let onPlan=false;
    for(;;){
-    let r;try{r=await playRecording(recording.blob,'reading-r1064:'+entry.id,{detail:true,resume:false,recordingKey:recording.key,title:state.title,reason:sourceLabel(state.sourceKind),backgroundNative:true,releaseFailedLease:true,generic:!!recording.generic,bundled:!!recording.bundled,preserveOriginal:!!recording.preserveOriginal,isCurrent:current,onProgress});}catch(_){r={ok:false,reason:'recording-failed'};}
+    let r;try{r=await playRecording(recording.blob,'reading-r1064:'+entry.id,{detail:true,resume:false,recordingKey:recording.key,title:state.title,reason:sourceLabel(state.sourceKind),backgroundNative:!onPlan,releaseFailedLease:true,generic:!!recording.generic,bundled:!!recording.bundled,preserveOriginal:!!recording.preserveOriginal,isCurrent:current,onProgress});}catch(_){r={ok:false,reason:'recording-failed'};}
     if(!current())return{ok:false,cancelled:true,reason:'stale-sequence'};
     const completed=r===true||r?.ok;
     if(state.phase==='paused'){
@@ -133,6 +136,10 @@
      if(!completed)continue;
     }
     if(completed){change({phase:'ended',progress:100},'recording-end');return{ok:true,source:'recording',origin:state.sourceKind,reason:'ended'};}
+    const neden=String(r?.reason||'');
+    // Aynı kayda ikinci dokunuş durdurmadır; hata değildir.
+    if(neden==='toggle-stop'||neden==='stale-sequence'){change({phase:'idle'},'recording-user-stop');return{ok:false,cancelled:true,reason:neden};}
+    if(!onPlan&&!w.document?.hidden){onPlan=true;try{w.dispatchEvent(new CustomEvent('sukun:diagnostic',{detail:{kind:'reading-recording',message:'Arka plan oynatıcısı kaydı çalamadı; ön planda yeniden denendi.',evidence:{key:recording.key,reason:neden}}}))}catch(_){}continue;}
     return failure('recording-playback-failed');
    }
   }
