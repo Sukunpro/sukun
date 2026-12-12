@@ -178,6 +178,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1349-tovbe-oneri-native', 'tests/r1349/tovbe-oneri.cjs'),
     ('r1350-liste-secim-native', 'tests/r1350/liste-secim.cjs'),
     ('r1351-mezcelin-ikili-native', 'tests/r1351/mezcelin-ikili.cjs'),
+    ('r1352-hedef-oturumu-native', 'tests/r1352/hedef-oturumu.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
