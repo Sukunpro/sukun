@@ -175,6 +175,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1346-oynatici-yer-native', 'tests/r1346/oynatici-yer.cjs'),
     ('r1347-premium-taslar-native', 'tests/r1347/premium-taslar.cjs'),
     ('r1348-esma-panel-ipucu-native', 'tests/r1348/esma-panel-ipucu.cjs'),
+    ('r1349-tovbe-oneri-native', 'tests/r1349/tovbe-oneri.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
