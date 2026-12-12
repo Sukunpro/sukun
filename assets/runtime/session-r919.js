@@ -461,6 +461,9 @@
     }
     // Native handlers are selection authority. No independent Z/count writes.
     clearSmartResult();
+    // r1350: Liste tıklaması bu seçimin parçasıdır; listenin seyir dalı yeniden komut başlatmasın.
+    window.__r919Selecting = true;
+    try {
     category.click();
     const journeyApi = kind === '28' ? window.SukunBerhetiyyeSeyir : kind === '99' ? window.SukunEsma99Seyir : null;
     const displayIndex = index ?? (journeyApi ? number(read(() => journeyApi.display()?.index), 0) : null);
@@ -471,6 +474,7 @@
       // Merely opening a saved journey must not erase its stored repeat count.
       if (index != null && journeyApi?.jumpTo?.(index) === false) return reject('selection-unavailable');
     }
+    } finally { window.__r919Selecting = false; }
     if (window.SukunJourneyController?.select?.(kind) === false) return reject('selection-unavailable');
     read(() => window.currentZikirState?.refresh?.('r919-select', true));
     read(() => window.currentFlowState?.refresh?.('r919-select', true));
