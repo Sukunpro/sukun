@@ -8,8 +8,8 @@ vm.runInContext(s.slice(a,b)+"\nconst Z={form:'nida'};const EMPH='حخصضطظع
 const legacyBefore=vm.runInContext('JSON.stringify({ZIKIR,FATIHA,AYETULKURSI,DELAIL_METIN,DELAIL_HIZB,HZV_KISIM,HZV_P,SALAVAT_KISIM,SALAVAT_P,Z})',context);
 vm.runInContext(fs.readFileSync(root+'/assets/runtime/yasin-data-r1064.js','utf8'),context);vm.runInContext(fs.readFileSync(root+'/assets/runtime/reading-sources-r1064.js','utf8'),context);
 const api=context.SukunReadingSourcesR1064,all=api.list();
-check('all runtime categories exhaustively mapped',()=>assert(all.filter(r=>r.id.startsWith('zikir:')).length===284));
-check('stable IDs unique including Yasin',()=>assert(all.length===322&&new Set(all.map(r=>r.id)).size===322));
+check('all runtime categories exhaustively mapped',()=>assert(all.filter(r=>r.id.startsWith('zikir:')).length===285)); // r1353: +Şifâ Salavâtı
+check('stable IDs unique including Yasin',()=>assert(all.length===324&&new Set(all.map(r=>r.id)).size===324));
 check('runtime appended tevhid all104 retained',()=>assert(all.filter(r=>r.id.startsWith('zikir:tevhid:')).length===104));
 check('all99 Esma retained',()=>assert(all.filter(r=>r.id.startsWith('zikir:esma:')).length===99));
 check('verified originals Arabic only and source URL',()=>all.filter(r=>r.status==='verified').forEach(r=>{assert(r.arabic&&/[\u0600-\u06ff]/.test(r.arabic),r.id);assert(!/[A-Za-z0-9]/.test(r.arabic),r.id);assert(r.provenance.some(p=>/^https:\/\//.test(p.url)),r.id)}));
