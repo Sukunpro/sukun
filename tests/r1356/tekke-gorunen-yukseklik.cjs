@@ -1,7 +1,7 @@
 'use strict';
 // r1356: Mobil tarayıcıda (adres/alt çubuk görünürken 100lvh > 100dvh) Tekke içeriği görünen alana sığar:
 // kapı sonuna kayınca «…başla», seansta Duraklat çubuğu ve panel görünen alanın içinde kalır.
-// Headless'ta lvh=dvh olduğu için çubuk payı --r1356-alt ile 110px taklit edilir.
+// r1357: pay ölçülür (Tekke alt kenarı − innerHeight); headless'ta Tekke 110px uzatılarak taklit edilir.
 const path=require('path'),fs=require('fs'),assert=require('assert/strict');
 const root=path.resolve(process.argv[2]||'.'),out=path.resolve(process.argv[3]||'/tmp/r1356/report.json');
 const {fixture}=require(path.join(root,'tests/r1064/browser-fixture.cjs'));
@@ -14,15 +14,17 @@ const PAY=110;
  await p.evaluate(()=>document.getElementById('tekkeBtn').click());await p.waitForTimeout(1200);
  const v0=await p.evaluate(()=>getComputedStyle(document.getElementById('tk')).paddingBottom);
  assert.equal(v0,'0px','çubuksuz pay 0');
- await p.evaluate(pay=>document.getElementById('tk').style.setProperty('--r1356-alt',pay+'px'),PAY);await p.waitForTimeout(200);
+ await p.evaluate(pay=>{document.getElementById('tk').style.setProperty('min-height',(innerHeight+pay)+'px','important');window.SukunTekkeAltPay.olc()},PAY);await p.waitForTimeout(200);
+ assert.equal(await p.evaluate(()=>window.SukunTekkeAltPay.deger()),PAY,'ölçülen pay');
  const g=await p.evaluate(()=>{const g=document.getElementById('gate');g.scrollTop=g.scrollHeight;return null});await p.waitForTimeout(300);
- const a=await p.evaluate(()=>{const b=document.getElementById('gBtn').getBoundingClientRect(),g=document.getElementById('gate').getBoundingClientRect();return {btnB:b.bottom,btnT:b.top,gateB:g.bottom,ih:innerHeight}});
- assert(a.gateB<=a.ih-PAY+1,JSON.stringify(a));assert(a.btnB<=a.ih-PAY&&a.btnT>=0,JSON.stringify(a));
+ const a=await p.evaluate(()=>{const b=document.getElementById('gBtn').getBoundingClientRect(),g=document.getElementById('gate').getBoundingClientRect();return {btnB:b.bottom,btnT:b.top,gateB:g.bottom,ih:innerHeight,tkB:document.getElementById('tk').getBoundingClientRect().bottom}});
+ assert(Math.abs(a.gateB-a.ih)<=2,JSON.stringify(a));assert(a.btnB<=a.ih&&a.btnT>=0,JSON.stringify(a));assert(a.tkB>=a.ih+PAY-2,JSON.stringify(a));
  ok('Kapı görünen alana sığıyor; sonuna kayınca «…başla» çubuğun üstünde',a);
  await p.evaluate(()=>document.getElementById('gBtn').click());await p.waitForTimeout(1500);
  await p.evaluate(()=>document.getElementById('r992TransportTitle')?.click());await p.waitForTimeout(700);
- const s=await p.evaluate(()=>{const t=document.getElementById('r992Transport').getBoundingClientRect(),pn=getComputedStyle(document.getElementById('panel'));return {trB:t.bottom,ih:innerHeight,panelBottom:pn.bottom}});
- assert(s.trB<=s.ih-PAY+1,JSON.stringify(s));assert.equal(s.panelBottom,PAY+'px');
+ await p.evaluate(()=>document.getElementById('r992TransportTitle')?.click());await p.waitForTimeout(700);
+ const s=await p.evaluate(()=>{const t=document.getElementById('r992Transport').getBoundingClientRect(),P=document.getElementById('panel'),pr=P.getBoundingClientRect(),pn=getComputedStyle(P);return {trB:t.bottom,ih:innerHeight,panelBottom:pn.bottom,panelRectB:pr.bottom,panelTop:pr.top}});
+ assert(s.trB<=s.ih+1&&s.trB>=s.ih-80,JSON.stringify(s));assert.equal(s.panelBottom,PAY+'px');
  ok('Seansta Duraklat çubuğu ve panel çubuğun üstünde',s);
  assert.deepEqual(f.errors||[],[]);
 }catch(e){report.checks.push({name:'fail',passed:false,error:e.stack})}finally{await f.close()}
