@@ -1,6 +1,6 @@
 'use strict';
 // r1358: Tekke görünürken altındaki ana sayfa (arka plan tuvalleri, sahne, sayfa) görünmez — telefon yalnız
-// Tekke'yi çizer. SÜKÛN'a dönünce ana sayfa yine görünür; Tekke'ye geri girince yine gizlenir. Tekke görüntüsü aynı.
+// Tekke'yi çizer; görünmeyen sayfadaki animasyonlar durur, nefes parıltısı yalnız Hû'ya yazılır. SÜKÛN'a dönünce ana sayfa yine görünür; Tekke'ye geri girince yine gizlenir. Tekke görüntüsü aynı.
 const path=require('path'),fs=require('fs'),assert=require('assert/strict');
 const root=path.resolve(process.argv[2]||'.'),out=path.resolve(process.argv[3]||'/tmp/r1358/report.json');
 const {fixture}=require(path.join(root,'tests/r1064/browser-fixture.cjs'));
@@ -20,6 +20,12 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});
  a=await gor();assert.equal(a.sinif,true);assert.equal(a.sayfa,'hidden');assert.equal(a.tk,'visible');
  const gorsel=await p.evaluate(()=>{const b=document.getElementById('huZone').getBoundingClientRect();return {hu:b.height>100,el:document.elementFromPoint(205,200)?.closest('#tk')!=null}});assert(gorsel.hu&&gorsel.el);
  ok('Seansta da yalnız Tekke çiziliyor; halka ve sahne yerinde',{...a,...gorsel});
+ await p.waitForTimeout(1200);
+ const yuk=await p.evaluate(()=>{const tk=document.getElementById('tk'),hu=document.getElementById('hu');
+   const anim=document.getAnimations().filter(x=>x.playState==='running'&&x.effect?.target&&!tk.contains(x.effect.target)&&!['kandil','dailyCard'].some(id=>document.getElementById(id)?.contains(x.effect.target)));
+   return {tkGlow:tk.style.getPropertyValue('--glow'),huGlow:hu?.style.getPropertyValue('--glow'),disCalisan:anim.length}});
+ assert.equal(yuk.tkGlow,'',JSON.stringify(yuk));assert(yuk.huGlow!=='',JSON.stringify(yuk));assert.equal(yuk.disCalisan,0,JSON.stringify(yuk));
+ ok('Parıltı yalnız Hû\'da; görünmeyen ana sayfada çalışan animasyon yok',yuk);
  await p.evaluate(()=>document.getElementById('backSukun').click());await p.waitForTimeout(1200);
  a=await gor();assert.equal(a.sinif,false,JSON.stringify(a));assert.equal(a.sayfa,'visible');assert.equal(a.ebru,'visible');
  const akis=await p.evaluate(()=>window.Tekke?.sessionState?.()?.active===true);
