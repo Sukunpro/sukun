@@ -1,5 +1,5 @@
 'use strict';
-// r1359: Sûre zikir çarkında — bir okuma = âyet sayısı (Abese 42, Târık 17) sayım, kayıt bitince bir kerede eklenir;
+// r1359/r1361: Sûre zikir çarkında — bir tam okuma = 1 sayım (kayıt bitince; yarım okuma sayılmaz);
 // hedef ebced değil 1 okuma (oturum hedefi, kayıtlı tekil hedefi bozmaz). Kategori/isim şeridini kaydırmak seçim
 // yapmaz; sûre okunurken başka seçime geçmek onay ister (vazgeçilirse okuma sürer).
 const path=require('path'),fs=require('fs'),assert=require('assert/strict');
@@ -18,16 +18,16 @@ const sec=(p,mode,index)=>own(p,'sec',{mode,index,journeyKind:'single'}).then(()
   await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click();KLT_KABUL?.()});
   await p.evaluate(()=>{const sel=document.getElementById('targetSel');sel.value='33';sel.dispatchEvent(new Event('change',{bubbles:true}))});
   await sec(p,'sure',0);let a=await st(p);
-  assert.equal(a.ad,'Abese Sûresi');assert.equal(a.target,42,JSON.stringify(a));assert.equal(a.count,0);assert.deepEqual(a.saved,{t:33,m:'fixed'});
-  ok('Abese seçilince hedef 42 âyet (1 okuma), kayıtlı tekil hedef 33 kalır',a);
-  await own(p,'ebced');await p.waitForTimeout(200);a=await st(p);assert.equal(a.target,42,'ebced sûreye uygulanmaz '+JSON.stringify(a));
-  ok('Ebced seçilse de sûrede hedef 42',a);
+  assert.equal(a.ad,'Abese Sûresi');assert.equal(a.target,1,JSON.stringify(a));assert.equal(a.count,0);assert.deepEqual(a.saved,{t:33,m:'fixed'});
+  ok('Abese seçilince hedef 1 okuma, kayıtlı tekil hedef 33 kalır',a);
+  await own(p,'ebced');await p.waitForTimeout(200);a=await st(p);assert.equal(a.target,1,'ebced sûreye uygulanmaz '+JSON.stringify(a));
+  ok('Ebced seçilse de sûrede hedef 1 okuma',a);
   const t0=a.total;await own(p,'rep');await p.waitForTimeout(400);a=await st(p);
-  assert.equal(a.total-t0,42,JSON.stringify(a));assert(a.count===42||a.count===0&&a.devir>=1,JSON.stringify(a));
-  ok('Bir okuma tamamlanınca sayım bir kerede 42 artar (hedef doldu)',a);
-  const t1=a.total;await own(p,'sessiz',1);await p.waitForTimeout(200);a=await st(p);assert.equal(a.total-t1,42,JSON.stringify(a));
-  ok('Kilit ekranı telafisi de okuma başına 42',a);
-  await sec(p,'sure',1);a=await st(p);assert.equal(a.ad,'Târık Sûresi');assert.equal(a.target,17);ok('Târık hedefi 17',a);
+  assert.equal(a.total-t0,1,JSON.stringify(a));assert(a.count===1||a.count===0&&a.devir>=1,JSON.stringify(a));
+  ok('Bir okuma tamamlanınca sayım 1 artar (hedef doldu)',a);
+  const t1=a.total;await own(p,'sessiz',1);await p.waitForTimeout(200);a=await st(p);assert.equal(a.total-t1,1,JSON.stringify(a));
+  ok('Kilit ekranı telafisi de okuma başına 1',a);
+  await sec(p,'sure',1);a=await st(p);assert.equal(a.ad,'Târık Sûresi');assert.equal(a.target,1);ok('Târık hedefi 1 okuma',a);
   await sec(p,'esma',0);a=await st(p);assert.equal(a.target,33,JSON.stringify(a));assert.equal(a.tm,'fixed');assert.deepEqual(a.saved,{t:33,m:'fixed'});
   ok('Sûreden çıkınca kendi hedefin (33) geri gelir',a);
   const t2=a.total;await own(p,'rep');a=await st(p);assert.equal(a.total-t2,1);ok('Esmâda sayım yine 1',a);
