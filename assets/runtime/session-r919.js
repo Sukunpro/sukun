@@ -409,6 +409,12 @@
       if (action === 'previous') return native?.navigateDirect?.(-1);
       if (action === 'restart') return native?.restartDirect?.();
     }
+    /* r1359: Sûre okunurken önceki/sonraki onay ister; vazgeçilirse okuma sürer. */
+    if (['next', 'previous'].includes(action) && before.activeMode === 'sure' && before.playing && !choice) {
+      const ad = read(() => ZIKIR.sure.items[before.activeIndex].tr, 'Sûre');
+      let onay = true; try { onay = window.confirm(ad + ' okunuyor. Geçilsin mi?'); } catch (_) {}
+      if (!onay) return false;
+    }
     const nav = window.SukunFlowNavigation;
     if(['next','previous','restart'].includes(action))clearSmartResult();
     // Local single-name controls retain the existing flow navigation effects,
