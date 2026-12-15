@@ -182,6 +182,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1353-sifa-salavati-native', 'tests/r1353/sifa-salavati.cjs'),
     ('r1354-tekke-uzun-metin-native', 'tests/r1354/tekke-uzun-metin.cjs'),
     ('r1355-tekke-titreme-native', 'tests/r1355/tekke-titreme.cjs'),
+    ('r1356-tekke-gorunen-yukseklik-native', 'tests/r1356/tekke-gorunen-yukseklik.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
