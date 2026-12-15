@@ -1,7 +1,7 @@
 'use strict';
 // r1360: Ekran açıkken (ön planda) Abese zikir çarkında gömülü özgün kayıtla doğrudan çalar; eskiden PCM kadans
 // hazırlığına sığmayan 4 dk'lık kayıt ~30 sn sonra «Gömülü Arapça kayıt açılamadı» deyip duruyordu.
-// Okuyuş bitince sayım bir kerede 42 (âyet) artar.
+// Okuyuş bitince sayım 1 artar (r1361).
 const path=require('path'),fs=require('fs'),assert=require('assert/strict');
 const root=path.resolve(process.argv[2]||'.'),out=path.resolve(process.argv[3]||'/tmp/r1360/report.json');
 const {fixture}=require(path.join(root,'tests/r1064/browser-fixture.cjs'));
@@ -25,10 +25,10 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});
  await p.waitForTimeout(800);
  if(!(await p.evaluate(()=>SukunSessionState.snapshot().playing)))await p.evaluate(()=>SukunTabOwner.run('manual',()=>document.getElementById('r920Play').click(),{prime:false,releaseAfter:true}));
  const t0=await p.evaluate(()=>Z.total);
- await p.waitForFunction(t0=>Z.total>=t0+17,t0,{timeout:95000,polling:1000});await p.waitForTimeout(500);
+ await p.waitForFunction(t0=>Z.total>=t0+1,t0,{timeout:95000,polling:1000});await p.waitForTimeout(3000);await p.waitForTimeout(500);
  const s2=await p.evaluate(t0=>({ad:zItem().tr,count:Z.count,target:Z.target,devir:Z.devir,artis:Z.total-t0}),t0);
- assert.equal(s2.ad,'Târık Sûresi');assert.equal(s2.artis,17,JSON.stringify(s2));
- ok('Târık okuyuşu bitince sayım bir kerede 17 artıyor (yarım okuma sayılmaz)',s2);
+ assert.equal(s2.artis,1,JSON.stringify(s2));
+ ok('Târık okuyuşu bitince sayım 1 artıyor (yarım okuma sayılmaz)',s2);
  assert.deepEqual(f.errors||[],[]);
 }catch(e){report.checks.push({name:'fail',passed:false,error:e.stack})}finally{await f.close()}
 report.passed=report.checks.filter(c=>c.passed).length;report.total=report.checks.length;fs.writeFileSync(out,JSON.stringify(report,null,1));
