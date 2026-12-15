@@ -185,6 +185,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1356-tekke-gorunen-yukseklik-native', 'tests/r1356/tekke-gorunen-yukseklik.cjs'),
     ('r1358-tekke-alt-sayfa-native', 'tests/r1358/tekke-alt-sayfa.cjs'),
     ('r1359-sure-carki-native', 'tests/r1359/sure-carki.cjs'),
+    ('r1360-sure-on-plan-native', 'tests/r1360/sure-on-plan.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
