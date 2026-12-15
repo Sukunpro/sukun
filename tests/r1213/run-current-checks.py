@@ -180,6 +180,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1351-mezcelin-ikili-native', 'tests/r1351/mezcelin-ikili.cjs'),
     ('r1352-hedef-oturumu-native', 'tests/r1352/hedef-oturumu.cjs'),
     ('r1353-sifa-salavati-native', 'tests/r1353/sifa-salavati.cjs'),
+    ('r1354-tekke-uzun-metin-native', 'tests/r1354/tekke-uzun-metin.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
