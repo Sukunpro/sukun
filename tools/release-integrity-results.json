@@ -1,13 +1,13 @@
 {
-  "build": "r1364",
+  "build": "r1365",
   "method": "Complete local release bytes: identity, exact SHA-256 and sizes, HTML SRI, shipped JavaScript syntax, and scoped active external CSS resource validation. Unresolved CSS variables remain explicit; these are static assertions, not device/audio checks.",
-  "passed": 2106,
-  "total": 2106,
-  "inlineScriptsParsed": 493,
+  "passed": 2108,
+  "total": 2108,
+  "inlineScriptsParsed": 494,
   "externalScriptsParsed": 90,
   "runtimeEntries": 203,
-  "siteFiles": 888,
-  "siteBytes": 411738200,
+  "siteFiles": 889,
+  "siteBytes": 411760623,
   "sriEntries": 187,
   "cssAssets": {
     "schema": 1,
@@ -8419,6 +8419,10 @@
       "passed": true
     },
     {
+      "name": "JavaScript parse sukun-r1365-release-locale",
+      "passed": true
+    },
+    {
       "name": "JavaScript parse sukun-r1018-locale-notes",
       "passed": true
     },
@@ -13063,7 +13067,7 @@
       "passed": true
     },
     {
-      "name": "Site file hash and size sukun-build-r1364.json",
+      "name": "Site file hash and size sukun-build-r1365.json",
       "passed": true
     },
     {
@@ -13104,6 +13108,10 @@
     },
     {
       "name": "Site file hash and size tests/r1364/okuma-dili.cjs",
+      "passed": true
+    },
+    {
+      "name": "Site file hash and size tests/r1365/arapca-meal.cjs",
       "passed": true
     },
     {
