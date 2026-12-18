@@ -56,7 +56,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
  const vs=await p.evaluate(()=>SukunReadingAudioR1064.snapshot().verse);assert(vs>=4,'âyet ilerlemedi '+vs);await p.waitForTimeout(900);
  await p.evaluate(()=>SukunReadingAudioR1064.stop?.()||document.querySelector('#surah-tarik .r1315Kum [data-kum="stop"], #surah-tarik .r1315Kum button:last-child')?.click());await p.waitForTimeout(1200);
  const sd=await p.evaluate(()=>[...document.querySelectorAll('#surah-tarik .r1325Cift:not([hidden]) button')].map(b=>b.textContent));
- assert.equal(sd.length,2,JSON.stringify(sd));assert.match(sd[0],/Kaldığın yerden: \d+\. âyet/);
+ assert.equal(sd.length,2,JSON.stringify(sd));assert.match(sd[0],/Kaldığın yerden: (?:Meal · |Arapça · )?\d+\. âyet/);
  const n=+sd[0].match(/(\d+)\. âyet/)[1];
  await p.evaluate(()=>document.querySelector('#surah-tarik .r1323Devam').click());
  await p.waitForFunction(n=>{const s=SukunReadingAudioR1064.snapshot();return s.id==='reading:tarik'&&s.phase==='playing'&&s.verse===n},n,{timeout:10000});

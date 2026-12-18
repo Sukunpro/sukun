@@ -10,7 +10,7 @@ const report={checks:[],limitations:['Disposable Chromium; telefon görüşmesi 
 const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});
 (async()=>{const f=await fixture(root,{width:411,height:860,hasTouch:true,seed:{'sukun.onboardSeen':'1','sukun.obDone':'1','sukun.r920.focus':'0','sukun.r1325.hatirla':'1'}});const p=f.page;try{
  const run=(src)=>p.evaluate(src=>SukunTabOwner.run('manual',()=>document.querySelector(src).click(),{prime:false,releaseAfter:true}),src);
- const okuma=()=>p.evaluate(()=>{const s=SukunReadingAudioR1064.snapshot();return {ph:s.phase,src:s.sourceKind,t:s.currentTime,v:s.verse}});
+ const okuma=()=>p.evaluate(()=>{const s=SukunReadingAudioR1064.snapshot();return {ph:s.phase,src:s.sourceKind,c:s.content,t:s.currentTime,v:s.verse}});
  const ev=()=>p.evaluate(()=>({etiket:document.getElementById('r1275HomeLabel')?.textContent,ne:document.getElementById('prDNow')?.textContent,dugme:document.getElementById('prDGo')?.textContent}));
  await p.evaluate(()=>{window.obClose?.();document.getElementById('dcClose')?.click()});
  // önce bir zikir tekrarı: ana kart zikri gösterir
@@ -25,18 +25,20 @@ const ok=(n,e)=>report.checks.push({name:n,passed:true,evidence:e});
  ok('Yâsîn hafız kaydı çalarken kaldığın saniye ve âyet saklanıyor',kayit);
  await p.evaluate(()=>SukunTabOwner.run('manual',()=>SukunReadingAudioR1064.stop(),{prime:false,releaseAfter:true}));await p.waitForTimeout(1500);
  const btn=await p.evaluate(()=>{const d=document.querySelector('#r1064YasinBox .r1323Devam');return d&&!d.parentElement.hidden?d.textContent:null});
- assert(/^⏯ Kaldığın yerden: \d+\. âyet · 0:\d\d$/.test(btn||''),btn);
+ assert(/^⏯ Kaldığın yerden: Arapça · \d+\. âyet · 0:\d\d$/.test(btn||''),btn);
  ok('Kartta «Kaldığın yerden: âyet · süre» seçeneği çıkıyor',{btn});
  await p.evaluate(()=>window.SukunHomePractice.refresh());e=await ev();
- assert.equal(e.etiket,'Kaldığın yerden');assert(/Yâsîn|Yasin/i.test(e.ne)&&/0:\d\d/.test(e.ne),JSON.stringify(e));assert.equal(e.dugme,'Okumaya dön');
+ assert.equal(e.etiket,'Kaldığın yerden');assert(/Yâsîn|Yasin/i.test(e.ne)&&/Arapça · /.test(e.ne)&&/0:\d\d/.test(e.ne),JSON.stringify(e));assert.equal(e.dugme,'Okumaya dön');
  ok('Ana sayfa kartı yarıda kalan Yâsîn\'i hatırlatıyor',e);
  await p.evaluate(()=>{document.getElementById('r1064YasinBox').open=false;document.getElementById('zmgOkumalar').open=false});
- await p.evaluate(()=>window.SukunHomePractice.open());await p.waitForTimeout(1200);
- const ac=await p.evaluate(()=>{const b=document.getElementById('r1064YasinBox'),d=b.querySelector('.r1323Devam');return {open:b.open,devam:!!d&&!d.parentElement.hidden}});
- assert(ac.open&&ac.devam,JSON.stringify(ac));ok('«Okumaya dön» Yâsîn kartını kaldığın yer seçeneğiyle açıyor',ac);
- await run('#r1064YasinBox .r1323Devam');
+ // r1364: «Okumaya dön» kartı açar ve doğrudan kaldığın saniyeden sürdürür (ayrıca «Kaldığın yerden»e basmak gerekmez).
+ // r1364: arada çip Meal'e çevrilse de Arapça hafız kaydından sürer
+ await run('#r1064YasinBox .r1315Kart [data-cip="meaning"]');await p.waitForTimeout(300);
+ await p.evaluate(()=>window.SukunHomePractice.open());
  await p.waitForFunction(()=>SukunReadingAudioR1064.snapshot().phase==='playing'&&(SukunReadingAudioR1064.snapshot().currentTime||0)>0,null,{timeout:30000});await p.waitForTimeout(800);
- const s2=await okuma();assert(s2.t>=kayit.s-1&&s2.t<kayit.s+12,JSON.stringify({s2,kayit}));
+ const ac=await p.evaluate(()=>({open:document.getElementById('r1064YasinBox').open}));
+ const s2=await okuma();assert(ac.open&&s2.src==='bundled'&&s2.t>=kayit.s-1&&s2.t<kayit.s+12,JSON.stringify({ac,s2,kayit}));
+ ok('«Okumaya dön» Yâsîn kartını açıp okumayı kaldığın yerden sürdürüyor',{ac,s2});
  ok('Kaldığın yerden: kayıt saklanan saniyeden sürüyor',{s2,kayit});
  await p.evaluate(()=>SukunTabOwner.run('manual',()=>SukunReadingAudioR1064.stop(),{prime:false,releaseAfter:true}));await p.waitForTimeout(1200);
  await run('#r1064YasinBox .r1325Bastan');await p.waitForFunction(()=>SukunReadingAudioR1064.snapshot().phase==='playing'&&SukunReadingAudioR1064.snapshot().currentTime>0,null,{timeout:30000});
