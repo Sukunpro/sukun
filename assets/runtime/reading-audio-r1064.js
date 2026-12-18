@@ -3,6 +3,8 @@
  'use strict';
  const w=window,ID='reading-r1064',listeners=new Set();
  let sequence=0,partAttempt=0,utterance=null,settleUtterance=null,resumeWaiter=null;
+ /* r1365: «Arapça + Meal» — hâfız kaydı âyet sonunda bekler, meal cihaz sesiyle okunur, kayıt sürer. */
+ let araMealSoyluyor=false;
  let state={version:'r1065',id:'',title:'',kind:'',phase:'idle',content:'arabic',source:'auto',sourceKind:'none',part:0,total:0,verse:0,progress:null,verseSync:'none',currentTime:null,duration:null,reason:'',queue:[]};
  let currentEntry=null,currentOptions=null,dhikrIdentity=null,ownerPromise=null,activeCurrent=null,settingsEpoch=w.SukunVoiceSettings?.epoch?.()||0,lastAcceptedLeaseEpoch=-1;
  const active=()=>['preparing','playing','paused'].includes(state.phase);
@@ -12,7 +14,7 @@
   try{w.dispatchEvent(new CustomEvent('sukun:readingchange',{detail:s}));w.SukunAudioSessionRegistry?.sync?.();w.SukunNowPlayingStore?.refresh?.();w.currentFlowState?.refresh?.('reading:'+reason,true)}catch(_){}
  }
  function change(patch,reason){state={...state,...patch};emit(reason);}
- function sourceLabel(kind){const en=w.I18N?.lang==='en';return kind==='bundled'?(en?'Bundled Arabic recitation':'Gömülü Arapça kıraat'):kind==='personal'?(en?'Personal recording':'Kendi kayıt'):kind==='generic'?(en?'General recording':'Jenerik kayıt'):state.content==='arabic'?(en?'Arabic TTS':'Arapça TTS'):state.content==='meaning'?(en?'Turkish meaning · TTS':'Türkçe anlam · TTS'):(en?'Latin reading · TTS':'Latin okunuş · TTS');}
+ function sourceLabel(kind){const en=w.I18N?.lang==='en';if(state.content==='arabic-meaning'&&kind==='bundled')return en?'Reciter Arabic + meaning':'Hâfız Arapça + meal';if(state.content==='latin-meaning')return en?'Transliteration + meaning · TTS':'Okunuş + meal · TTS';return kind==='bundled'?(en?'Bundled Arabic recitation':'Gömülü Arapça kıraat'):kind==='personal'?(en?'Personal recording':'Kendi kayıt'):kind==='generic'?(en?'General recording':'Jenerik kayıt'):state.content==='arabic'?(en?'Arabic TTS':'Arapça TTS'):state.content==='meaning'?(en?'Turkish meaning · TTS':'Türkçe anlam · TTS'):(en?'Latin reading · TTS':'Latin okunuş · TTS');}
  function publishSource(kind){
   const recording=['personal','generic','bundled'].includes(kind),label=sourceLabel(kind);
   try{w.sukunSourceSet?.(recording?'recording':'tts',label,state.title);w.SukunVoiceSource?.set?.(recording?'recording':state.content==='arabic'?'tts-ar':'tts-tr',label,state.title,recording?{recordingOrigin:kind}:undefined)}catch(_){}
@@ -42,7 +44,13 @@
   const verses=entry.verses||entry.yasin?.verses||yasin?.verses;
   if(Array.isArray(verses)&&verses.length&&!(state.content==='legacy'&&!verses.every(v=>v.latin))){
    const start=Math.max(1,Math.min(verses.length,Number(opt.startVerse)||1)),selected=opt.onlyVerse?verses.filter(v=>Number(v.number||v.no)===start):verses.filter(v=>Number(v.number||v.no)>=start),out=[];
-   if(start===1&&!opt.onlyVerse){const bs=state.content==='arabic'?(yasin?.basmalaTts||yasin?.basmala||entry.basmala?.arabic):state.content==='meaning'?(yasin?.basmalaMeaning||entry.basmala?.meaning):(yasin?.basmalaLatin||entry.basmalaLatin);if(bs)ttsBol(bs,190).forEach(text=>out.push({text,verse:0}));}
+   if(start===1&&!opt.onlyVerse&&state.content!=='latin-meaning'){const bs=state.content==='arabic'?(yasin?.basmalaTts||yasin?.basmala||entry.basmala?.arabic):state.content==='meaning'?(yasin?.basmalaMeaning||entry.basmala?.meaning):(yasin?.basmalaLatin||entry.basmalaLatin);if(bs)ttsBol(bs,190).forEach(text=>out.push({text,verse:0}));}
+   if(state.content==='latin-meaning'){
+    /* r1365: her âyet önce Latince okunuş, ardından meal */
+    if(start===1&&!opt.onlyVerse){const bl=entry.basmalaLatin,bm=entry.basmalaMeaning;if(bl)ttsBol(bl,190).forEach(text=>out.push({text,verse:0}));if(bm)ttsBol(bm,190).forEach(text=>out.push({text,verse:0}));}
+    for(const verse of selected){const la=String(verse.latin||'').trim(),me=String(verse.meaning||verse.translation||'').trim(),n=Number(verse.number||verse.no);if(!la||!me)return null;for(const part of ttsBol(la,190))out.push({text:part,verse:n});for(const part of ttsBol(me,190))out.push({text:part,verse:n});}
+    return out;
+   }
    for(const verse of selected){const text=String(state.content==='arabic'?(verse.arabicTts||verse.arabic||verse.text||verse.ar||''):state.content==='meaning'?(verse.meaning||verse.translation||verse.tr||''):(verse.latin||'')).trim();if(!text)return null;for(const part of ttsBol(text,190))out.push({text:part,verse:Number(verse.number||verse.no)});}
    return out;
   }
@@ -82,6 +90,8 @@
   });
  }
  async function findRecording(entry,opt,current){
+  if(opt.content==='latin-meaning')return null;
+  if(opt.content==='arabic-meaning'){if(entry.id!=='reading:yasin'||!w.SukunYasinTimingR1067?.available)return null;const r=await w.SukunBundledArabicR1065?.find?.(entry,{...opt,content:'arabic',source:'auto',startVerse:1,onlyVerse:false},current);return r?.bundled?r:null;}
   const permissions=w.SukunReadingPolicy.permissions(entry,{entry,...opt}),keys=Array.from(entry.recordingKeys||[]);
   // Packaged recitations are immutable files, never copied over REC_DB keys.
   if(opt.source==='auto'&&opt.content!=='meaning'){
@@ -111,6 +121,7 @@
   let recording;
   try{recording=await findRecording(entry,opt,current)}catch(_){if(!current())return{ok:false,cancelled:true,reason:'stale-sequence'};return failure('recording-required');}
   if(!current())return{ok:false,cancelled:true,reason:'stale-sequence'};
+  if(opt.content==='arabic-meaning'&&!recording)return failure('arabic-audio-unavailable');
   if(recording){
    if(state.phase==='paused'&&!await waitForResume(token))return{ok:false,cancelled:true,reason:'stale-sequence'};
    if(!current())return{ok:false,cancelled:true,reason:'stale-sequence'};
@@ -123,10 +134,55 @@
     const cue=zamanli?w.SukunYasinTimingR1067?.at?.(recording.metadata,clock.currentTime,clock.duration):null;
     const patch={currentTime:Number.isFinite(clock.currentTime)?clock.currentTime:null,duration:Number.isFinite(clock.duration)?clock.duration:null,
       verse:cue?.verse||0,verseSync:cue?'timestamp':'none',progress:Number.isFinite(clock.currentTime)&&Number.isFinite(clock.duration)&&clock.duration>0?Math.min(100,Math.max(0,clock.currentTime/clock.duration*100)):null};
+    if(ara&&ara.busy)return;
     if(patch.verse!==state.verse||patch.verseSync!==state.verseSync)change(patch,'native-verse');else state={...state,...patch};
+    if(ara&&cue&&!clock.paused)araIzle(cue,clock.currentTime,clock.playbackRate);
    };
    /* r1362: «Kaldığın yerden» bir kez başlangıç saniyesi bırakır (yalnız bu okuma için). */
    let startSec=0;try{const d=w.__r1362Devam;if(d&&d.id===entry.id&&Date.now()-(+d.at||0)<15000){startSec=Math.max(0,+d.s||0);}w.__r1362Devam=null;}catch(_){}
+   /* r1365: «Arapça + Meal» (yalnız Yâsîn hâfız kaydı + ölçülü âyet zamanları). Bir âyet bitince kayıt bekletilir,
+      o âyetin meali cihaz sesiyle okunur, sonra kayıt kaldığı yerden sürer. Seçilen âyetten başlatmak zaman haritasıyla olur. */
+   let ara=null;
+   if(opt.content==='arabic-meaning'&&zamanli){
+    const cues=w.SukunYasinTimingR1067?.snapshot?.()?.cues||[];
+    const mealPlan=w.SukunReadingPolicy.plan(entry,{entry,...opt,content:'meaning',source:'auto'});
+    if(!cues.length||!mealPlan?.ok)return failure(mealPlan?.reason||'meaning-text-unavailable');
+    if(!startSec&&Number(opt.startVerse)>1)startSec=Math.max(0,+cues[Math.min(cues.length,+opt.startVerse)-1]?.start||0);
+    ara={cues,son:null,busy:false,timer:0,plan:mealPlan};
+   }
+   const mealMetni=v=>String(v===0?(entry.basmalaMeaning||''):(entry.verses?.[v-1]?.meaning||'')).trim();
+   const sonu=v=>v===0?ara.cues[0].start:ara.cues[v-1].end;
+   async function araMeal(v,seekTo){
+    if(!ara||ara.busy||!current())return;ara.busy=true;clearTimeout(ara.timer);ara.timer=0;araMealSoyluyor=true;
+    try{
+     try{sesDuraklat()}catch(_){}
+     if(Number.isFinite(seekTo))try{SES.ler.forEach(a=>{if(a instanceof HTMLMediaElement&&a.currentTime>seekTo+.04)a.currentTime=seekTo})}catch(_){}
+     if(state.verse!==v)change({verse:v,verseSync:'timestamp'},'meal-verse');
+     const parts=ttsBol(mealMetni(v),190);
+     for(let i=0;i<parts.length;){
+      if(!current())return;
+      if(state.phase==='paused'){if(!await waitForResume(token))return;continue;}
+      const voice=w.SukunReadingPolicy.plan(entry,{entry,...opt,content:'meaning',source:'auto'});if(!voice?.ok)break;
+      const r=await say(parts[i],{...ara.plan,voice:voice.voice,lang:voice.lang,rate:voice.rate,pitch:voice.pitch},token,current);
+      if(!current())return;
+      if(r==='paused'||state.phase==='paused'){if(!await waitForResume(token))return;continue;}
+      if(r!=='ended')break;
+      i++;
+     }
+     ara.son=v;
+    }finally{
+     ara.busy=false;araMealSoyluyor=false;
+     if(current()&&state.phase==='playing')try{const source='reading-r1064:'+state.id;if(SES.ad===source){for(const a of SES.ler)a._sukunIntentAuthority?.renewReaderPause?.(source);sesSurdur()}}catch(_){}
+    }
+   }
+   const araIzle=(cue,t,rate)=>{
+    if(!ara||ara.busy||!cue||!Number.isFinite(t))return;
+    if(ara.son===null){ara.son=cue.verse-1;}
+    const pend=ara.son+1;if(pend>ara.cues.length)return;
+    if(cue.verse>pend){araMeal(pend,ara.cues[pend]?.start??null);return}
+    if(cue.verse===pend&&pend<ara.cues.length&&!ara.timer){const kalan=(sonu(pend)-t)/Math.max(.5,rate||1);
+     if(kalan<.75)ara.timer=setTimeout(()=>{ara.timer=0;if(ara.son+1===pend)araMeal(pend,null)},Math.max(0,kalan*1000-40));}
+   };
    // r1348: Arka plan (yerel) oynatıcısı kaydı çalamazsa ekran açıkken aynı kayıt bir kez ön planda (Web Audio) denenir;
    // okuma kaynağı değişmez, yalnız oynatma yolu değişir.
    let onPlan=false;
@@ -140,6 +196,7 @@
      if(!await waitForResume(token)||!current())return{ok:false,cancelled:true,reason:'stale-sequence'};
      if(!completed)continue;
     }
+    if(completed&&ara){clearTimeout(ara.timer);ara.timer=0;while(ara.busy&&current())await new Promise(r=>setTimeout(r,120));const last=ara.cues.length;if(current()&&(ara.son??-1)<last)await araMeal(last,null);if(!current())return{ok:false,cancelled:true,reason:'stale-sequence'};}
     if(completed){change({phase:'ended',progress:100},'recording-end');return{ok:true,source:'recording',origin:state.sourceKind,reason:'ended'};}
     const neden=String(r?.reason||'');
     // Aynı kayda ikinci dokunuş durdurmadır; hata değildir.
@@ -235,7 +292,7 @@
  function pause(){
   if(!active()||state.phase==='paused')return false;
   activeCurrent?.refreshIntent?.();change({phase:'paused'},'pause');
-  if(state.sourceKind==='tts')clearUtterance('paused');
+  if(state.sourceKind==='tts'||araMealSoyluyor)clearUtterance('paused');
   else if(['personal','generic','bundled'].includes(state.sourceKind))try{sesDuraklat()}catch(_){}
   return true;
  }
@@ -245,7 +302,7 @@
   const aggregateHeld=!!w.SukunAudioSessionRegistry?.aggregateSnapshot?.()?.paused;
   if(w.AudioLife?._terminalIntent||aggregateHeld&&!(opt.registry&&!w.AudioLife?.userPaused))return false;
   activeCurrent?.refreshIntent?.();change({phase:'playing'},'resume');
-  if(['personal','generic','bundled'].includes(state.sourceKind))try{const source='reading-r1064:'+state.id;if(SES.ad===source)for(const a of SES.ler)a._sukunIntentAuthority?.renewReaderPause?.(source);sesSurdur()}catch(_){}
+  if(['personal','generic','bundled'].includes(state.sourceKind)&&!araMealSoyluyor)try{const source='reading-r1064:'+state.id;if(SES.ad===source)for(const a of SES.ler)a._sukunIntentAuthority?.renewReaderPause?.(source);sesSurdur()}catch(_){}
   wakeResume(true);return true;
  }
  function retireAttempt(reason){

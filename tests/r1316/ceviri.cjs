@@ -19,7 +19,7 @@ const ok=(name,evidence)=>report.checks.push({name,passed:true,evidence});let f;
   cel:tx('#celBox > summary'),celNext:tx('#celBox .r1300Rep')||'yok',
   okAr:q('#hzaList .hzaRow .hzaOk')?.textContent.slice(0,25),ar:q('#hzaList .hzaRow .hzaAr')?.textContent.slice(0,10),
   yon:tx('#hzvBox .zYonerge b')}});
- assert.deepEqual(en.cips,['Arabic','Meaning']);assert.equal(en.oku,'▶ Read');
+ assert.deepEqual(en.cips,['Arabic','Meaning','Transliteration + Meaning']);assert.equal(en.oku,'▶ Read');
  if(!/^⚙?\s*Verse 1 · Repeat off · Continue to next verse on$/.test(en.oz)){const dbg=await p.evaluate(()=>{const s=document.querySelector('#surah-tarik .r1315AyarOz');const n=s.firstChild;return{lang:I18N.lang,o:n?.__o,r:n?.__i18nRendered,v:n?.nodeValue,skip:I18N.skip(s),look:I18N.look(s.textContent),kids:s.childNodes.length}});assert.fail(JSON.stringify(dbg)+JSON.stringify(f.errors).slice(0,600))}
  assert.deepEqual(en.hzaCips,['Arabic','Transliteration','Meaning','Arabic + meaning','My recording']);
  assert(/original Arabic text/.test(en.hzaNote)&&/Why are there two different texts/.test(en.riv),JSON.stringify(en));
