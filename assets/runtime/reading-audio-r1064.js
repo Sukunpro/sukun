@@ -115,18 +115,23 @@
    if(state.phase==='paused'&&!await waitForResume(token))return{ok:false,cancelled:true,reason:'stale-sequence'};
    if(!current())return{ok:false,cancelled:true,reason:'stale-sequence'};
    change({phase:'playing',sourceKind:recording.bundled?'bundled':recording.generic?'generic':'personal',queue:[],part:1,total:1,verse:0,verseSync:'none'},'recording-start');publishSource(state.sourceKind);
-   const onProgress=entry.id==='reading:yasin'&&recording.bundled?clock=>{
+   /* r1362: her kayıtta saat (currentTime/duration) yayınlanır — «kaldığın yerden» saniyeyi bilir;
+      âyet yalnız zaman haritası olan Yâsîn hafız kaydında hesaplanır. */
+   const zamanli=entry.id==='reading:yasin'&&recording.bundled;
+   const onProgress=clock=>{
     if(!current()||!['playing','paused'].includes(state.phase)||clock.recordingKey!==recording.key)return;
-    const cue=w.SukunYasinTimingR1067?.at?.(recording.metadata,clock.currentTime,clock.duration);
+    const cue=zamanli?w.SukunYasinTimingR1067?.at?.(recording.metadata,clock.currentTime,clock.duration):null;
     const patch={currentTime:Number.isFinite(clock.currentTime)?clock.currentTime:null,duration:Number.isFinite(clock.duration)?clock.duration:null,
       verse:cue?.verse||0,verseSync:cue?'timestamp':'none',progress:Number.isFinite(clock.currentTime)&&Number.isFinite(clock.duration)&&clock.duration>0?Math.min(100,Math.max(0,clock.currentTime/clock.duration*100)):null};
     if(patch.verse!==state.verse||patch.verseSync!==state.verseSync)change(patch,'native-verse');else state={...state,...patch};
-   }:undefined;
+   };
+   /* r1362: «Kaldığın yerden» bir kez başlangıç saniyesi bırakır (yalnız bu okuma için). */
+   let startSec=0;try{const d=w.__r1362Devam;if(d&&d.id===entry.id&&Date.now()-(+d.at||0)<15000){startSec=Math.max(0,+d.s||0);}w.__r1362Devam=null;}catch(_){}
    // r1348: Arka plan (yerel) oynatıcısı kaydı çalamazsa ekran açıkken aynı kayıt bir kez ön planda (Web Audio) denenir;
    // okuma kaynağı değişmez, yalnız oynatma yolu değişir.
    let onPlan=false;
    for(;;){
-    let r;try{r=await playRecording(recording.blob,'reading-r1064:'+entry.id,{detail:true,resume:false,recordingKey:recording.key,title:state.title,reason:sourceLabel(state.sourceKind),backgroundNative:!onPlan,releaseFailedLease:true,generic:!!recording.generic,bundled:!!recording.bundled,preserveOriginal:!!recording.preserveOriginal,isCurrent:current,onProgress});}catch(_){r={ok:false,reason:'recording-failed'};}
+    let r;try{r=await playRecording(recording.blob,'reading-r1064:'+entry.id,{detail:true,resume:false,recordingKey:recording.key,title:state.title,reason:sourceLabel(state.sourceKind),backgroundNative:!onPlan,releaseFailedLease:true,generic:!!recording.generic,bundled:!!recording.bundled,preserveOriginal:!!recording.preserveOriginal,isCurrent:current,onProgress,startSec});}catch(_){r={ok:false,reason:'recording-failed'};}
     if(!current())return{ok:false,cancelled:true,reason:'stale-sequence'};
     const completed=r===true||r?.ok;
     if(state.phase==='paused'){
