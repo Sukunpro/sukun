@@ -35,7 +35,7 @@ const freeModel='google/gemma-4-31b-it:free',removedModel='inclusionai/ling-3.2-
 const ernie='baidu/ernie-5.5-flash-preview:free';
 function chat(content='Yanıt'){return response(200,{choices:[{message:{content}}]})}
 function picker_has_removed(src){return src.match(/<select id="aiModel-openrouter">([\s\S]*?)<\/select>/)[1].includes('ling-3.2-flash')}
-function openrouter(opts={}){const x=harness(opts);x.r.setKey('openrouter',key);return x}
+function openrouter(opts={}){const x=harness({...opts,saved:{'sukun.ai.preferred.r941':'openrouter',...(opts.saved||{})}});x.r.setKey('openrouter',key);return x}
 const models=x=>x.calls.map(c=>JSON.parse(c.init.body).model);
 // r1280: provider wording captured from their public error formats; bodies are synthetic.
 test('r1280 a removed OpenRouter model (400 not a valid model ID) falls back instead of ending the request',async()=>{
@@ -72,15 +72,45 @@ test('r1280 a real bad request is not hidden as a missing model',async()=>{
  await assert.rejects(x.r.complete({user:'Synthetic'}),{code:'INVALID_REQUEST'});assert.equal(x.calls.length,1);
 });
 test('Automatic mode cannot use a billing-enabled provider key',async()=>{
- const x=gemini();
+ const x=gemini({fetch:()=>response(503,{})});
  x.r.setKey('anthropic',key);
  assert.equal(x.r.hasAnyKey(),true);
- assert.equal(x.r.hasSelectedKey(),false);
- await assert.rejects(x.r.complete({user:'Synthetic'}),{code:'MISSING_KEY'});
- assert.equal(x.calls.length,0);
+ // r1363: otomatik = anahtarsız Sükûn AI; ücretli anahtarlara asla geçmez
+ await assert.rejects(x.r.complete({user:'Synthetic'}),{code:'SERVER'});
+ assert.equal(x.calls.length,1);assert.match(x.calls[0].url,/^https:\/\/text\.pollinations\.ai\//);
+});
+test('r1363 default Sükûn AI needs no key and sends no credential',async()=>{
+ const x=harness({fetch:()=>chat('Selam')});
+ assert.equal(x.r.hasSelectedKey(),true);assert.equal(x.r.hasAnyKey(),true);
+ const r=await x.r.complete({system:'S',user:'Synthetic'});
+ assert.equal(r.provider,'pollinations');assert.equal(r.model,'openai-fast');assert.equal(r.text,'Selam');
+ assert.equal(x.calls.length,1);const {url,init}=x.calls[0];
+ assert.equal(url,'https://text.pollinations.ai/openai/chat/completions');
+ assert.equal(init.headers.Authorization,undefined);assert.equal(init.credentials,'omit');
+ assert.equal(JSON.parse(init.body).model,'openai-fast');
+ assert.equal(x.confirmations.length,1);assert.match(String(x.confirmations[0]),/text\.pollinations\.ai/);
+ assert.equal(x.r.setKey('pollinations','x'),'');assert.equal(x.r.getKey('pollinations'),'');
+});
+test('r1363 Sükûn AI payload stays under the keyless 16000-character limit',async()=>{
+ const x=harness({fetch:()=>chat()});
+ await x.r.complete({system:'s'.repeat(20000),user:'u'.repeat(20000)});
+ const b=JSON.parse(x.calls[0].init.body);const n=b.messages.reduce((a,m)=>a+m.content.length,0);
+ assert(n<=16000,String(n));assert(b.messages[1].content.length>=1000);
+});
+test('r1363 busy Sükûn AI moves only to the free OpenRouter key, with fresh consent',async()=>{
+ const x=harness({fetch:(_u,_i,n)=>n===1?response(429,{}):chat('OR')});
+ x.r.setKey('anthropic',key);x.r.setKey('openrouter',key);
+ const r=await x.r.complete({user:'Synthetic'});
+ assert.equal(r.provider,'openrouter');assert.equal(r.text,'OR');assert.equal(x.calls.length,2);
+ assert.match(x.calls[1].url,/openrouter\.ai/);assert.equal(x.confirmations.length,2);
+});
+test('r1363 explicit Sükûn AI selection never falls back',async()=>{
+ const x=harness({saved:{'sukun.ai.preferred.r941':'pollinations'},fetch:()=>response(503,{})});
+ x.r.setKey('openrouter',key);
+ await assert.rejects(x.r.complete({user:'Synthetic'}),{code:'SERVER'});assert.equal(x.calls.length,1);
 });
 test('Default uses current free model, then free pool on unavailability',async()=>{
- const x=harness({fetch:(_u,_i,n)=>n===1?response(503,{}):chat()});
+ const x=harness({saved:{'sukun.ai.preferred.r941':'openrouter'},fetch:(_u,_i,n)=>n===1?response(503,{}):chat()});
  x.r.setKey('openrouter',key);
  x.r.setKey('moonshot',key);
  const r=await x.r.complete({user:'Synthetic'});
@@ -89,7 +119,7 @@ test('Default uses current free model, then free pool on unavailability',async()
  assert.equal(x.r.snapshot().providers.find(p=>p.id==='openrouter').code,'OK');
 });
 test('OpenRouter quota stops the request even with other keys',async()=>{
- const x=harness({fetch:()=>response(429,{})});
+ const x=harness({saved:{'sukun.ai.preferred.r941':'openrouter'},fetch:()=>response(429,{})});
  for(const id of ['openrouter','groq','gemini','moonshot','anthropic'])x.r.setKey(id,key);
  await assert.rejects(x.r.complete({user:'Synthetic'}),{code:'QUOTA'});
  x.r.setKey('openrouter',key);
@@ -97,7 +127,7 @@ test('OpenRouter quota stops the request even with other keys',async()=>{
  assert.equal(x.calls.length,1);
 });
 test('Explicit free ERNIE model uses the selected variant only',async()=>{
- const x=harness({saved:{'sukun.ai.model.openrouter':ernie},fetch:()=>chat()});
+ const x=harness({saved:{'sukun.ai.model.openrouter':ernie,'sukun.ai.preferred.r941':'openrouter'},fetch:()=>chat()});
  x.r.setKey('openrouter',key);
  const r=await x.r.complete({user:'Synthetic'});
  assert.equal(r.model,ernie);
