@@ -187,6 +187,7 @@ NATIVE_BROWSER_SUITES = [
     ('r1359-sure-carki-native', 'tests/r1359/sure-carki.cjs'),
     ('r1360-sure-on-plan-native', 'tests/r1360/sure-on-plan.cjs'),
     ('r1362-kaldigin-yer-native', 'tests/r1362/kaldigin-yer.cjs'),
+    ('r1363-sukun-ai-native', 'tests/r1363/sukun-ai.cjs'),
     ('mobile-practice-home', 'tests/r1275/home-practice.cjs'),
     ('wheel-audio-status', 'tests/r1275/wheel.cjs'),
     ('player-control-layout', 'tests/r1276/player-layout.cjs'),
