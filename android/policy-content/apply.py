@@ -20,9 +20,10 @@ TRANSLATIONS = {
     OFFLINE: 'Contemplation sessions are prepared on your device. Your words are not sent to an online AI service.',
     WELLNESS: 'Sükûn offers devotional listening and breathing exercises. It is not a medical device and is not intended to diagnose, treat, cure or prevent disease. Consult a healthcare professional for health advice.',
 }
-OLD_HINT = ('💡 Tefekkür düzeni tamamen cihazında, çevrimdışı kurulur. İstersen Ayarlar → «AI sağlayıcıları» '
-            'bölümüne bir veya birkaç API anahtarı girip 🪄 ile daha derin açıklama alabilirsin. Bir sağlayıcı '
-            'çalışmazsa sistem sıradakine geçer. Bu bir tıbbî tavsiye değildir; tasavvufî bir tefekkür ve dinginlik aracıdır.')
+# r1363: web hint now names the keyless Sükûn AI; the Play build still replaces it with the local-only wording.
+OLD_HINT = ('💡 Tefekkür düzeni tamamen cihazında, çevrimdışı kurulur. 🪄 ile anahtarsız, ücretsiz Sükûn AI'"'"'dan '
+            'daha derin açıklama alabilirsin. İstersen Ayarlar → «AI bağlantıları»ndan kendi sağlayıcını ekleyebilirsin. '
+            'Bu bir tıbbî tavsiye değildir; tasavvufî bir tefekkür ve dinginlik aracıdır.')
 
 
 def single(text, marker, replacement):
